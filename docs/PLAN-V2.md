@@ -186,5 +186,5 @@ Wallboard, real-time Live floor with "on a call", the pipeline waterfall chart, 
 6. Should Payment chase start after delivery instead of after Won?
 7. At Price sent, should "priced by" and "package confirmed" be hard blocks or warnings?
 8. Fonts: keep Archivo and IBM Plex, or see one alternative side by side?
-9. When can you create the company GitHub account, so the code is backed up off this PC?
+9. Done 30 Nov: the code is in the private GitHub repository `estiproglobal/estipro-crm` (decision 29).
 10. Are the proposed cadence timings for Project asked and Awaiting project right?

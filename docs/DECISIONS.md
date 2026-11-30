@@ -32,3 +32,4 @@ Every decision that shapes the build, newest last. Add to this file whenever the
 | 26 | 2026-11-24 | Ali approved Stage 2 locally and authorized Stage 3 with placeholder records. | Review companies, contacts and the duplicate guard before follow-up logging. |
 | 27 | 2026-11-25 | Ali approved Stage 3 and asked to keep the review copy on his PC. | Use a local browser preview with fictional records. |
 | 28 | 2026-11-25 | Ali approved Stage 4 and authorized Stage 5. | Build and review Today, Focus mode and callback reminders on his PC. |
+| 29 | 2026-11-30 | The code lives in the private GitHub repository `estiproglobal/estipro-crm` (branch `main`), owned by the company account. Commit at the end of every stage and push to GitHub. Hosting (Supabase, Netlify) is still decided at go-live. | The code existed only on one PC with no history. GitHub gives an off-PC backup and the history needed for the CI checks. |
