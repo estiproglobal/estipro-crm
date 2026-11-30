@@ -1,0 +1,102 @@
+export type Theme = "paper" | "night";
+export type Role = "bde" | "manager" | "admin";
+export type Profile = {
+  id: string;
+  email: string;
+  full_name: string;
+  calling_name: string | null;
+  role: Role;
+  theme: Theme;
+  density: "compact" | "comfortable";
+};
+export type Hit = {
+  id: string;
+  kind: "Company" | "Contact" | "Deal";
+  label: string;
+  ref: string;
+  owner: string;
+  stage: string;
+  company_id: string;
+};
+export type WorkRow = {
+  id: string;
+  name: string;
+  purpose: string;
+  channel: string;
+  is_overdue: boolean;
+};
+export type Workspace = {
+  profile: Profile;
+  rows: WorkRow[];
+  jobs: {
+    id: string;
+    name: string;
+    ref: string;
+    stage: string;
+    company: string;
+  }[];
+  due: number;
+  overdue: number;
+  inbox: number;
+  notices?: {
+    id: string;
+    title: string;
+    body: string | null;
+    link: string | null;
+  }[];
+  owned: number;
+  companies: number;
+  deals: number;
+  dataError: boolean;
+};
+export const repLinks = [
+  "Today",
+  "Focus mode",
+  "Pipeline",
+  "Companies",
+  "Deals",
+  "Inbox",
+];
+export const managerLinks = [
+  "Command center",
+  "Live floor",
+  "Reports",
+  "Pipeline",
+  "Companies",
+  "Deals",
+  "Inbox",
+];
+export function pagesFor(role: Role, owns: boolean) {
+  return [
+    ...(role === "bde" ? repLinks : managerLinks),
+    ...(role !== "bde" && owns ? ["Today"] : []),
+    "Templates",
+    "Settings",
+  ];
+}
+export function slug(title: string) {
+  return title.toLowerCase().replaceAll(" ", "-");
+}
+export function initials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((s) => s[0])
+    .join("")
+    .toUpperCase();
+}
+export type Preferences = {
+  calling?: string;
+  theme?: Theme;
+  density?: Profile["density"];
+};
+export type WorkspaceAPI = {
+  search: (term: string) => Promise<Hit[]>;
+  save: (value: Preferences) => Promise<void>;
+  logout: () => Promise<void>;
+};
+export type LoginAPI = (
+  email: string,
+  password: string | null,
+) => Promise<{ ok: boolean; message?: string }>;

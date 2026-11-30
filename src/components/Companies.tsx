@@ -1,0 +1,625 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import {
+  Columns,
+  LockSimple,
+  MagnifyingGlass,
+  Plus,
+  SlidersHorizontal,
+} from "@phosphor-icons/react";
+import { CompanyRecord } from "./CompanyRecord";
+import { Field, Prospect } from "./CompanyForms";
+import { Modal } from "./Command";
+import type { Profile } from "../lib/workspace";
+import {
+  dateLabel,
+  localTime,
+  message,
+  words,
+  type Company,
+  type CompanyCall,
+  type Directory,
+  type Payload,
+} from "../lib/companies";
+const views = [
+  "My companies",
+  "All companies",
+  "Pool",
+  "Clients",
+  "Nurture",
+  "Not a fit",
+  "Recently added",
+  "No next step",
+];
+const headers: Record<string, string> = {
+  ref: "Ref",
+  name: "Company",
+  owner: "Owner",
+  display_stage: "Stage",
+  temperature: "Temperature",
+  trades: "Trades",
+  state: "State",
+  timezone: "Their time",
+  next_step: "Next step",
+  last_touch_at: "Last touch",
+  samples_sent_at: "Samples sent",
+  open_deals: "Open deals",
+  paid: "Paid to date",
+  source: "Source",
+};
+const defaults = [
+  "ref",
+  "name",
+  "owner",
+  "display_stage",
+  "temperature",
+  "state",
+  "next_step",
+];
+function value(c: Company, k: string) {
+  switch (k) {
+    case "trades":
+      return c.trades.join(", ");
+    case "timezone":
+      return localTime(c.timezone);
+    case "paid":
+      return c.paid === null ? "Restricted" : "$" + Number(c.paid).toFixed(2);
+    case "samples_sent_at":
+    case "last_touch_at":
+      return c[k] ? dateLabel(c[k]) : "Unrecorded";
+    case "temperature":
+    case "display_stage":
+      return words(c[k]);
+    case "next_step":
+      return c.next_step ?? "";
+    default:
+      return String(c[k as keyof Company] ?? "");
+  }
+}
+function filterRows(c: Company, f: Record<string, string>, profile: Profile) {
+  const own = c.owner_id === profile.id,
+    canSee = profile.role !== "bde" || own;
+  const day = 86400000;
+  if (
+    (f.base === "My companies" && !own) ||
+    (f.base === "Pool" && c.owner_id) ||
+    (f.base === "Clients" && c.lifecycle !== "client") ||
+    (f.base === "Nurture" && c.lifecycle !== "nurture") ||
+    (f.base === "Not a fit" && c.lifecycle !== "not_a_fit") ||
+    (f.base === "Recently added" &&
+      Date.now() - Date.parse(c.created_at) > 7 * day) ||
+    (f.base === "No next step" &&
+      (!canSee ||
+        c.next_step ||
+        ["do_not_contact", "not_a_fit"].includes(c.lifecycle)))
+  )
+    return false;
+  if (
+    f.q &&
+    ![c.name, c.ref, c.city, c.owner, ...c.trades].some((x) =>
+      x?.toLowerCase().includes(f.q.toLowerCase()),
+    )
+  )
+    return false;
+  for (const k of [
+    "owner",
+    "display_stage",
+    "temperature",
+    "lifecycle",
+    "state",
+    "source",
+  ] as const)
+    if (f[k] && c[k] !== f[k]) return false;
+  return (
+    (!f.trade || c.trades.includes(f.trade)) &&
+    (!f.campaign || c.campaigns.includes(f.campaign)) &&
+    (!f.deal || c.open_deals > 0 === (f.deal === "Yes")) &&
+    (!f.overdue || (canSee && !!c.late === (f.overdue === "Yes"))) &&
+    (!f.days ||
+      !c.last_touch_at ||
+      Date.now() - Date.parse(c.last_touch_at) > Number(f.days) * day)
+  );
+}
+export function Companies({
+  profile,
+  execute,
+  route,
+}: {
+  profile: Profile;
+  execute: CompanyCall;
+  route: string;
+}) {
+  const call = useCallback(
+    async (action: string, p: Payload) => {
+      const r = await execute(action, p);
+      if (r && typeof r === "object" && "failure" in r)
+        throw Error(String(r.failure));
+      return r;
+    },
+    [execute],
+  );
+  const [dir, setDir] = useState<Directory | null>(null),
+    [error, setError] = useState(""),
+    [rev, setRev] = useState(0),
+    [f, setF] = useState<Record<string, string>>({
+      base: profile.role === "bde" ? "My companies" : "All companies",
+    }),
+    [view, setView] = useState(""),
+    [cols, setCols] = useState(defaults),
+    [widths, setWidths] = useState<Record<string, number>>({}),
+    [open, setOpen] = useState(""),
+    [sort, setSort] = useState({ key: "name", asc: true }),
+    [selected, setSelected] = useState<string[]>([]),
+    [action, setAction] = useState("temperature"),
+    [fault, setFault] = useState(""),
+    [busy, setBusy] = useState(false);
+  const refresh = () => setRev((n) => n + 1);
+  useEffect(() => {
+    let alive = true;
+    call("directory", {})
+      .then((d) => {
+        if (alive) {
+          setDir(d as Directory);
+          setError("");
+        }
+      })
+      .catch((e) => {
+        if (alive) setError(message(e));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [call, rev]);
+  if (error)
+    return (
+      <p role="alert">
+        {error} <button onClick={refresh}>Try again</button>
+      </p>
+    );
+  if (!dir) return <p role="status">Loading companies...</p>;
+  const current = dir.rows.find((c) => c.id === route);
+  if (current)
+    return (
+      <CompanyRecord
+        key={current.id}
+        company={current}
+        dir={dir}
+        call={call}
+        profile={profile}
+        refresh={refresh}
+      />
+    );
+  if (route && route !== "new")
+    return (
+      <div>
+        <p>Company record is unavailable.</p>
+        <a href="#companies">Back to companies</a>
+      </div>
+    );
+  const rows = dir.rows
+    .filter((c) => filterRows(c, f, profile))
+    .sort(
+      (a, b) =>
+        value(a, sort.key).localeCompare(value(b, sort.key), undefined, {
+          numeric: true,
+        }) * (sort.asc ? 1 : -1),
+    );
+  function setFilter(k: string, v: string) {
+    setF((p) => ({ ...p, [k]: v }));
+    setSelected([]);
+    setView("");
+  }
+  const facet = (k: keyof Company) =>
+    [
+      ...new Set(dir.rows.map((c) => String(c[k] ?? "")).filter(Boolean)),
+    ].sort();
+  const filters: Record<string, [string, string[]]> = {
+    owner: ["Owner", facet("owner")],
+    display_stage: ["Stage", facet("display_stage")],
+    lifecycle: ["Lifecycle", facet("lifecycle")],
+    temperature: ["Temperature", ["hot", "warm", "cold"]],
+    campaign: ["Campaign", ["estimating", "design"]],
+    trade: ["Trade", dir.choices.trade ?? []],
+    state: ["State", facet("state")],
+    source: ["Source", dir.choices.source ?? []],
+    deal: ["Has open deal", ["Yes", "No"]],
+    overdue: ["Overdue", ["Yes", "No"]],
+  };
+  const chosen = rows.filter((c) => selected.includes(c.id));
+  const visibleCols = cols.filter((k) => k in headers);
+  function openPanel(k: string) {
+    setFault("");
+    setOpen(open === k ? "" : k);
+  }
+  return (
+    <div className="coDirectory">
+      <div className="coHeading">
+        <div>
+          <h2>Company directory</h2>
+          <p>{dir.rows.length} companies in the workspace</p>
+        </div>
+        <button
+          className="primaryBtn"
+          onClick={() => (location.hash = "companies/new")}
+        >
+          <Plus size={15} /> New prospect <kbd>N</kbd>
+        </button>
+      </div>
+      <div className="directoryToolbar">
+        <label className="viewSelect">
+          <span className="label">View</span>
+          <select
+            aria-label="Company view"
+            value={view || f.base}
+            onChange={(e) => {
+              const v = dir.views.find((x) => x.id === e.target.value);
+              setView(v?.id ?? "");
+              setF(v?.filters ?? { base: e.target.value });
+              if (v) {
+                setCols(v.columns);
+                setWidths(v.sort?.widths ?? {});
+                setSort(v.sort?.order ?? { key: "name", asc: true });
+              }
+              setSelected([]);
+            }}
+          >
+            {views.map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+            {dir.views.map((v) => (
+              <option value={v.id} key={v.id}>
+                {v.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="coSearch">
+          <MagnifyingGlass size={15} />
+          <input
+            aria-label="Search companies"
+            placeholder="Search companies"
+            value={f.q ?? ""}
+            onChange={(e) => setFilter("q", e.target.value)}
+          />
+        </label>
+        <button onClick={() => openPanel("Filters")}>
+          <SlidersHorizontal size={15} />
+          Filters
+        </button>
+        <button onClick={() => openPanel("Columns")}>
+          <Columns size={15} />
+          Columns
+        </button>
+        <button onClick={() => openPanel("Save view")}>Save view</button>
+      </div>
+      {open === "Filters" && (
+        <div className="coFilters coForm">
+          {Object.entries(filters).map(([k, [label, opts]]) => (
+            <label key={k}>
+              {label}
+              <select
+                value={f[k] ?? ""}
+                onChange={(e) => setFilter(k, e.target.value)}
+              >
+                <option value="">Any</option>
+                {opts.map((x) => (
+                  <option key={x} value={x}>
+                    {words(x)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+          <label>
+            Last touch older than (days)
+            <input
+              type="number"
+              min={0}
+              value={f.days ?? ""}
+              onChange={(e) => setFilter("days", e.target.value)}
+            />
+          </label>
+          <button
+            onClick={() => {
+              setF({ base: f.base });
+              setView("");
+              setSelected([]);
+            }}
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
+      {open === "Columns" && (
+        <div className="coFilters colsPicker">
+          {Object.entries(headers).map(([k, v]) => (
+            <div key={k}>
+              <label>
+                <input
+                  type="checkbox"
+                  disabled={k === "name"}
+                  checked={cols.includes(k)}
+                  onChange={(e) =>
+                    setCols(
+                      e.target.checked
+                        ? [...cols, k]
+                        : cols.filter((c) => c !== k),
+                    )
+                  }
+                />
+                {v}
+              </label>
+              <input
+                type="number"
+                min={70}
+                max={700}
+                step={10}
+                aria-label={v + " column width"}
+                value={widths[k] ?? (k === "name" ? 240 : 135)}
+                onChange={(e) =>
+                  setWidths({
+                    ...widths,
+                    [k]: Math.max(70, Math.min(700, Number(e.target.value))),
+                  })
+                }
+              />
+            </div>
+          ))}
+        </div>
+      )}
+      {chosen.length > 0 && (
+        <div className="selectionStrip">
+          <b>{chosen.length} selected</b>
+          <button onClick={() => openPanel("Update selected")}>
+            Update selected
+          </button>
+          <button onClick={() => setSelected([])}>Clear selection</button>
+        </div>
+      )}
+      <div className="tableFrame">
+        <table className="companyTable">
+          <thead>
+            <tr>
+              <th scope="col">
+                <input
+                  type="checkbox"
+                  aria-label="Select editable companies"
+                  checked={
+                    !!chosen.length &&
+                    rows.filter(
+                      (c) =>
+                        profile.role !== "bde" || c.owner_id === profile.id,
+                    ).length === chosen.length
+                  }
+                  onChange={(e) =>
+                    setSelected(
+                      e.target.checked
+                        ? rows
+                            .filter(
+                              (c) =>
+                                profile.role !== "bde" ||
+                                c.owner_id === profile.id,
+                            )
+                            .map((c) => c.id)
+                        : [],
+                    )
+                  }
+                />
+              </th>
+              {visibleCols.map((k) => (
+                <th
+                  key={k}
+                  scope="col"
+                  aria-sort={
+                    sort.key === k
+                      ? sort.asc
+                        ? "ascending"
+                        : "descending"
+                      : undefined
+                  }
+                  style={{
+                    minWidth:
+                      widths[k] ??
+                      (k === "name"
+                        ? 194
+                        : k === "next_step"
+                          ? 180
+                          : undefined),
+                  }}
+                >
+                  <button
+                    onClick={() =>
+                      setSort({ key: k, asc: k !== sort.key || !sort.asc })
+                    }
+                  >
+                    {headers[k]}
+                    {sort.key === k ? (sort.asc ? " ↑" : " ↓") : ""}
+                  </button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((c) => {
+              const owned = profile.role !== "bde" || c.owner_id === profile.id;
+              return (
+                <tr key={c.id}>
+                  <td>
+                    {owned ? (
+                      <input
+                        type="checkbox"
+                        aria-label={"Select " + c.name}
+                        checked={selected.includes(c.id)}
+                        onChange={(e) =>
+                          setSelected(
+                            e.target.checked
+                              ? [...selected, c.id]
+                              : selected.filter((i) => i !== c.id),
+                          )
+                        }
+                      />
+                    ) : (
+                      <LockSimple size={14} aria-label="Read-only" />
+                    )}
+                  </td>
+                  {visibleCols.map((k) => (
+                    <td
+                      key={k}
+                      className={
+                        ["ref", "timezone", "paid", "state"].includes(k)
+                          ? "mono"
+                          : ""
+                      }
+                    >
+                      {k === "name" ? (
+                        <a href={"#companies/" + c.id}>{c.name}</a>
+                      ) : k === "next_step" ? (
+                        <>
+                          <span>
+                            {c.next_step ||
+                              (owned ? "None scheduled" : "Restricted")}
+                          </span>
+                          {c.due && (
+                            <small className={c.late ? "lateText" : ""}>
+                              {dateLabel(c.due)}
+                            </small>
+                          )}
+                        </>
+                      ) : (
+                        value(c, k) || "Unrecorded"
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {!rows.length && (
+        <div className="coEmpty">
+          <h3>No matching companies</h3>
+          <p>Choose another view or adjust your filters.</p>
+        </div>
+      )}
+      <div className="tableFoot">
+        {rows.length} {rows.length === 1 ? "company" : "companies"} shown
+      </div>
+      {route === "new" && (
+        <Prospect
+          dir={dir}
+          profile={profile}
+          call={call}
+          refresh={refresh}
+          close={() => (location.hash = "companies")}
+        />
+      )}
+      {(open === "Save view" || open === "Update selected") && (
+        <Modal title={open} close={() => setOpen("")}>
+          <form
+            className="coForm editForm"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (busy) return;
+              const fd = new FormData(e.currentTarget);
+              setBusy(true);
+              try {
+                if (open === "Save view") {
+                  const id = await call("view", {
+                    name: fd.get("name"),
+                    columns: cols,
+                    filters: f,
+                    sort: { widths, order: sort },
+                  });
+                  setView(String(id));
+                } else {
+                  await call(action, {
+                    ids: chosen.map((c) => c.id),
+                    value: fd.get("value"),
+                  });
+                  setSelected([]);
+                }
+                setOpen("");
+                refresh();
+              } catch (e) {
+                setFault(message(e));
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {open === "Save view" ? (
+              <Field label="View name" name="name" required />
+            ) : (
+              <>
+                <label>
+                  Action
+                  <select
+                    value={action}
+                    onChange={(e) => setAction(e.target.value)}
+                  >
+                    <option value="temperature">Change temperature</option>
+                    {profile.role !== "bde" && (
+                      <option value="cadence">Start cadence</option>
+                    )}
+                    <option value="snooze">Snooze next step</option>
+                    <option value="nurture">Move to nurture</option>
+                    {profile.role !== "bde" && (
+                      <option value="reassign">
+                        Reassign or return to pool
+                      </option>
+                    )}
+                  </select>
+                </label>
+                {action === "cadence" ? (
+                  <label>
+                    Cadence
+                    <select name="value" required>
+                      {dir.cadences.map((c) => (
+                        <option key={c.key} value={c.key}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : action === "reassign" ? (
+                  <label>
+                    New owner
+                    <select name="value">
+                      <option value="">Return to pool</option>
+                      {dir.staff.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : action === "temperature" ? (
+                  <Field
+                    key={action}
+                    name="value"
+                    label="Temperature"
+                    items={["hot", "warm", "cold"]}
+                    required
+                  />
+                ) : (
+                  <Field
+                    key={action}
+                    name="value"
+                    label={action === "snooze" ? "Due date" : "Nurture reason"}
+                    type={action === "snooze" ? "date" : "text"}
+                    required
+                  />
+                )}
+              </>
+            )}
+            {fault && <p role="alert">{fault}</p>}
+            <button className="primaryBtn" disabled={busy}>
+              {open === "Save view" ? "Save view" : "Apply changes"}
+            </button>
+          </form>
+        </Modal>
+      )}
+    </div>
+  );
+}

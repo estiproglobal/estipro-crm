@@ -1,0 +1,7 @@
+project_id = "estipro-crm-dev"
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+enable_signup = false
+[auth.email]
+enable_signup = false

@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+playwright-report/
+test-results/
+import/*.csv
+import/*.xlsx
+.supabase/
+supabase/.temp/
+.npm-cache/
+qa-server*.log
+next-env.d.ts

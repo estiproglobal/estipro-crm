@@ -1,0 +1,48 @@
+:root {
+  --paper: #fbf9f4;
+  --paper-2: #f5f0e6;
+  --sheet: #fffefb;
+  --wash: #f1ebdf;
+  --rule: #e8e1d3;
+  --rule-strong: #d5cab5;
+  --ink: #0a1f33;
+  --ink-2: #3a4859;
+  --ink-3: #5f6a78;
+  --ink-4: #a0a6ad;
+  --redline: #ff8a1e;
+  --redline-ink: #a65100;
+  --redline-tint: #fff1e3;
+  --overdue: #b42318;
+  --overdue-tint: #fbebe8;
+  --ledger: #2e6a4e;
+  --ledger-tint: #e7f0ea;
+  --btn-bg: #0a1f33;
+  --btn-ink: #fbf9f4;
+  --btn-hover: #16324f;
+  --track: #efe9de;
+  --open-hours: #cfc1a6;
+}
+html[data-theme="night"] {
+  --paper: #0b1b2b;
+  --paper-2: #071420;
+  --sheet: #0f2336;
+  --wash: #13293f;
+  --rule: #1a3047;
+  --rule-strong: #26425e;
+  --ink: #f2ebdd;
+  --ink-2: #c9c6bd;
+  --ink-3: #8d99a6;
+  --ink-4: #5b6978;
+  --redline: #ff9a3c;
+  --redline-ink: #ffa552;
+  --redline-tint: rgba(255, 154, 60, 0.1);
+  --overdue: #ff8473;
+  --overdue-tint: rgba(255, 132, 115, 0.1);
+  --ledger: #7cc6a1;
+  --ledger-tint: rgba(124, 198, 161, 0.1);
+  --btn-bg: #f2ebdd;
+  --btn-ink: #0a1f33;
+  --btn-hover: #ffffff;
+  --track: #12273c;
+  --open-hours: #31577d;
+}

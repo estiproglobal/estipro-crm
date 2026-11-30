@@ -1,0 +1,446 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Phone,
+  EnvelopeSimple,
+  ChatText,
+  Crosshair,
+} from "@phosphor-icons/react";
+import { ShiftRail, ShiftSummary } from "./ShiftSummary";
+import { FocusSession, ShiftWork } from "./ShiftWork";
+import {
+  clockText,
+  defaultFilters,
+  group,
+  groups,
+  lateAge,
+  ordered,
+  shiftCall,
+  shortDate,
+  type Dashboard,
+  type Filters,
+  type QueueRow,
+} from "../lib/shift";
+import { message, words, type CompanyCall } from "../lib/companies";
+import type { Profile } from "../lib/workspace";
+export function Today({
+  focus,
+  route,
+  profile,
+  call,
+  count,
+}: {
+  focus: boolean;
+  route: string;
+  profile: Profile;
+  call: CompanyCall;
+  count: (n: number) => void;
+}) {
+  const [data, setData] = useState<Dashboard | null>(null),
+    [fault, setFault] = useState(""),
+    [f, setF] = useState<Filters>(defaultFilters),
+    [done, setDone] = useState(false),
+    [highlight, setHighlight] = useState(""),
+    [selected, setSelected] = useState<string[]>([]),
+    [editing, setEditing] = useState(""),
+    [mode, setMode] = useState<"log" | "snooze">("log"),
+    [notice, setNotice] = useState(""),
+    [leaving, setLeaving] = useState("");
+  const sequence = useRef(0),
+    live = useRef(false);
+  const refresh = useCallback(async () => {
+    const seq = ++sequence.current;
+    try {
+      const d = await shiftCall<Dashboard>(call, "shift");
+      if (!Array.isArray(d?.rows)) throw Error("Your shift could not load.");
+      if (live.current && seq === sequence.current) {
+        setData(d);
+        count(d.rows.filter((r) => r.status === "open").length);
+        setFault("");
+      }
+    } catch (e) {
+      if (live.current && seq === sequence.current) setFault(message(e));
+    }
+  }, [call, count]);
+  useEffect(() => {
+    live.current = true;
+    const initial = setTimeout(refresh, 0);
+    const clock = setInterval(refresh, 30000);
+    window.addEventListener("crm-live", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      live.current = false;
+      clearTimeout(initial);
+      clearInterval(clock);
+      window.removeEventListener("crm-live", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [refresh]);
+  const now = new Date(),
+    rows = ordered(data?.rows ?? [], f),
+    sorted = groups.flatMap((g) =>
+      rows.filter(
+        (r) =>
+          data &&
+          group(r, now, data.cutoff) === g &&
+          (g !== "Done today" || done),
+      ),
+    );
+  const active = editing || (!focus ? route : "");
+  const exit = useCallback(() => {
+    setEditing("");
+    setMode("log");
+    location.hash = "today";
+  }, []);
+  function openItem(id: string, m: "log" | "snooze") {
+    setEditing(id);
+    setMode(m);
+    setNotice("");
+  }
+  const chooseRow = (r: QueueRow) => {
+    setHighlight(r.id);
+    document.getElementById("queue-" + r.id)?.focus({ preventScroll: true });
+    document
+      .getElementById("queue-" + r.id)
+      ?.scrollIntoView({ block: "nearest" });
+  };
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (
+        e.defaultPrevented ||
+        document.querySelector("dialog[open]") ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey
+      )
+        return;
+      if (focus && e.key === "Escape") {
+        e.preventDefault();
+        exit();
+        return;
+      }
+      if (
+        active ||
+        focus ||
+        el.closest("input,textarea,select,[contenteditable=true]")
+      )
+        return;
+      const k = e.key.toLowerCase();
+      if (!["j", "k", "x", "enter", "s", "l"].includes(k) || !sorted.length)
+        return;
+      if (k === "enter" && el.closest("button,a")) return;
+      const idx = sorted.findIndex((r) => r.id === highlight),
+        r = sorted[Math.max(idx, 0)];
+      if (k === "j" || k === "k") {
+        e.preventDefault();
+        chooseRow(
+          sorted[
+            Math.max(0, Math.min(sorted.length - 1, idx + (k === "j" ? 1 : -1)))
+          ],
+        );
+        return;
+      }
+      if (idx < 0) return;
+      if (k === "x") {
+        e.preventDefault();
+        setSelected((ids) =>
+          ids.includes(r.id) ? ids.filter((id) => id !== r.id) : [...ids, r.id],
+        );
+      }
+      if (k === "enter") {
+        e.preventDefault();
+        location.hash = "companies/" + r.company_id;
+      }
+      if (r.status === "open" && (k === "l" || (k === "s" && e.shiftKey))) {
+        e.preventDefault();
+        openItem(r.id, k === "s" ? "snooze" : "log");
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [active, focus, sorted, highlight, exit]);
+  if (!data)
+    return (
+      <div className="inlineState" role={fault ? "alert" : "status"}>
+        {fault || "Loading your shift..."}{" "}
+        {fault && <button onClick={() => void refresh()}>Try again</button>}
+      </div>
+    );
+  const flag = fault && (
+    <div role="alert" className="inlineState">
+      {fault} <button onClick={() => void refresh()}>Retry</button>
+    </div>
+  );
+  if (focus)
+    return (
+      <>
+        {flag}
+        <FocusSession
+          rows={groups.flatMap((g) =>
+            rows.filter((r) => group(r, now, data.cutoff) === g),
+          )}
+          profile={profile}
+          call={call}
+          refresh={refresh}
+          exit={exit}
+        />
+      </>
+    );
+  if (active)
+    return (
+      <>
+        {flag}
+        <div className="focusToolbar">
+          <button onClick={exit}>
+            Back to queue <kbd>Esc</kbd>
+          </button>
+        </div>
+        <ShiftWork
+          key={active + mode}
+          id={active}
+          mode={mode}
+          profile={profile}
+          call={call}
+          exit={exit}
+          finish={async (msg) => {
+            setNotice(msg);
+            setLeaving(active);
+            exit();
+            await new Promise((r) => setTimeout(r, 130));
+            await refresh();
+            setLeaving("");
+            window.dispatchEvent(new Event("crm-live"));
+          }}
+        />
+      </>
+    );
+  const setFilter = (k: keyof Filters, val: string) => {
+    setF({ ...f, [k]: val });
+    setSelected([]);
+    setHighlight("");
+  };
+  return (
+    <div className="todayPage">
+      {flag}
+      <ShiftSummary data={data} now={now} />
+      <div className="shiftLayout">
+        <section className="queueSection">
+          <div className="queueToolbar">
+            <h2>
+              Your queue{" "}
+              <small>{rows.filter((r) => r.status === "open").length}</small>
+            </h2>
+            <details className="queueFilter">
+              <summary>
+                Filters
+                {[f.campaign, f.channel, f.stage].filter(Boolean).length
+                  ? " (" +
+                    [f.campaign, f.channel, f.stage].filter(Boolean).length +
+                    ")"
+                  : ""}
+              </summary>
+              <div>
+                {(["campaign", "channel", "stage"] as const).map((key) => (
+                  <label key={key}>
+                    {words(key)}
+                    <select
+                      aria-label={"Queue " + key}
+                      value={f[key]}
+                      onChange={(e) => setFilter(key, e.target.value)}
+                    >
+                      <option value="">All</option>
+                      {(key === "campaign"
+                        ? ["estimating", "design"]
+                        : Array.from(
+                            new Set(data.rows.map((r) => r[key])),
+                          ).sort()
+                      ).map((x) => (
+                        <option key={x} value={x}>
+                          {words(x)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+            </details>
+            <select
+              aria-label="Queue sort"
+              value={f.sort}
+              onChange={(e) => setFilter("sort", e.target.value)}
+            >
+              <option value="callable">Callable first</option>
+              <option value="due">Due first</option>
+              <option value="temperature">Temperature</option>
+            </select>
+            <button
+              className="primaryBtn"
+              onClick={() => (location.hash = "focus-mode")}
+            >
+              <Crosshair size={15} /> Start focus mode <kbd>F</kbd>
+            </button>
+          </div>
+          {notice && (
+            <p className="shiftNotice" role="status">
+              {notice}
+            </p>
+          )}
+          {selected.length > 0 && (
+            <p className="shiftNotice">
+              {selected.length} selected{" "}
+              <button onClick={() => setSelected([])}>Clear</button>{" "}
+              <button
+                onClick={() => {
+                  const r = sorted.find(
+                    (r) => selected.includes(r.id) && r.status === "open",
+                  );
+                  if (r) openItem(r.id, "log");
+                }}
+                disabled={
+                  !sorted.some(
+                    (r) => r.status === "open" && selected.includes(r.id),
+                  )
+                }
+              >
+                Log first selected
+              </button>
+            </p>
+          )}
+          {groups.map((g) => {
+            const items = rows.filter((r) => group(r, now, data.cutoff) === g);
+            return (
+              <div className="queueGroup" key={g}>
+                <h3
+                  className={g === "Overdue" && items.length ? "queueLate" : ""}
+                >
+                  {g === "Done today" ? (
+                    <button aria-expanded={done} onClick={() => setDone(!done)}>
+                      {g} <small>{items.length}</small> {done ? "▾" : "▸"}
+                    </button>
+                  ) : (
+                    <>
+                      {g} <small>{items.length}</small>
+                    </>
+                  )}
+                </h3>
+                {(g !== "Done today" || done) &&
+                  (!items.length ? (
+                    <p className="emptyGroup">No follow-ups in this group.</p>
+                  ) : (
+                    items.map((r) => (
+                      <div
+                        tabIndex={0}
+                        id={"queue-" + r.id}
+                        key={r.id}
+                        className={
+                          "queueRow " +
+                          (highlight === r.id ? "active " : "") +
+                          (leaving === r.id ? "leaving" : "")
+                        }
+                        onFocus={() => setHighlight(r.id)}
+                      >
+                        <input
+                          type="checkbox"
+                          aria-label={"Select " + r.name + " " + r.purpose}
+                          checked={selected.includes(r.id)}
+                          onChange={(e) =>
+                            setSelected(
+                              e.target.checked
+                                ? [...selected, r.id]
+                                : selected.filter((x) => x !== r.id),
+                            )
+                          }
+                        />
+                        <div>
+                          <a href={"#companies/" + r.company_id}>{r.name}</a>
+                          <small>
+                            {[r.contact_name, r.title]
+                              .filter(Boolean)
+                              .join(", ")}
+                          </small>
+                        </div>
+                        <div>
+                          <b>
+                            {r.channel === "call" ? (
+                              <Phone />
+                            ) : r.channel === "email" ? (
+                              <EnvelopeSimple />
+                            ) : (
+                              <ChatText />
+                            )}
+                            {words(r.channel)}
+                          </b>
+                          <small title={r.purpose}>{r.purpose}</small>
+                        </div>
+                        <div>
+                          <b>
+                            <i
+                              className={
+                                "square " +
+                                (r.stage === "price_sent" ? "stage2" : "stage1")
+                              }
+                            />
+                            {words(r.stage)}
+                          </b>
+                          <small>
+                            {r.price_amount
+                              ? "$" + Number(r.price_amount).toFixed(2)
+                              : r.bid_due_date
+                                ? "Bid " + shortDate(r.bid_due_date)
+                                : (r.cadence ?? r.job)}
+                          </small>
+                        </div>
+                        <div>
+                          <b className="mono">
+                            {clockText(now, r.timezone, true)}
+                          </b>
+                          <small>
+                            {[r.city, r.state].filter(Boolean).join(", ")}
+                          </small>
+                        </div>
+                        <div className="rowDue">
+                          <b className={g === "Overdue" ? "queueLate" : ""}>
+                            {g === "Done today"
+                              ? "Done"
+                              : g === "Overdue"
+                                ? lateAge(r, now, data.cutoff) + " overdue"
+                                : r.due_at
+                                  ? clockText(r.due_at, "Asia/Karachi") + " PKT"
+                                  : "Today"}
+                          </b>
+                          <small>
+                            {r.due_at
+                              ? clockText(r.due_at, r.timezone, true)
+                              : r.cadence
+                                ? r.cadence +
+                                  " / " +
+                                  ((r.cadence_step ?? 0) + 1)
+                                : shortDate(r.due_shift)}
+                          </small>
+                        </div>
+                        <div className="queueActions">
+                          {r.status === "open" && (
+                            <>
+                              <button onClick={() => openItem(r.id, "log")}>
+                                Log
+                              </button>
+                              <button onClick={() => openItem(r.id, "snooze")}>
+                                Snooze
+                              </button>
+                            </>
+                          )}
+                          <a href={"#companies/" + r.company_id}>Open</a>
+                        </div>
+                      </div>
+                    ))
+                  ))}
+              </div>
+            );
+          })}
+        </section>
+        <ShiftRail data={data} call={call} user={profile.id} reload={refresh} />
+      </div>
+    </div>
+  );
+}

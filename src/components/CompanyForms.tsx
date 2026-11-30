@@ -1,0 +1,406 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { Modal } from "./Command";
+import {
+  dateLabel,
+  message,
+  nextDate,
+  splitList,
+  stateList,
+  types,
+  words,
+  zoneFor,
+  zonelist,
+  type CompanyCall,
+  type Directory,
+  type Match,
+  type Payload,
+} from "../lib/companies";
+import type { Profile } from "../lib/workspace";
+export function Field({
+  label,
+  name,
+  initial = "",
+  required = false,
+  type = "text",
+  items,
+  list,
+}: {
+  label: string;
+  name: string;
+  initial?: string | null;
+  required?: boolean;
+  type?: string;
+  items?: string[];
+  list?: string;
+}) {
+  return (
+    <label>
+      {label}
+      {items ? (
+        <select
+          aria-label={label}
+          name={name}
+          required={required}
+          defaultValue={initial ?? ""}
+        >
+          <option value="">Select</option>
+          {items.map((i) => (
+            <option key={i} value={i}>
+              {words(i)}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input
+          name={name}
+          type={type}
+          defaultValue={initial ?? ""}
+          list={list}
+          required={required}
+        />
+      )}
+    </label>
+  );
+}
+export function Campaigns({ values = [] }: { values?: string[] }) {
+  return (
+    <fieldset className="checkStrip">
+      <legend>Campaigns</legend>
+      {["estimating", "design"].map((x) => (
+        <label key={x}>
+          <input
+            type="checkbox"
+            name="campaigns"
+            value={x}
+            defaultChecked={values.includes(x)}
+          />
+          {words(x)}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+export function formValues(form: HTMLFormElement) {
+  const fd = new FormData(form);
+  const v = Object.fromEntries([...fd].map(([k, v]) => [k, String(v).trim()]));
+  return {
+    ...v,
+    trades: splitList(v.trades ?? ""),
+    samples: fd.getAll("samples"),
+    campaigns: fd.getAll("campaigns"),
+  };
+}
+export function Prospect({
+  dir,
+  call,
+  profile,
+  refresh,
+  close,
+}: {
+  dir: Directory;
+  call: CompanyCall;
+  profile: Profile;
+  refresh: () => void;
+  close: () => void;
+}) {
+  const [identity, setIdentity] = useState({ name: "", email: "", phone: "" }),
+    [state, setState] = useState(""),
+    [zone, setZone] = useState(""),
+    [date, setDate] = useState(""),
+    [sent, setSent] = useState(true);
+  const [matches, setMatches] = useState<Match[]>([]),
+    [checked, setChecked] = useState(""),
+    [fault, setFault] = useState(""),
+    [checkFault, setCheckFault] = useState(""),
+    [retry, setRetry] = useState(0),
+    [busy, setBusy] = useState(false),
+    [notice, setNotice] = useState("");
+  const targetZone = zone || zoneFor(state, identity.phone),
+    fingerprint = JSON.stringify(identity),
+    first = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    first.current?.focus();
+  }, []);
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(async () => {
+      try {
+        const found = (await call(
+          "matches",
+          JSON.parse(fingerprint),
+        )) as Match[];
+        if (active) {
+          setMatches(found);
+          setChecked(fingerprint);
+          setCheckFault("");
+        }
+      } catch (e) {
+        if (active) setCheckFault(message(e));
+      }
+    }, 160);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [fingerprint, call, retry]);
+  const visible = checked === fingerprint ? matches : [],
+    blocked = visible.some((m) => m.blocking);
+  async function matchAction(action: string, id: string) {
+    setBusy(true);
+    try {
+      await call(action, { company: id });
+      if (action === "claim") {
+        refresh();
+        location.hash = "companies/" + id;
+      } else setNotice("Ownership request sent to management.");
+    } catch (e) {
+      setFault(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal title="New prospect" close={close}>
+      <form
+        className="prospectForm coForm"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (busy || blocked || checked !== fingerprint) return;
+          if (!identity.email.trim() && !identity.phone.trim()) {
+            setFault("Enter an email address or a phone number.");
+            return;
+          }
+          setBusy(true);
+          setFault("");
+          try {
+            const p: Payload = {
+              ...formValues(e.currentTarget),
+              sent,
+              zone: targetZone,
+            };
+            const id = await call("create", p);
+            refresh();
+            location.hash = "companies/" + id;
+          } catch (e) {
+            setFault(message(e));
+            setRetry((n) => n + 1);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <div className="formSection">
+          <h3>Company and decision maker</h3>
+          <label>
+            Company name
+            <input
+              name="name"
+              required
+              ref={first}
+              value={identity.name}
+              onChange={(e) =>
+                setIdentity({ ...identity, name: e.target.value })
+              }
+            />
+          </label>
+          {!!visible.length && (
+            <div
+              className={blocked ? "matchBox blocked" : "matchBox"}
+              role="status"
+            >
+              <b>
+                {blocked ? "Existing company found" : "Possible company match"}
+              </b>
+              {visible.map((m) => (
+                <div key={m.id}>
+                  <strong>{m.name}</strong>
+                  <small>
+                    {words(m.reason)} match / {m.owner} / Last touch{" "}
+                    {dateLabel(m.last_touch_at)}
+                  </small>
+                  <button
+                    type="button"
+                    onClick={() => (location.hash = "companies/" + m.id)}
+                  >
+                    Open record
+                  </button>
+                  {m.owner_id && m.owner_id !== profile.id && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void matchAction("ask", m.id)}
+                    >
+                      Ask for it
+                    </button>
+                  )}
+                  {!m.owner_id && profile.role === "bde" && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void matchAction("claim", m.id)}
+                    >
+                      Claim
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          {checkFault && (
+            <p role="alert">
+              {checkFault}{" "}
+              <button type="button" onClick={() => setRetry((n) => n + 1)}>
+                Retry check
+              </button>
+            </p>
+          )}
+          <div className="formGrid">
+            <Field name="first" label="First name" required />
+            <Field name="last" label="Last name" required />
+            <Field name="title" label="Title" />
+            <label>
+              Email
+              <input
+                type="email"
+                name="email"
+                value={identity.email}
+                onChange={(e) =>
+                  setIdentity({ ...identity, email: e.target.value })
+                }
+              />
+            </label>
+            <label>
+              Phone
+              <input
+                type="tel"
+                name="phone"
+                value={identity.phone}
+                onChange={(e) =>
+                  setIdentity({ ...identity, phone: e.target.value })
+                }
+              />
+            </label>
+            <Field label="Trades" name="trades" list="tradeOptions" />
+            <datalist id="tradeOptions">
+              {dir.choices.trade?.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </datalist>
+            <Field name="city" label="City" />
+            <label>
+              State
+              <select
+                aria-label="State"
+                name="state"
+                value={state}
+                onChange={(e) => setState(e.target.value)}
+              >
+                <option value="">Select</option>
+                {stateList.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+            <Field name="type" label="Company type" items={types} />
+            <Field
+              name="source"
+              label="Source"
+              items={dir.choices.source ?? []}
+            />
+          </div>
+          <Campaigns />
+        </div>
+        <div className="formSection">
+          <label className="checkLine">
+            <input
+              type="checkbox"
+              checked={sent}
+              onChange={(e) => setSent(e.target.checked)}
+            />
+            Samples sent now?
+          </label>
+          {sent && (
+            <label>
+              Sample sets
+              <select aria-label="Sample sets" name="samples" multiple size={3}>
+                {dir.samples.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+        <div className="formSection nextForm">
+          <h3>Next follow-up</h3>
+          <div className="formGrid">
+            <Field
+              label="Channel"
+              name="channel"
+              initial="call"
+              required
+              items={[
+                "call",
+                "email",
+                "text",
+                "linkedin",
+                "facebook",
+                "meeting",
+                "other",
+              ]}
+            />
+            <label>
+              Due date
+              <input
+                required
+                name="date"
+                type="date"
+                value={date || nextDate(targetZone)}
+                onChange={(e) => setDate(e.target.value)}
+              />
+            </label>
+          </div>
+          <label>
+            Company time zone
+            <select
+              name="zone"
+              required
+              value={targetZone}
+              onChange={(e) => setZone(e.target.value)}
+            >
+              <option value="">Choose the client time zone</option>
+              {zonelist.map((z) => (
+                <option key={z}>{z}</option>
+              ))}
+            </select>
+          </label>
+          <Field
+            key={String(sent)}
+            name="purpose"
+            label="Purpose"
+            required
+            initial={
+              sent ? "Confirm samples arrived" : "Follow up after introduction"
+            }
+          />
+        </div>
+        <div className="coActions">
+          {(fault || notice) && <span role="status">{fault || notice}</span>}
+          <button type="button" onClick={close}>
+            Cancel
+          </button>
+          <button
+            className="primaryBtn"
+            disabled={
+              busy || blocked || checked !== fingerprint || !!checkFault
+            }
+          >
+            Create prospect
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

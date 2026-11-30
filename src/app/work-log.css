@@ -1,0 +1,308 @@
+.workComposer {
+  border: 1px solid var(--rule-strong);
+  background: var(--sheet);
+  min-width: 0;
+  margin: 0 0 14px;
+}
+.workContext,
+.workTabs,
+.outcomes,
+.workButtons,
+.nextLine,
+.historyFilters,
+.entry > div,
+.cadenceSteps > div,
+.templateNames button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.workContext,
+.workBody,
+.nextStep,
+.workComposer > .workButtons,
+.workComposer > p {
+  padding: 9px 12px;
+}
+.workContext {
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.workContext label {
+  display: grid;
+  color: var(--ink-3);
+  font-size: 11px;
+  gap: 2px;
+  min-width: 0;
+}
+.workContext select {
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  font-size: 12px;
+}
+.workTabs,
+.historyFilters {
+  border-bottom: 1px solid var(--rule-strong);
+  flex-wrap: wrap;
+  gap: 0;
+}
+.workTabs button,
+.historyFilters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  font-size: 11.5px;
+  padding: 0 7px;
+  height: 31px;
+  color: var(--ink-2);
+}
+.workTabs button[aria-pressed="true"],
+.historyFilters button[aria-pressed="true"] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+.workBody {
+  display: grid;
+  gap: 7px;
+}
+.workBody > label,
+.nextStep > label {
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.workBody details {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.workBody summary {
+  cursor: pointer;
+}
+.workBody details input {
+  width: 78px;
+}
+.outcomes,
+.nextLine,
+.workButtons,
+.historyFilters {
+  flex-wrap: wrap;
+}
+.outcomes button,
+.nextLine button,
+.nextLine select,
+.workButtons button,
+.workBody > button,
+.linkButton {
+  font-size: 12px;
+  height: 29px;
+  padding-inline: 8px;
+}
+.outcomes button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.outcomes button[aria-pressed="true"] {
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+}
+.outcomes kbd {
+  font: 10px var(--mono);
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.workBody textarea {
+  resize: vertical;
+  font: 13px/19px var(--plex);
+  min-height: 62px;
+  padding: 7px 9px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  width: 100%;
+}
+.workBody textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--redline);
+  outline-offset: 2px;
+}
+.workBody textarea::placeholder {
+  color: var(--ink-3);
+}
+.workBody select[multiple] {
+  height: auto;
+}
+.nextStep {
+  display: grid;
+  gap: 7px;
+  border-block: 1px solid var(--rule);
+}
+.nextStep .suggested[aria-pressed="true"] {
+  border-color: var(--redline);
+  color: var(--redline-ink);
+}
+.nextLine label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+.nextLine input {
+  height: 26px;
+  font: 11px var(--mono);
+  padding: 0 4px;
+}
+.nextLine small,
+.nextStep label {
+  font-size: 11px;
+}
+.workComposer .workButtons kbd {
+  font-size: 10px;
+}
+.workNotice {
+  font-size: 12px;
+  padding: 6px 0;
+}
+.timeline h4 {
+  font: 500 10.5px/15px var(--mono);
+  color: var(--ink-3);
+  margin: 14px 0 0;
+  text-transform: uppercase;
+}
+.entry {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.entry > div {
+  justify-content: space-between;
+}
+.entry small {
+  font: 10.5px/15px var(--mono);
+}
+.entry p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.entry.redline {
+  border-left: 2px solid var(--redline);
+  background: var(--redline-tint);
+  padding-left: 8px;
+}
+.entry.redline strong {
+  text-transform: uppercase;
+  color: var(--redline-ink);
+}
+.cadenceSteps > div:not(.sectionHead) {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 11px;
+}
+.cadenceSteps span,
+.cadenceSteps small {
+  font: 10px var(--mono);
+  color: var(--ink-3);
+}
+.cadenceSteps small {
+  margin-left: auto;
+}
+.cadenceSteps .current span {
+  color: var(--redline-ink);
+}
+.templateLayout {
+  display: grid;
+  grid-template-columns: minmax(210px, 300px) minmax(0, 650px);
+  gap: 25px;
+}
+.templateNames button {
+  width: 100%;
+  height: auto;
+  padding: 9px 6px;
+  justify-content: space-between;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+}
+.templateNames button[aria-pressed="true"] {
+  background: var(--wash);
+}
+.templateNames small {
+  color: var(--ink-3);
+  font-family: var(--mono);
+}
+.draft {
+  padding: 12px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  margin: 12px 0;
+}
+.draft p {
+  white-space: pre-wrap;
+}
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  background: var(--sheet);
+}
+@media (max-width: 760px) {
+  .templateLayout {
+    grid-template-columns: 1fr;
+  }
+  .workContext {
+    flex-wrap: wrap;
+  }
+  .corpRecord .workButtons {
+    align-items: flex-start;
+  }
+}
+.workComposer {
+  padding: 0;
+}
+.workContext label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.nextLine label {
+  white-space: nowrap;
+}
+.nextStep > label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.workBody,
+.nextStep,
+.workContext,
+.workComposer > .workButtons {
+  padding: 7px 9px;
+}
+.workContext select {
+  max-width: 100%;
+}
+.contactLine a,
+.contactLine button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  min-width: 24px;
+}
+.contactLine button {
+  justify-content: center;
+}

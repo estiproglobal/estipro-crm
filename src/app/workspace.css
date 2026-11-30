@@ -1,0 +1,365 @@
+.crmShell main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.crmShell header h1 {
+  font-size: 21px;
+  line-height: 28px;
+  letter-spacing: -0.012em;
+}
+.crmShell header button,
+.crmShell footer button,
+.switcher,
+.userStrip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.crmShell header .jump {
+  margin-left: auto;
+  justify-content: flex-start;
+  width: 280px;
+  color: var(--ink-3);
+}
+.jump kbd {
+  margin-left: auto;
+}
+.crmShell header button svg,
+.crmShell footer svg {
+  width: 16px;
+  height: 16px;
+}
+.crmShell nav small {
+  margin-left: auto;
+  font-family: var(--mono);
+}
+.navLabel {
+  padding: 16px 10px 6px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+  color: var(--ink-3);
+}
+.shift,
+.userStrip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.shift {
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font: 11px var(--mono);
+  color: var(--ink-3);
+}
+.initials {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 3px;
+  font: 600 10px var(--archivo);
+}
+.userStrip strong,
+.userStrip small {
+  display: block;
+}
+.userStrip button {
+  margin-left: auto;
+  width: 32px;
+}
+.workspaceStats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.workspaceStats strong {
+  font: 600 26px/32px var(--archivo);
+  font-variant-numeric: tabular-nums;
+}
+.crmShell footer {
+  margin: auto 28px 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.crmShell footer button {
+  background: transparent;
+  border: 0;
+  color: var(--ink-3);
+  padding-left: 0;
+}
+.workTable {
+  margin-bottom: 26px;
+}
+.workTable svg {
+  display: inline;
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+}
+.workTable td:nth-child(3) {
+  text-transform: capitalize;
+}
+.comfortable .workTable td {
+  height: 46px;
+}
+.pastDue {
+  color: var(--overdue);
+}
+.inlineState,
+.modalBody,
+.shellStatus:not(:empty) {
+  padding: 12px 0;
+}
+.inlineState button,
+.modalBody button {
+  margin-left: 8px;
+}
+.personalForm {
+  max-width: 460px;
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 24px;
+}
+.personalForm button {
+  justify-self: start;
+}
+.crmShell article > p {
+  margin-bottom: 14px;
+}
+.crmShell .personalForm ~ h2 {
+  margin-top: 24px;
+}
+.crmDialog {
+  margin: 14vh auto auto;
+  padding: 0;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  width: min(500px, 94vw);
+  max-height: 70vh;
+  overflow: auto;
+}
+.crmDialog::backdrop {
+  background: transparent;
+}
+.dialogTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--paper-2);
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.dialogTitle h2 {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  font: 600 16px var(--archivo);
+}
+.dialogTitle button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+.paletteInput {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px;
+}
+.paletteInput input {
+  flex: 1;
+}
+.commandRows {
+  max-height: 45vh;
+  overflow: auto;
+}
+.commandRows button {
+  height: auto;
+  min-height: 38px;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  padding: 7px 14px;
+}
+.commandRows small {
+  font-size: 12px;
+  text-align: right;
+}
+.commandRows .chosen {
+  background: var(--wash);
+  box-shadow: inset 2px 0 var(--redline);
+}
+.paletteFoot,
+.modalBody,
+.recordDetails {
+  padding: 12px 14px;
+}
+.recordDetails > div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+  padding: 7px 0;
+}
+.recordDetails dt {
+  color: var(--ink-3);
+}
+.recordDetails dd {
+  margin: 0;
+}
+.loginPage {
+  min-height: 100vh;
+}
+.loginPage header {
+  justify-content: space-between;
+}
+.loginArea {
+  width: min(430px, calc(100% - 40px));
+  margin: clamp(40px, 10vh, 100px) auto 0;
+}
+.loginBrand {
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 0 0 22px;
+  margin-bottom: 22px;
+}
+.loginBrand img {
+  height: 40px;
+}
+.loginArea > p {
+  color: var(--ink-3);
+  margin: 5px 0 20px;
+}
+.loginArea form {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--rule-strong);
+  border-top: 0;
+  background: var(--sheet);
+}
+.loginArea form button {
+  justify-self: start;
+}
+.loginArea [role="status"]:empty,
+.shellStatus:empty {
+  display: none;
+}
+.authTabs {
+  display: flex;
+  border: 1px solid var(--rule-strong);
+  background: var(--sheet);
+}
+.authTabs button {
+  height: 38px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.authTabs button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--ink);
+  font-weight: 600;
+}
+.crmShell aside {
+  overflow-y: auto;
+}
+.mobileNav {
+  display: none;
+}
+@media (max-width: 1024px) and (min-width: 761px) {
+  .crmShell {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .crmShell .brand {
+    padding: 18px 4px;
+  }
+  .crmShell .brand img {
+    width: 46px;
+    height: auto;
+  }
+  .crmShell .brand b,
+  .crmShell .shift,
+  .crmShell .userStrip div,
+  .crmShell .userStrip .initials,
+  .crmShell nav span,
+  .crmShell nav small,
+  .crmShell .navLabel {
+    display: none;
+  }
+  .crmShell nav a {
+    justify-content: center;
+  }
+  .crmShell .sideFoot {
+    padding: 10px 4px;
+  }
+}
+@media (max-width: 760px) {
+  .crmShell aside {
+    display: none;
+  }
+  .crmShell header {
+    gap: 5px;
+  }
+  .crmShell header .jump {
+    width: auto;
+    margin-left: auto;
+    font-size: 0;
+  }
+  .crmShell header .jump kbd {
+    display: none;
+  }
+  .crmShell main {
+    min-height: 100vh;
+    padding-bottom: 54px;
+  }
+  .crmShell .mobileNav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    z-index: 3;
+    width: 100%;
+    background: var(--sheet);
+    border-top: 1px solid var(--rule-strong);
+    padding: 5px;
+    justify-content: space-around;
+  }
+  .mobileNav button {
+    font-size: 12px;
+  }
+  .crmShell .workspaceStats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .crmShell .workspaceStats > div {
+    padding: 7px;
+  }
+  .workspaceStats strong {
+    font-size: 21px;
+  }
+  .crmShell article {
+    padding: 16px;
+  }
+  .crmShell .workTable td {
+    overflow-wrap: anywhere;
+  }
+  .crmShell .workTable th,
+  .crmShell .workTable td {
+    white-space: normal;
+  }
+  .commandRows button {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .commandRows small {
+    text-align: left;
+  }
+}

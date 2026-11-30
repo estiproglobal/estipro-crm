@@ -1,0 +1,508 @@
+.coDirectory,
+.coRecord {
+  min-width: 0;
+  color: var(--ink);
+}
+.coHeading,
+.directoryToolbar,
+.selectionStrip,
+.sectionHead,
+.coSubtitle,
+.backLink,
+.coActions,
+.lockLabel,
+.contactLine,
+.checkLine,
+.checkStrip label,
+.coSearch,
+.viewSelect,
+.coHeading button,
+.directoryToolbar button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.coHeading {
+  justify-content: space-between;
+  align-items: center;
+  margin: 5px 0 18px;
+  gap: 18px;
+}
+.coHeading h2 {
+  border: 0;
+  padding: 0;
+  margin: 0 0 4px;
+  font: 600 26px/32px var(--archivo);
+  letter-spacing: -0.025em;
+}
+.coHeading p,
+.coSubtitle,
+.coRecord small,
+.tableFoot,
+.coEmpty p {
+  color: var(--ink-3);
+}
+.coDirectory input[type="checkbox"],
+.coForm input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  accent-color: var(--ink);
+  flex: none;
+}
+.directoryToolbar,
+.selectionStrip {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule-strong);
+}
+.viewSelect {
+  gap: 9px;
+}
+.viewSelect select {
+  border-color: var(--rule-strong);
+  font-weight: 500;
+}
+.coSearch {
+  margin-left: auto;
+  border: 1px solid var(--rule-strong);
+  padding-left: 9px;
+  background: var(--sheet);
+  border-radius: 3px;
+  color: var(--ink-3);
+}
+.coSearch input {
+  border: 0;
+  width: 160px;
+  background: transparent;
+  height: 30px;
+}
+.tableFrame {
+  overflow: auto;
+  border-block: 1px solid var(--rule-strong);
+}
+.companyTable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+.companyTable th,
+.companyTable td {
+  border-bottom: 1px solid var(--rule);
+  padding: 8px;
+  text-align: left;
+  vertical-align: middle;
+}
+.companyTable th {
+  background: var(--paper-2);
+  white-space: nowrap;
+}
+.companyTable th button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  height: 22px;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+.companyTable td small {
+  display: block;
+  color: var(--ink-3);
+  font: 11px/16px var(--mono);
+}
+.companyTable td small.lateText {
+  color: var(--overdue);
+}
+.companyTable td a {
+  font-weight: 600;
+}
+.coRecord a:hover,
+.companyTable a:hover {
+  text-decoration: underline;
+}
+.companyTable tbody tr:hover {
+  background: var(--wash);
+}
+.companyTable .mono,
+.coSubtitle code,
+.tableFoot,
+.journey span,
+.journey small,
+.dealSlab > small,
+.contactLine a {
+  font-family: var(--mono);
+}
+.tableFoot {
+  padding: 9px 0;
+  font-size: 11px;
+}
+.coEmpty {
+  padding: 32px 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+}
+.coFilters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+}
+.colsPicker > div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.colsPicker label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.colsPicker input[type="number"] {
+  width: 55px;
+}
+.coSubtitle {
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+}
+.coSubtitle code,
+.personRow abbr {
+  border: 1px solid var(--rule-strong);
+  padding: 0 4px;
+  border-radius: 2px;
+  font-size: 10px;
+}
+.backLink {
+  width: fit-content;
+  margin-bottom: 12px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.coLedger {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--rule-strong);
+  background: var(--sheet);
+}
+.coLedger > div {
+  padding: 10px 12px;
+  min-width: 0;
+  border-right: 1px solid var(--rule);
+  border-top: 2px solid transparent;
+}
+.coLedger > div:last-child {
+  border-right: 0;
+}
+.coLedger .dueCell {
+  border-top-color: var(--redline);
+}
+.coLedger small,
+.journeyTitle {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+  font: 500 10.5px/15px var(--plex);
+  color: var(--ink-3);
+}
+.coLedger strong {
+  display: block;
+  font: 500 12px/18px var(--plex);
+}
+.journey {
+  padding: 22px 0 24px;
+}
+.journeyTitle span {
+  margin-left: 6px;
+  color: var(--ink-3);
+  font-size: 10px;
+}
+.milestones {
+  display: flex;
+  padding: 6px 8px 0;
+}
+.milestones > div {
+  position: relative;
+  flex: 1;
+  border-top: 1px solid var(--ink-2);
+  margin-top: 18px;
+  padding: 10px 4px 0 0;
+}
+.milestones > div:before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 0;
+  border-left: 1px solid var(--ink-2);
+  height: 10px;
+}
+.milestones .future {
+  border-top-style: dashed;
+  border-color: var(--rule-strong);
+}
+.milestones .current:before {
+  border-color: var(--redline);
+  height: 15px;
+  top: -8px;
+}
+.milestones .current b {
+  color: var(--redline-ink);
+}
+.milestones b,
+.milestones span {
+  display: block;
+  font-size: 12px;
+}
+.milestones span,
+.milestones small {
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+.milestones small {
+  position: absolute;
+  right: 50%;
+  top: -21px;
+}
+.recordGrid {
+  display: grid;
+  grid-template-columns: minmax(205px, 276fr) minmax(240px, 500fr) minmax(
+      220px,
+      312fr
+    );
+  gap: 24px;
+}
+.recordGrid section {
+  margin-bottom: 23px;
+}
+.sectionHead {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule-strong);
+  min-height: 35px;
+  margin-bottom: 8px;
+}
+.coRecord h3,
+.coEmpty h3,
+.coForm h3 {
+  font: 600 14px/20px var(--archivo);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.sectionHead h3 small {
+  font: 11px var(--mono);
+  margin-left: 4px;
+}
+.sectionHead button,
+.personRow button {
+  border: 0;
+  background: transparent;
+  height: 24px;
+  padding: 0 3px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.coFacts {
+  margin: 0;
+}
+.coFacts > div {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 6px;
+  border-bottom: 1px solid var(--rule);
+  padding: 7px 0;
+  font-size: 12px;
+}
+.coFacts dt {
+  color: var(--ink-3);
+}
+.coFacts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.personRow {
+  padding: 3px 0 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.personRow > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.personRow > div:first-child button {
+  margin-left: auto;
+}
+.contactLine {
+  gap: 6px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.contactLine button {
+  margin-left: auto;
+}
+.dealSlab {
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+.dealSlab strong,
+.historyRow b {
+  display: block;
+}
+.dealSlab .coFacts > div:last-child {
+  border: 0;
+}
+.historyRow {
+  border-bottom: 1px solid var(--rule);
+  padding: 7px 0 12px;
+}
+.historyRow small {
+  font: 10.5px var(--mono);
+}
+.historyRow p {
+  color: var(--ink-2);
+}
+.ownerStrip {
+  padding: 8px 0;
+}
+.ownerStrip button {
+  margin-left: 8px;
+}
+.coForm label:not(.checkLine):not(.checkStrip label) {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.coForm input,
+.coForm select {
+  min-width: 0;
+  width: 100%;
+}
+.coForm select[multiple] {
+  height: auto;
+  padding: 4px;
+}
+.coForm button {
+  width: fit-content;
+}
+.crmDialog:has(.prospectForm) {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(510px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  overflow: auto;
+}
+.crmDialog:has(.prospectForm) .dialogTitle {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+}
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 14px;
+}
+.formSection,
+.editForm {
+  padding: 14px 18px;
+  display: grid;
+  gap: 10px;
+}
+.formSection + .formSection {
+  border-top: 1px solid var(--rule);
+}
+.checkStrip {
+  display: flex;
+  gap: 14px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.checkStrip legend {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+.coActions {
+  padding: 10px 18px;
+  border-top: 1px solid var(--rule-strong);
+  justify-content: flex-end;
+  background: var(--paper);
+}
+.prospectForm .coActions {
+  position: sticky;
+  bottom: 0;
+}
+.prospectForm .nextForm {
+  border-top: 2px solid var(--redline);
+}
+.editForm .coActions {
+  padding: 10px 0 0;
+}
+.matchBox {
+  padding: 8px 10px;
+  border-left: 2px solid var(--rule-strong);
+  background: var(--wash);
+}
+.matchBox.blocked {
+  border-color: var(--redline);
+  background: var(--redline-tint);
+}
+.matchBox strong,
+.matchBox small {
+  display: block;
+}
+.matchBox button {
+  margin: 4px 5px 0 0;
+  height: 26px;
+}
+.inlineDiscovery {
+  display: grid;
+  gap: 7px;
+}
+@media (max-width: 1050px) {
+  .recordGrid {
+    gap: 14px;
+    grid-template-columns: 1fr 1.3fr 1fr;
+  }
+  .coLedger {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .coSearch {
+    margin-left: 0;
+  }
+}
+@media (max-width: 760px) {
+  .recordGrid {
+    grid-template-columns: 1fr;
+  }
+  .coLedger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .coHeading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .directoryToolbar {
+    align-items: flex-start;
+  }
+  .milestones b {
+    font-size: 11px;
+  }
+  .coSubtitle {
+    gap: 6px;
+  }
+  .formGrid {
+    gap: 8px;
+  }
+}
