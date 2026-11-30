@@ -1,0 +1,21 @@
+# Stage 6C hosting (BUILD-PLAN section 1). Netlify builds Next.js on its own runtime.
+# Deploy only from main once Ali approves; deploy previews and branch deploys stay off in the
+# Netlify UI to save credits.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Security headers on every page (CLAUDE.md rule 7).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    X-Robots-Tag = "noindex, nofollow"

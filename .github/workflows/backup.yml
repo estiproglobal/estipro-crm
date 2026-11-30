@@ -1,0 +1,54 @@
+# Nightly encrypted backup (BUILD-PLAN section 6, decision 46).
+# 06:30 PKT is 01:30 UTC. The dump is encrypted with the public key in ops/backup-public-key.txt;
+# only Ali's offline private key can open it. Kept as a workflow artifact for 30 days.
+# Until the hosted database exists (secret SUPABASE_DB_URL) and the key is committed, it does nothing.
+name: Nightly backup
+on:
+  schedule:
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that backups are set up
+        id: ready
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ ! -s ops/backup-public-key.txt ]; then
+            echo "::notice::Backups are not set up yet (no SUPABASE_DB_URL secret or no public key). Nothing to do."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install pg_dump 17 and age
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17 age
+      - name: Dump, compress and encrypt
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y-%m-%d)
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner --no-privileges \
+            --schema=public --schema=crm_private --schema=auth --file=crm.dump
+          test -s crm.dump
+          age -R ops/backup-public-key.txt -o "estipro-crm-$stamp.dump.age" crm.dump
+          rm crm.dump
+          ls -l estipro-crm-*.dump.age
+      - name: Keep for 30 days
+        if: steps.ready.outputs.go == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: estipro-crm-backup
+          path: estipro-crm-*.dump.age
+          retention-days: 30
+          if-no-files-found: error

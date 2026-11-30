@@ -12,3 +12,6 @@ supabase/.temp/
 .npm-cache/
 qa-server*.log
 next-env.d.ts
+import/*.html
+import/*.json
+import/*.png

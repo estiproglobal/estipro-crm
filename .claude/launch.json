@@ -2,9 +2,22 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "crm-app",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/next/dist/bin/next",
+        "start",
+        "--port",
+        "3000"
+      ],
+      "port": 3000
+    },
+    {
       "name": "crm-preview",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/serve-preview.mjs"],
+      "runtimeArgs": [
+        "scripts/serve-preview.mjs"
+      ],
       "port": 4186
     }
   ]
