@@ -1,6 +1,6 @@
 # Plan v2: proposed changes (30 Nov 2026)
 
-**Status: PROPOSED. Not approved.** Build nothing from this file until Ali approves it. Once he does, write each approved part into `DECISIONS.md` first, then into `SALES-PROCESS.md`, `DATA-MODEL.md`, `PRODUCT-SPEC.md` and `BUILD-PLAN.md`, and mark this file as merged.
+**Status: APPROVED 30 Nov 2026 and merged** (decisions 30 to 38). Ali accepted the suggested answers to every question below; "file sent" means the client sent the drawings (decision 32). The specs (`SALES-PROCESS.md`, `DATA-MODEL.md`, `PRODUCT-SPEC.md`, `BUILD-PLAN.md`) are now the source of truth; this file is kept as the record of why.
 
 Read `docs/REVIEW-2026-11-30.md` first. It explains why each change is here.
 

@@ -39,14 +39,14 @@ Everything here is in scope for this build. It ships as one product, built in th
 
 Reference: `design/reference/today.html` and screenshots.
 
-1. **US calling hours strip.** Current PKT time, and four rows (ET, CT, MT, PT) with live local time, each with the 8 AM to 5 PM band drawn on an axis covering the shift (5 PM to 3 AM PKT). An orange vertical "now" line crosses all rows. Updates every minute.
-2. **Shift strip** (title-block style): follow-ups done of due today (with a thin meter), overdue (count, oldest age), calls logged today (connected count), samples sent today against target, plans received this month.
+1. **Top band** (one compact title-block row, about 72 px, decision 30): current PKT time; the four US zones (ET, CT, MT, PT) with live local time and an open or closed mark; then the shift numbers: follow-ups done of due today (with a thin meter), overdue (count, oldest age), calls logged today (connected count), samples sent today against target, plans received this month.
+2. **US calling hours chart** (opens from the top band): four rows with the 8 AM to 5 PM band drawn on an axis covering the shift (5 PM to 3 AM PKT) and an orange "now" line. Updates every minute.
 3. **Your queue**, grouped:
    - **Overdue** (red label).
    - **Callable now:** due today and the company's local time is inside its calling window. Sorted by: timed items first by time, then hot before warm before cold, then oldest due.
    - **Later today:** timed callbacks later in the shift, and companies whose calling window has not opened yet.
    - **Done today** (collapsed).
-   Each row: select box; company and contact; channel icon, channel and purpose; stage marker with a sub-line (cadence day, price, bid date); their local time and city; due (overdue age, "Today", or the time in PKT with local time under it). Hover or `J`/`K` focus shows row actions: Log (`L`), Snooze (`Shift S`), Open (`Enter`).
+   Each row: select box; company and contact; channel icon, channel and purpose; stage marker with the next action in words ("Ask for plans", "Chase price", "Collect payment") and a sub-line (cadence day, price, bid date); overdue rows outside the calling window say when it opens; their local time and city; due (overdue age, "Today", or the time in PKT with local time under it). Hover or `J`/`K` focus shows row actions: Log (`L`), Snooze (`Shift S`), Open (`Enter`).
    Filters: campaign, channel, stage. Sort: callable first (default), due, temperature.
 4. **Right rail:**
    - **Bids due soon:** deals with a bid due in the next 7 days, with stage and days left; "No price yet" in red when the stage is still Plans received.
@@ -92,10 +92,12 @@ Reference: `design/reference/company.html`.
 
 - **Header:** name; ref, type and trades summary, city and state, website; actions: Comment, Text, Email, Log call (primary), more menu (edit, new deal, reassign, move to nurture, not a fit, do not contact, merge, delete for admin).
 - **Title block:** owner, stage, temperature, source, their time (with open or closed), next step (marked with the orange top rule), paid to date and job count.
-- **Dimension line** for the most active open deal: ticks for Samples sent, Plans received, Price sent, Won or lost, with dates under each tick and the days between them above the line. The current milestone is orange. Future segments are dashed. If there is no open deal, show the company journey (first contact, samples sent, clients' last won job).
+- **Stage ladder** (replaces the read-only dimension line, decision 31): one line with ticks for New lead, Samples sent, Project asked, Awaiting project, Plans received, Price sent, Won, Delivered, Paid. Dates under reached ticks, days between them above the line, future segments dashed. The current stage is ink; the next stage is outlined in orange and is a button ("Move to Project asked", `M`). When a deal is open the ladder follows the most active deal. Clicking a later tick opens the stage dialog with only the missing fields.
+- **Header actions follow the stage:** New lead: "Log samples". Samples sent or Project asked: "Mark awaiting project". Any lead stage: "Record plans" (`D`). Plans received: "Send price". Price sent: "Mark won", "Mark lost". Won: "Mark delivered", "Record payment". The more menu adds Move to nurture, Not a fit, Do not contact, Reassign (manager).
+- Empty facts are hidden or show a quiet "Add". Never "Unrecorded".
 - **Left column:** People (decision maker marked "DM", phone and email in mono, click to call, copy); Discovery (the estimating discovery questions and objections, editable inline); Company facts.
 - **Middle column:** the composer, then the timeline.
-  - **Composer** tabs: Call, Email, Text, Note, Meeting; contact picker. Call outcomes as numbered options. Notes box. **Next step row** (always visible, cannot be skipped): channel, date options (cadence suggestion highlighted with the orange outline, Tomorrow, Day before bid when a bid date exists, Pick), optional time in the company's local time with PKT shown beside it, and purpose. Buttons: "Log and schedule" (`Ctrl Enter`), "Structure my notes" (AI, section 12). The current cadence step is shown on the right.
+  - **Composer** tabs: Call, Email, Text, Note, Meeting; contact picker. Two zones: what happened (outcome, notes) and what next (stage, next step). Call outcomes as numbered options. Notes box. **Stage row** (decision 31): appears after a Connected outcome or when a move makes sense, offering the next lead stage ("Project asked", "Awaiting project" with job and expected date); accept with `Tab` then `Enter`, or ignore it. **Next step row** (always visible, cannot be skipped): channel, date options (cadence suggestion highlighted with the orange outline, Tomorrow, Day before bid when a bid date exists, Pick), optional time in the company's local time with PKT shown beside it, and purpose. Buttons: "Log and schedule" (`Ctrl Enter`), "Structure my notes" (AI, section 12). The current cadence step is shown on the right.
   - The Email tab composes from a template, previews merge fields, and sends through the BDE's mailbox (section 10). The Text tab copies the text to the clipboard (texts are sent from MightyCall) and logs it.
   - **Timeline:** grouped by shift day; newest first. Calls (outcome, duration, source), emails (subject, first lines, "logged by BCC" or "sent from CRM"), texts, notes, meetings, samples sent, stage changes (system, quiet style), payments, reassignments, and manager **redlines** pinned at the top of their day with an orange left rule.
   - Filter chips over the timeline: All, Calls, Emails, Notes, System.
@@ -104,12 +106,15 @@ Reference: `design/reference/company.html`.
 
 ## 6. Deals
 
-### 6.1 Pipeline board
-- One funnel with five columns: **Samples sent** (companies with no open deal, never won, plus leads marked "Samples not sent"), **Plans received**, **Price sent** (deals), **Won** and **Lost** (deals decided this month; Won cards show a payment tag).
-- Column headers show count, total value and weighted value (ledger style). Cards show company, deal name, value, bid due, owner initials, next step date, close score.
-- Drag a card to the next column to move it; the stage dialog asks for missing fields. Dragging backwards is refused for BDEs with a message.
+### 6.1 Pipeline page (decision 31)
+One page, two parts.
+- **Leads:** a stage table, not cards (there are 100 or more leads). One column per lead stage (New lead, Samples sent, Project asked, Awaiting project) with count, overdue count and oldest age, and under it a compact list of the companies in the selected stage: company, contact, last touch, next step (red when overdue), and for Awaiting project the expected job and date.
+- **Jobs:** a board with columns **Plans received**, **Price sent**, **Won, not paid** (won and delivered, with payment status), **Paid this month**, **Lost this month**. Column headers show count, total value and weighted value (ledger style). Cards show ref, company, deal name, value, bid due countdown, owner initials, next step date (red when overdue), close score.
+- Move with `J` and `K`, change stage with `M`, or drag a card to the next column; the stage dialog asks for missing fields. Dragging backwards is refused for BDEs with a message.
 - Filters: owner (BDE defaults to self), campaign, temperature, bid due within N days.
-- A table view of the same data with all deal columns.
+
+### 6.1a Deals list
+A table of every job: ref, deal, company, owner, stage, value, bid due, delivery, payment status, next step, close score. Saved views: My open jobs, Bids this week, Won not paid, Lost this month.
 
 ### 6.2 Deal detail
 Opens as a wide side panel over the company record (URL addressable). Shows all deal fields grouped by stage, the dimension line, payments (add payment: amount, date, method; managers verify), the deal's cadence and timeline (activities linked to the deal), and the close score with its reasons.
@@ -222,6 +227,10 @@ In-app bell (real time) and, while the app is open, browser notifications (asked
 - **Security:** invite only; domain restricted; RLS on every table; secrets only on the server; SMTP passwords encrypted; webhook secrets checked in constant time; rate limits on auth, webhooks and exports; audit log on sensitive changes.
 - **Copy:** every word follows SALES-PROCESS section 10. No em or en dashes anywhere in the UI. "Estipro Global" with a lowercase p in text.
 - **Time:** see DATA-MODEL section 1. Tests cover the midnight crossing, US daylight saving changes, and Arizona.
+
+## 15a. Deferred until the team asks (decision 37)
+
+Wallboard (section 9); the real-time Live floor with "on a call" status (sections 8.2 and 9); the pipeline movement waterfall (section 8.5); Deal review mode (section 9); pool auto-return and claims (section 11.2); round robin for inbound leads (section 11.2; assign inbound leads to a chosen owner instead); phone layouts for manager screens; the density setting. These stay specified so they can be built later without new design work.
 
 ## 16. Out of scope
 

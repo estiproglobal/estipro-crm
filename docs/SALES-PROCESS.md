@@ -68,7 +68,27 @@ How this maps to records:
 
 - **Company** = the prospect. Milestone 1 (samples sent) lives on the company, because there is no job yet.
 - **Deal** = one job (one set of plans). Milestones 2 to 4 live on the deal. A company can have many deals over time, and more than one open at once.
-- On screen, BDEs see one funnel: Samples sent, Plans received, Price sent, Won, Lost. The first column holds companies; the rest hold deals.
+
+### Lead stages and deal stages (decisions 31 to 33)
+
+Before a job exists, the company carries a **lead stage** that describes the next job. Once plans arrive, the deal's stage takes over. Ali's own words are in brackets.
+
+| Layer | Stage | Meaning |
+|---|---|---|
+| Company | New lead (opening) | Captured, samples not sent yet |
+| Company | Samples sent | Samples emailed (milestone 1). Set automatically when samples are logged |
+| Company | Project asked | A real conversation happened and the BDE asked for a job |
+| Company | Awaiting project | The prospect said they will send a specific job. The BDE records which job and when |
+| Deal | Plans received (file sent) | The client sent drawings for a job (milestone 2) |
+| Deal | Price sent (price given) | Milestone 3 |
+| Deal | Won (closed) | The client said yes (milestone 4) |
+| Deal | Delivered | Estipro delivered the preview or the file |
+| Deal | Paid | Money received and checked |
+| Deal | Lost (not closed) | With a reason, from any open deal stage |
+
+- Clients use the lead stages too: after a job is paid, a client goes back to Project asked.
+- Off-ramps on the company: Nurture (not now), Not a fit, Do not contact.
+- On screen, BDEs see one Pipeline page: a lead table by stage, and a job board for the deal stages.
 
 What counts as plans received: the prospect sends drawings, or a bid invite with drawings, for a specific job. A BDE asking for plans does not count. The prospect has to act.
 
@@ -146,8 +166,8 @@ These come from the design services playbook and the estimating playbook. The CR
 | Rule | Enforced as |
 |---|---|
 | Address first: no price and no promise until we know city and state (design) | A design deal cannot move to Price sent without project city and state. |
-| The scope team prices: price and delivery date come after file review, in writing | Price sent requires "priced by" (scope team member) and a delivery date. |
-| Missing addenda means a wrong number (estimating) | Price sent requires the checkbox "Drawings, specs and addenda confirmed complete." |
+| The scope team prices: price and delivery date come after file review, in writing | Price sent requires a delivery date. "Priced by" (scope team member) is a warning for the first month after go-live (decision 34). |
+| Missing addenda means a wrong number (estimating) | Price sent asks for the checkbox "Drawings, specs and addenda confirmed complete." A warning for the first month after go-live (decision 34). |
 | Deliver before the bid, with a buffer (bid due Thursday afternoon means deliver Tuesday morning) | Warning when the delivery date is less than 1 business day before the bid due date. |
 | No permit guarantees, no "stamp only", no implied licenses | Template copy and AI drafts must never promise these (see INTEGRATIONS, AI rules). |
 | Write the boundaries: inclusions, exclusions, revision rounds | Design deals have a "Scope notes" field required at Price sent. |
@@ -173,7 +193,11 @@ A cadence is a planned series of follow-ups. It never sends anything by itself. 
 | Samples follow-up | Samples sent | Day 2 call: did the samples land, what are you bidding. Day 5 email (template: Samples follow-up). Day 10 call. Day 20 email plus text. Day 35 call. Then moves to Nurture. |
 | Nurture | Moved to Nurture, or Samples follow-up finished | Every 30 days, alternating call and email: "anything you are bidding this month?" |
 | Price chase | Price sent | Day 1 call: confirm they got it, answer questions. Day 3 email. Day 7 call. Plus: one call the business day before the bid due date (if there is one). If the bid date passes with no decision, the BDE must mark the deal won or lost, or set a new decision date. |
-| Payment chase | Won with terms "pay after preview" or a balance due | Day 2 email reminder. Day 5 call. Day 10 call plus email, and the manager is notified. |
+| New lead | Company created without samples | Call within 1 working day. |
+| Project asked | Moved to Project asked | Every 5 working days, call and email alternating. |
+| Awaiting project | Moved to Awaiting project (with an expected date) | Call 1 working day after the expected date, then every 2 working days. 10 working days past the expected date with no plans: shows in Needs attention; the BDE sets a new date or moves back to Project asked. |
+| Delivery check | Won with terms "pay after preview" | On the delivery date: confirm the preview went out, then mark Delivered. |
+| Payment chase | Delivered with terms "pay after preview", or Won with other terms and a balance due (decision 33) | Day 2 email reminder. Day 5 call. Day 10 call plus email, and the manager is notified. |
 | Design urgent | Design deal created with "city comments: yes" | Within 24 hours call. Day 2 email. Day 4 call. |
 | Next plans (client) | A deal is won and paid, and no other deal is open | Day 7 email: thank you, what is next. Then a call every 14 days. |
 | Lost recycle | A deal is lost and no other deal is open | Day 30 check-in call, then Nurture. |

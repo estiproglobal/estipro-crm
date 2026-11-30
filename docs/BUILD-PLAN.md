@@ -1,6 +1,8 @@
 # Build plan
 
-The whole product in PRODUCT-SPEC.md ships as one release. It is built in the stages below so the founder can see real screens early and correct direction before it gets expensive. **At the end of each stage: show screenshots (both themes), explain in plain words what works, list anything you were unsure about, and wait for the founder's OK before starting the next stage.**
+> **Updated 30 Nov 2026 (decisions 30 to 38).** Stages 0 to 5 below stand as built. From stage 6 on, follow section 4a ("Releases"), which replaces the old stages 6 to 12 in section 4. The old text is kept for reference: its build and test details still apply when that work comes up in a release. Everything ships in releases, not as one release.
+
+The whole product in PRODUCT-SPEC.md was planned to ship as one release. It is built in the stages below so the founder can see real screens early and correct direction before it gets expensive. **At the end of each stage: show screenshots (both themes), explain in plain words what works, list anything you were unsure about, and wait for the founder's OK before starting the next stage.**
 
 ## 1. Stack
 
@@ -106,6 +108,30 @@ Show: the import preview with duplicates, the deactivation wizard.
 ### Stage 12: Hardening and go-live
 Build: nightly backup workflow and a written restore test, error monitoring (Sentry free tier or plain logging to a table, ask the founder), rate limits, security headers, accessibility pass, responsive pass (1280, 1024, 390), performance pass, full design QA of every screen, production deploy, DNS, real users invited, real import, a one-page "How to use the CRM" guide for BDEs (in the app under Help, plain English, with the keyboard shortcuts).
 Show: the full screen set in both themes, the backup and restore proof, the live URL.
+
+## 4a. Releases (replaces stages 6 to 12, decision 36)
+
+Each stage ends with screenshots in both themes **and a short hands-on script** Ali clicks through (decision 38). Commit and push to GitHub at the end of every stage (decision 29).
+
+### Release 1: BDEs off the sheets
+
+**Stage 6A: Mockups v2.** Build static HTML mockups in `design/reference-v2/`, both themes, reusing `design/reference/css/drawing-set.css`: company record with the stage ladder and composer v2; the Pipeline page (lead table and job board); Today v2 with the compact top band; one alternative font pairing beside the current one. Show side by side with the current screens. Done when Ali approves the mockups and picks the fonts.
+
+**Stage 6B: Stages and pipeline.** Build lead stages (migration, rules, cadences, tests), the stage ladder, stage dialogs (record plans, send price, won, delivered, lost, record and verify payment), off-ramps (nurture, not a fit, do not contact), the composer stage row, the Pipeline page, the Deals list, Today and Focus mode wired to stages, and the polish items: custom controls instead of native selects and date inputs, one date language, quiet empty states, overdue always red, composer in two zones. Prove: tests for every allowed and blocked move; the follow-up rule after every move; payment chase anchored to Delivered; stale Awaiting project; a full keyboard run from new lead to paid. Show: a recorded run and Ali's hands-on script.
+
+**Stage 6C: Go live for a pilot.** Build: hosted Supabase, Netlify, real sign-in and system email (`crm@`), invite users, import the real 127 rows (test project first), nightly backups and one restore test, the one-page BDE guide. One BDE uses it for a week next to the sheet, then the whole team. Done when the follow-up sheet is retired and every record has a next step. Needs from Ali: the pilot BDE, user list, Supabase and Netlify accounts, Hostinger `crm@` mailbox, go-live approval.
+
+### Release 2: managers (stage 7)
+Manager home (KPI strip, pipeline by BDE by stage, overdue by BDE, Needs attention, Closest to close, Funnel by BDE), Reports v1 (funnel by BDE, time in stage, loss reasons, follow-up discipline), redlines with mentions, targets and commission estimate, Settings for stages, picklists, templates, cadences, users, and the remaining admin items from old stage 11 (deactivation wizard, export, audit log).
+
+### Release 3: connections (stages 8 and 9)
+Old stage 8 (email: send from the CRM, BCC logging, digests) and old stage 9 (MightyCall, website leads, with inbound leads assigned to a chosen owner instead of round robin).
+
+### Release 4: smart (stage 10)
+Structure my notes, Draft follow-up, Call prep. The weekly brief after that.
+
+### Deferred
+See PRODUCT-SPEC section 15a.
 
 ## 5. Testing that must exist before go-live
 

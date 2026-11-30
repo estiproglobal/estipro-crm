@@ -1,0 +1,29 @@
+<div class="demo" role="group" aria-label="Mockup controls, not part of the product">
+  <span class="lbl">Theme</span>
+  <button type="button" data-theme-set="paper">Paper</button>
+  <button type="button" data-theme-set="night">Night Shift</button>
+  <span class="sep"></span>
+  <span class="lbl">Fonts</span>
+  <button type="button" data-font-set="a">Current</button>
+  <button type="button" data-font-set="b">Option B</button>
+  <span class="sep"></span>
+  <a href="index.html">All screens</a>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  var q = new URLSearchParams(location.search);
+  function load(k, d) { try { return q.get(k) || localStorage.getItem("v2-" + k) || d; } catch (e) { return q.get(k) || d; } }
+  function save(k, v) { try { localStorage.setItem("v2-" + k, v); } catch (e) {} }
+  function apply() {
+    document.querySelectorAll("[data-theme-set]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.themeSet === root.dataset.theme); });
+    document.querySelectorAll("[data-font-set]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.fontSet === (root.dataset.font || "a")); });
+  }
+  root.dataset.theme = load("theme", root.dataset.theme);
+  root.dataset.font = load("font", "a");
+  document.querySelectorAll("[data-theme-set]").forEach(function (b) { b.onclick = function () { root.dataset.theme = b.dataset.themeSet; save("theme", b.dataset.themeSet); apply(); }; });
+  document.querySelectorAll("[data-font-set]").forEach(function (b) { b.onclick = function () { root.dataset.font = b.dataset.fontSet; save("font", b.dataset.fontSet); apply(); }; });
+  if (q.get("demo") === "off") document.querySelector(".demo").hidden = true;
+  apply();
+})();
+</script>

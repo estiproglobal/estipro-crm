@@ -22,7 +22,7 @@ Ali, founder and CEO of Estipro Global. Not a developer. Explain in plain langua
 8. `docs/BRAND-ASSETS.md`: which logo file goes where.
 9. `docs/DECISIONS.md`: what has been decided and why. Add to it as you go.
 10. `import/README.md`: the first data import.
-11. `docs/REVIEW-2026-11-30.md` and `docs/PLAN-V2.md`: the 30 Nov review and the proposed new direction (lead stages, new stage order, design polish). **Proposed, not approved.** Do not build from PLAN-V2 until Ali approves it and the approved parts are recorded in `docs/DECISIONS.md`.
+11. `docs/REVIEW-2026-11-30.md` and `docs/PLAN-V2.md`: the 30 Nov review and Plan v2 (lead stages, releases, design polish). **Approved 30 Nov (decisions 30 to 38)** and merged into the specs above. The specs win if anything differs.
 
 ## Hard rules
 
@@ -47,14 +47,15 @@ Ali, founder and CEO of Estipro Global. Not a developer. Explain in plain langua
 | 2 | Sign in, app shell, command palette, themes | Approved locally by Ali. Hosted authentication and mail delivery pending. |
 | 3 | Companies, contacts, duplicate guard, record page | Approved locally by Ali. |
 | 4 | Composer, follow-ups, cadences, timeline, templates | Approved locally by Ali. Recorded keyboard call and next step took 2.70 seconds. |
-| 5 | Today, Focus mode, reminders | In progress with fictional records. |
-| 6 | Deals, stage gates, board, payments, close score | Not started |
-| 7 | Command center, Live floor, Reports, redlines, Wallboard | Not started |
-| 8 | Email: system SMTP, BCC logging, send, digests | Not started |
-| 9 | MightyCall, website leads | Not started |
-| 10 | AI features | Not started |
-| 11 | Admin, import, export, audit, pool, deactivation | Not started |
-| 12 | Hardening, backups, go-live | Not started |
+| 5 | Today, Focus mode, reminders | Mostly built. The rest folds into 6B (decision 36). |
+| 6A | Release 1: mockups v2 (stage ladder, Pipeline, Today v2, font option) | Approved by Ali, fonts option B (decision 39). |
+| 6B | Release 1: lead and deal stages, Pipeline, Deals list, payments, polish | In progress |
+| 6C | Release 1: hosting, sign-in, real import, backups, pilot BDE | Not started |
+| 7 | Release 2: manager home, reports, redlines, targets, settings, admin | Not started |
+| 8 | Release 3: email (send, BCC logging, digests) | Not started |
+| 9 | Release 3: MightyCall, website leads | Not started |
+| 10 | Release 4: AI features | Not started |
+| Later | Wallboard, real-time floor, waterfall, deal review, pool auto-return, round robin | Deferred (decision 37) |
 
 Update this table at the end of every stage.
 

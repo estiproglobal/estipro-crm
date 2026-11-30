@@ -30,6 +30,7 @@ These three ideas drive "today", "overdue" and "callable now". Put them in SQL f
 user_role:          bde | manager | admin
 campaign:           estimating | design
 company_lifecycle:  lead | samples_sent | client | nurture | not_a_fit | do_not_contact
+lead_stage:         new_lead | samples_sent | project_asked | awaiting_project     (decision 31)
 temperature:        hot | warm | cold
 company_type:       general_contractor | subcontractor | developer_owner | homeowner | architect_designer | engineer | fabricator | supplier | other
 deal_stage:         plans_received | price_sent | won | lost
@@ -83,6 +84,10 @@ Linked one-to-one to `auth.users`.
 | timezone | text | IANA |
 | calling_window | jsonb | null means default |
 | lifecycle | company_lifecycle | see section 4 |
+| lead_stage | lead_stage | the next job's stage while no deal is open; see section 4 (decision 31) |
+| lead_stage_at | timestamptz | when the lead stage last changed |
+| awaiting_job | text | required at Awaiting project: which job they will send, one line |
+| awaiting_expected_date | date | required at Awaiting project: when they expect to send it |
 | temperature | temperature | default warm |
 | source | text | picklist |
 | campaigns | campaign[] | which campaigns this company is interested in |
@@ -140,6 +145,7 @@ Linked one-to-one to `auth.users`.
 | scope_notes | text | design: inclusions, exclusions, revision rounds; required at Price sent |
 | payment_terms | payment_terms | required at Won |
 | won_at, won_amount, won_by | timestamptz, numeric, uuid | won_by = owner at the time of winning, used for commission |
+| delivered_at | timestamptz | the preview or file was delivered; anchors Payment chase for pay after preview (decision 33) |
 | payment_status | payment_status | `not_due` until won |
 | amount_paid | numeric | sum of verified and pending payments, maintained by trigger |
 | lost_at, lost_reason, lost_note, lost_to | | lost_reason required at Lost; note required when reason is Other |
@@ -224,8 +230,17 @@ Linked one-to-one to `auth.users`.
 - `nurture`: set by the BDE ("not now, check back monthly"). Starts the Nurture cadence.
 - `not_a_fit`, `do_not_contact`: set by the BDE with a reason. Closes all open follow-ups and stops cadences. Only a manager can reopen.
 
+### Lead stage (decision 31)
+- Lives beside `lifecycle`; `lifecycle` still carries client, nurture, not a fit and do not contact. Folding the two is deferred until after go-live.
+- `new_lead` on creation without samples; `samples_sent` set automatically when a `samples_sent` activity is logged.
+- `project_asked` and `awaiting_project` are set by the BDE in one action, usually while logging. `awaiting_project` requires `awaiting_job` and `awaiting_expected_date`.
+- The BDE may move a lead stage back (for example Awaiting project to Project asked). Moving a deal back stays manager only.
+- While a company has an open deal, the lead stage is frozen and not shown. When the last open deal closes (won and paid, or lost), the lead stage becomes `project_asked`.
+- Every lead stage change writes a `stage_change` activity with `meta = {scope: 'lead', from, to}` and starts the matching cadence (section 6).
+- Awaiting project 10 working days past `awaiting_expected_date` with no plans appears in Needs attention.
+
 ### What stage a company shows
-`display_stage` (a view column): the furthest stage among its open deals (Price sent beats Plans received); if none, its lifecycle (`Lead`, `Samples sent`, `Client`, `Nurture`, `Not a fit`, `Do not contact`).
+`display_stage` (a view column): Nurture, Not a fit and Do not contact override everything; else the furthest stage among its open deals (Price sent beats Plans received; Won and not yet paid shows Won); if none, its lead stage. A client with no open deal shows its lead stage with a Client tag.
 
 ### Deal stages and gates
 Stages move forward only: Plans received, then Price sent, then Won or Lost. Lost can be reached from any open stage. Moving backwards, or reopening a won or lost deal, is manager or admin only and is logged.
@@ -235,8 +250,9 @@ Each move opens a small dialog that asks only for missing required fields:
 | Move to | Required |
 |---|---|
 | Plans received (create) | name, campaign, drawings link; estimating: bid due date or "no bid date" plus a decision due date; design: the seven qualifiers, at least city and state |
-| Price sent | price, delivery date, priced by; estimating: package confirmed; design: city and state, scope notes. Warning (not a block) if delivery date is less than 1 business day before the bid due date |
+| Price sent | price, delivery date; design: city and state, scope notes. Warnings (not blocks) for the first month after go-live: priced by; estimating: package confirmed (decision 34). Warning if delivery date is less than 1 business day before the bid due date |
 | Won | won amount (defaults to price), payment terms; if a payment is already received, amount and date |
+| Delivered (won deals) | delivered date (defaults to today). Starts Payment chase for pay after preview |
 | Lost | lost reason; note when reason is Other |
 
 Every stage change writes an activity (`stage_change`) and a `deal_events` row, and starts the matching cadence (section 6).
@@ -261,7 +277,7 @@ Partial unique indexes enforce "at most one": unique `(deal_id) where status = '
 - Starting a cadence creates a `cadence_runs` row and the first follow-up.
 - When a follow-up from a run is completed, the next step is suggested: date = run start + step offset (moved to the next US weekday), channel and template from the step. The BDE can accept or change it.
 - Starting a new cadence on the same record stops the old run.
-- Triggers: samples sent, price sent, won with money due, design deal with city comments, won and paid with no other open deal, lost with no other open deal, moved to nurture. See SALES-PROCESS section 9.
+- Triggers: new lead, samples sent, project asked, awaiting project, price sent, won with pay after preview (delivery check), delivered with pay after preview or won with other terms and money due (payment chase), design deal with city comments, won and paid with no other open deal, lost with no other open deal, moved to nurture. See SALES-PROCESS section 9.
 - Price chase also adds a "day before bid" call when the deal has a bid due date.
 
 ## 7. Duplicate guard

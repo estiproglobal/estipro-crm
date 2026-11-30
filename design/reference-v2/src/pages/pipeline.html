@@ -1,0 +1,108 @@
+<!--@title Pipeline-->
+<div class="app">
+<!--@side pipeline-->
+<main class="main">
+  <header class="topbar">
+    <div class="title"><h1>Pipeline</h1><span class="sub">Zainab Ali, both campaigns</span></div>
+    <div class="spacer"></div>
+    <div class="filters-bar">
+      <span class="sel">Owner <b>Me</b><svg class="i i-s"><use href="#i-caret-down"/></svg></span>
+      <span class="sel">Campaign <b>All</b><svg class="i i-s"><use href="#i-caret-down"/></svg></span>
+      <span class="sel">Bid due <b>Any</b><svg class="i i-s"><use href="#i-caret-down"/></svg></span>
+    </div>
+    <a class="btn btn-line"><svg class="i"><use href="#i-file-text"/></svg>Record plans <span class="kbd">D</span></a>
+  </header>
+
+  <div class="page">
+    <!-- Leads: a stage table, because there are too many leads for cards -->
+    <div class="sec-h" style="margin-top:0"><h2>Leads</h2><span class="ct">60</span><span class="desc">Companies waiting for their next job</span><div class="end"><span class="muted" style="font-size:12px">Click a stage to list it</span></div></div>
+    <div class="stagetab" style="margin-top:12px">
+      <div><div class="nm"><i class="sq newlead"></i>New lead</div><div class="big">4</div><div class="note">1 overdue, oldest 2 d</div></div>
+      <div><div class="nm"><i class="sq samples"></i>Samples sent</div><div class="big">38</div><div class="note"><span class="t-over">5 overdue</span>, oldest 41 d</div></div>
+      <div><div class="nm"><i class="sq asked"></i>Project asked</div><div class="big">12</div><div class="note"><span class="t-over">2 overdue</span>, oldest 19 d</div></div>
+      <div class="on"><div class="nm"><i class="sq awaiting"></i>Awaiting project</div><div class="big">6</div><div class="note">1 near 10 working days past</div></div>
+      <div class="side-note"><span class="lbl">This month</span><p>9 leads moved forward, 3 went to Nurture. Samples to plans: <span class="mono">13%</span>.</p></div>
+    </div>
+
+    <table class="t" style="margin-top:6px">
+      <thead><tr><th>Company</th><th>Contact</th><th>Waiting for</th><th>Expected</th><th class="r">Last touch</th><th>Next step</th><th class="r">Their time</th></tr></thead>
+      <tbody>
+        <tr><td><b>Harbor Point Builders</b></td><td>Alicia Moreno</td><td>Warehouse addition drawings</td><td class="mono t-red">Today</td><td class="r">3 d</td><td><span class="t-red">Call, today 10:30 PM</span></td><td class="r">11:14 AM ET</td></tr>
+        <tr><td><b>Ironwood Framing Co.</b></td><td>Jake Peterson</td><td>Townhome framing package</td><td class="mono muted">Wed 18 Nov</td><td class="r">6 d</td><td><span class="t-over">Call, 1 d overdue</span></td><td class="r">9:14 AM MT</td></tr>
+        <tr><td><b>Keystone Roofing Co.</b></td><td>Bill Haney</td><td>School reroof bid set</td><td class="mono">Fri 4 Dec</td><td class="r">2 d</td><td>Call, Mon 7 Dec</td><td class="r">8:14 AM PT</td></tr>
+        <tr><td><b>Summit Electrical Contractors</b></td><td>Priya Natarajan</td><td>Fire Station 12 remodel</td><td class="mono">Mon 7 Dec</td><td class="r">now</td><td>Call, Tue 8 Dec</td><td class="r">11:14 AM ET</td></tr>
+        <tr><td><b>Blue Ash Masonry</b></td><td>Steve Pruitt</td><td>Library retaining wall</td><td class="mono">Thu 10 Dec</td><td class="r">1 d</td><td>Email, Thu 3 Dec</td><td class="r">11:14 AM ET</td></tr>
+        <tr><td><b>Prairie Steel Fabricators</b></td><td>Glen Ostrander</td><td>Mezzanine shop drawings, design</td><td class="mono">Mon 14 Dec</td><td class="r">4 d</td><td>Call, Fri 4 Dec</td><td class="r">10:14 AM CT</td></tr>
+      </tbody>
+    </table>
+
+    <!-- Jobs: a board -->
+    <div class="sec-h" style="margin-top:34px"><h2>Jobs</h2><span class="ct">10 open</span><span class="desc">One card per set of plans. <span class="kbd">J</span> <span class="kbd">K</span> to move between cards, <span class="kbd">M</span> to change stage, or drag.</span><div class="end"><a class="btn btn-sm btn-line">Table view</a></div></div>
+    <div class="board" style="margin-top:14px">
+
+      <div class="bcol">
+        <div class="bcol-h">
+          <div class="t"><i class="sq plans2"></i><h3>Plans received</h3><span class="ct">3</span></div>
+          <table class="ledger"><tr><td>Value</td><td class="r">1,500.00</td></tr><tr><td>Weighted</td><td class="r">375.00</td></tr></table>
+        </div>
+        <div class="cards">
+          <div class="card"><div class="top"><span class="ref">D-0320</span><span class="v">est 300.00</span></div><b class="co">Lakeshore Interiors</b><span class="job">Tenant fit-out, Building C</span><div class="act t-over">Bid today, no price yet</div><div class="meta"><span class="ini sm">ZA</span><span class="t-red">Send price, today</span><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div></div>
+          <div class="card"><div class="top"><span class="ref">D-0318</span><span class="v">est 900.00</span></div><b class="co">Granite Peak Developers</b><span class="job">Westfield Townhomes</span><div class="act">Bid Wed 2 Dec, 2 d</div><div class="meta"><span class="ini sm">ZA</span><span>Send price, Tue 1 Dec</span><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div></div>
+          <div class="card"><div class="top"><span class="ref">D-0322</span><span class="v">est 300.00</span></div><b class="co">Mesa Panelworks</b><span class="job">Cedar Park Clinic</span><div class="act">No bid date, decision Fri 11 Dec</div><div class="meta"><span class="ini sm">ZA</span><span>Call, Wed 2 Dec</span><span class="bars"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div></div>
+        </div>
+      </div>
+
+      <div class="bcol">
+        <div class="bcol-h">
+          <div class="t"><i class="sq price"></i><h3>Price sent</h3><span class="ct">4</span></div>
+          <table class="ledger"><tr><td>Value</td><td class="r">3,880.00</td></tr><tr><td>Weighted</td><td class="r">2,134.00</td></tr></table>
+        </div>
+        <div class="cards">
+          <div class="card picked"><div class="top"><span class="ref">D-0311</span><span class="v">450.00</span></div><b class="co">Ridgeline Drywall &amp; Acoustics</b><span class="job">Harbor Point Medical Office</span><div class="act">Bid Thu 3 Dec, 3 d</div><div class="meta"><span class="ini sm">ZA</span><span>Call, today 11:30 PM</span><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div></div>
+          <div class="card"><div class="top"><span class="ref">D-0309</span><span class="v">1,250.00</span></div><b class="co">Cobalt Mechanical</b><span class="job">Restaurant TI, HVAC design</span><div class="act">No bid date, decision Fri 4 Dec</div><div class="meta"><span class="ini sm">ZA</span><span>Call, Wed 2 Dec</span><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div></div>
+          <div class="card"><div class="top"><span class="ref">D-0305</span><span class="v">380.00</span></div><b class="co">Northgate Glazing</b><span class="job">Elm St Retail</span><div class="act">Bid Fri 4 Dec, 4 d</div><div class="meta"><span class="ini sm">ZA</span><span class="t-over">Email, 1 d overdue</span><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div></div>
+          <div class="card"><div class="top"><span class="ref">D-0302</span><span class="v">1,800.00</span></div><b class="co">Pacific Crest Homes</b><span class="job">Garage ADU plan set</span><div class="act">No bid date, decision Mon 7 Dec</div><div class="meta"><span class="ini sm">ZA</span><span>Call, Thu 3 Dec</span><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></div></div>
+        </div>
+      </div>
+
+      <div class="bcol">
+        <div class="bcol-h">
+          <div class="t"><i class="sq wonw"></i><h3>Won, not paid</h3><span class="ct">3</span></div>
+          <table class="ledger"><tr><td>Owed</td><td class="r">1,350.00</td></tr><tr><td>Delivered</td><td class="r">450.00</td></tr></table>
+        </div>
+        <div class="cards">
+          <div class="card"><div class="top"><span class="ref">D-0310</span><span class="v">900.00</span></div><b class="co">Lakeview Schools</b><span class="job">Gym addition</span><div class="act"><span class="mk"><i class="sq wonw"></i>Won, preview due Wed 2 Dec</span></div><div class="meta"><span class="ini sm">ZA</span><span>Delivery check, Wed 2 Dec</span><span></span></div></div>
+          <div class="card"><div class="top"><span class="ref">D-0299</span><span class="v">300.00</span></div><b class="co">Oak Hill Church</b><span class="job">Fellowship hall</span><div class="act"><span class="mk"><i class="sq delivered"></i>Delivered Mon 23 Nov</span></div><div class="meta"><span class="ini sm">ZA</span><span>Payment chase, day 5</span><span></span></div></div>
+          <div class="card"><div class="top"><span class="ref">D-0303</span><span class="v">150.00</span></div><b class="co">Pier 9 Kiosk</b><span class="job">Kiosk build-out</span><div class="act"><span class="mk"><i class="sq delivered"></i>Delivered Tue 24 Nov</span></div><div class="meta"><span class="ini sm">ZA</span><span>Payment chase, day 2</span><span></span></div></div>
+        </div>
+      </div>
+
+      <div class="bcol">
+        <div class="bcol-h">
+          <div class="t"><i class="sq paid"></i><h3>Paid, Nov</h3><span class="ct">4</span></div>
+          <table class="ledger"><tr><td>Paid</td><td class="r t-ledger">1,440.00</td></tr><tr><td>To the line</td><td class="r">60.00 to go</td></tr></table>
+        </div>
+        <div class="cards">
+          <div class="card"><div class="top"><span class="ref">D-0296</span><span class="v t-ledger">300.00</span></div><b class="co">Ridgeline Drywall &amp; Acoustics</b><span class="job">Lakeview Elementary Addition</span><div class="meta"><span class="ini sm">ZA</span><span class="tag paid">Paid, checked</span><span></span></div></div>
+          <div class="card"><div class="top"><span class="ref">D-0294</span><span class="v t-ledger">550.00</span></div><b class="co">Industrial Facilities Solutions</b><span class="job">Plant piping upgrade</span><div class="meta"><span class="ini sm">ZA</span><span class="tag paid">Paid, checked</span><span></span></div></div>
+          <div class="more">2 more</div>
+        </div>
+      </div>
+
+      <div class="bcol">
+        <div class="bcol-h">
+          <div class="t"><i class="sq lost"></i><h3>Lost, Nov</h3><span class="ct">3</span></div>
+          <table class="ledger"><tr><td>Value</td><td class="r">1,130.00</td></tr><tr><td>Top reason</td><td class="r" style="font-family:var(--font-ui)">No reply</td></tr></table>
+        </div>
+        <div class="cards">
+          <div class="card"><div class="top"><span class="ref">D-0301</span><span class="v muted">480.00</span></div><b class="co">Tri-County Concrete Works</b><span class="job">Parking deck repair</span><div class="act muted">No reply after price</div><div class="meta"><span class="ini sm">ZA</span><span>Back to Project asked</span><span></span></div></div>
+          <div class="card"><div class="top"><span class="ref">D-0297</span><span class="v muted">350.00</span></div><b class="co">Alder Studio</b><span class="job">Cafe remodel drawings</span><div class="act muted">Price too high</div><div class="meta"><span class="ini sm">ZA</span><span>Back to Project asked</span><span></span></div></div>
+          <div class="more">1 more</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+</div>
+<!--@demo-->

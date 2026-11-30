@@ -49,16 +49,16 @@ Rules:
 
 | Role | Font | Size / line | Weight | Notes |
 |---|---|---|---|---|
-| Page title | Archivo | 21 / 28 | 600 | `font-stretch: 104%`, tracking -0.012em |
-| Record title | Archivo | 26 / 32 | 600 | tracking -0.02em |
-| Big numbers (KPI cells) | Archivo | 26 / 32 | 600 | `font-stretch: 108%`, tabular |
-| Section heading | Archivo | 14 / 20 | 600 | sits on a 1 px `--rule-strong` line |
-| Body, UI | IBM Plex Sans | 13 / 20 | 400, 500, 600 | base size |
-| Secondary | IBM Plex Sans | 12 / 16 | 400 | |
-| Labels | IBM Plex Sans | 10.5 / 14 | 500 | uppercase, letter-spacing 0.075em, `--ink-3` |
-| Data: refs, phone, email, times, money in tables | IBM Plex Mono | 12 / 18 | 400, 500 | tabular |
+| Page title | Barlow Semi Condensed | 21 / 28 | 600 | tracking -0.005em |
+| Record title | Barlow Semi Condensed | 26 / 32 | 600 | tracking -0.02em |
+| Big numbers (KPI cells) | Barlow Semi Condensed | 26 / 32 | 600 | tabular |
+| Section heading | Barlow Semi Condensed | 14 / 20 | 600 | sits on a 1 px `--rule-strong` line |
+| Body, UI | Barlow | 14 / 20 | 400, 500, 600 | base size |
+| Secondary | Barlow | 12 / 16 | 400 | |
+| Labels | Barlow | 10.5 / 14 | 500 | uppercase, letter-spacing 0.075em, `--ink-3` |
+| Data: refs, phone, email, times, money in tables | JetBrains Mono | 12 / 18 | 400, 500 | tabular |
 
-- Fonts: Archivo (variable, with width axis), IBM Plex Sans, IBM Plex Mono. Load with `next/font` (self-hosted, no layout shift). These match the website.
+- Fonts (decision 39): Barlow Semi Condensed (titles, big numbers), Barlow (text), JetBrains Mono (data). Load with `next/font` (self-hosted, no layout shift). The website keeps Archivo and IBM Plex; the logo is unchanged.
 - Never use Inter, Roboto, Arial, Helvetica or `system-ui` as a visible font.
 - Sentence case everywhere except labels. No italics in the UI.
 - All numbers that can be compared use `font-variant-numeric: tabular-nums` and right alignment.
@@ -80,24 +80,24 @@ Build every component from Radix UI primitives (unstyled) or plain elements, sty
 - **Buttons:** 32 px tall (26 px small). Primary: `--btn-bg` fill. Line: `--sheet` fill with `--rule-strong` border. Ghost: text only. Keyboard hint inside the button as a `.kbd` key. One primary button per view.
 - **Inputs:** 32 px, 1 px `--rule-strong` border, 3 px radius, `--sheet` fill. Focus: 2 px `--redline` outline with 2 px offset. Labels above in the label style.
 - **Select / filter chip:** "Label **Value** ▾" in one 32 px control.
-- **Keys (`.kbd`):** IBM Plex Mono 10.5 px, 1 px border, 2 px radius.
+- **Keys (`.kbd`):** JetBrains Mono 10.5 px, 1 px border, 2 px radius.
 - **Legend squares (stage and temperature markers):** 7 px squares, like a drawing legend, always followed by text.
-  - Samples sent: outline square. Plans received: framed square. Price sent: solid ink. Won: solid green. Lost: solid `--ink-4`.
+  - The square fills as the stage advances (decision 39, see `design/reference-v2/index.html`). New lead: dashed outline. Samples sent: outline. Project asked: half filled. Awaiting project: framed square. Plans received: solid `--ink-3`. Price sent: solid ink. Won: green outline. Delivered: green framed. Paid: solid green. Lost: solid `--ink-4`.
   - Hot: solid orange. Warm: orange outline. Cold: grey outline.
 - **Tags:** 20 px tall, 2 px radius, tinted background: overdue (red), now (orange), paid (green), plain (outline).
-- **Initials:** 26 px (20 px small) squares with 3 px radius, Archivo 600. Never circles, never photos.
-- **Section heading:** Archivo heading, a mono count beside it, actions on the right, a 1 px strong rule under it.
+- **Initials:** 26 px (20 px small) squares with 3 px radius, Barlow Semi Condensed 600. Never circles, never photos.
+- **Section heading:** Barlow Semi Condensed heading, a mono count beside it, actions on the right, a 1 px strong rule under it.
 - **Title block:** a grid of ruled cells (1 px rules), each with a label and a value. Used for the KPI strip and the record header. One cell may carry a 2 px orange top rule when it needs attention.
 - **Tables:** uppercase labels, 1 px strong rule under the header, hairlines between rows, no zebra stripes, no vertical lines, right-aligned numbers in mono, hover `--wash`, selected row with a 2 px orange bar on the left. Totals row with a double rule (`3px double`).
 - **Ledger:** two-column money list with a double rule above the total.
 - **Meter:** 3 or 4 px flat bar on `--track`, no rounded ends, optional 1 px tick marks for thresholds or pace.
 - **Composer:** ruled panel with tabs (underline style, 2 px ink underline), numbered outcome options, notes box, a dashed rule, then the next-step row, then actions.
 - **Timeline:** day labels on a hairline; 26 px square icon boxes; system events quieter (no box, `--ink-4`).
-- **Redline comment:** 2 px orange left rule, `--redline-tint` background, the label REDLINE in Archivo 10 px tracking 0.12em, author initials and time.
+- **Redline comment:** 2 px orange left rule, `--redline-tint` background, the label REDLINE in Barlow Semi Condensed 10 px tracking 0.12em, author initials and time.
 - **Empty states:** one plain sentence and one action. No illustrations.
 - **Loading:** skeleton lines in `--wash` that match the final layout. No spinners in content areas.
 - **Toasts:** bottom left, `--btn-bg` fill, one line, Undo where possible.
-- **Dialogs:** `--sheet` fill, 1 px `--rule-strong` border, 0 radius, title in Archivo 16 px, actions bottom right.
+- **Dialogs:** `--sheet` fill, 1 px `--rule-strong` border, 0 radius, title in Barlow Semi Condensed 16 px, actions bottom right.
 
 ## 6. Signature elements (these make it ours)
 

@@ -1,0 +1,172 @@
+<!--@title Today-->
+<div class="app">
+<!--@side today-->
+<main class="main">
+  <header class="topbar">
+    <div class="title"><h1>Today</h1><span class="sub">Mon 30 Nov, shift day</span></div>
+    <div class="spacer"></div>
+    <div class="search"><svg class="i"><use href="#i-magnifying-glass"/></svg><span class="ph">Search or jump to</span><span class="kbd">Ctrl K</span></div>
+    <a class="btn btn-line"><svg class="i"><use href="#i-plus"/></svg>New prospect <span class="kbd">N</span></a>
+    <a class="icon-btn"><svg class="i"><use href="#i-bell"/></svg><span class="dot"></span></a>
+  </header>
+
+  <div class="page">
+    <!-- One compact band: time, zones and shift numbers. The full calling-hours chart opens on click. -->
+    <section class="band">
+      <div><div class="lbl">Now</div><div class="big">8:44 PM<small>PKT</small></div></div>
+      <div>
+        <div class="lbl">US calling hours</div>
+        <div class="zones">
+          <div><b>ET</b>10:44 AM <i></i></div>
+          <div><b>MT</b>8:44 AM <i></i></div>
+          <div><b>CT</b>9:44 AM <i></i></div>
+          <div><b>PT</b>7:44 AM <i class="closed"></i><em>opens 9:00 PM</em></div>
+        </div>
+      </div>
+      <div><div class="lbl">Follow-ups</div><div class="big">7<small>of 18</small></div><div class="meter"><i style="width:38.9%"></i></div></div>
+      <div class="flag"><div class="lbl">Overdue</div><div class="big t-over">3<small>oldest 2 d</small></div></div>
+      <div><div class="lbl">Calls</div><div class="big">23<small>9 connected</small></div></div>
+      <div><div class="lbl">Samples</div><div class="big">2<small>of 5</small></div><div class="meter"><i style="width:40%"></i></div></div>
+      <div><div class="lbl">Plans, Nov</div><div class="big">6<small>2 this week</small></div></div>
+    </section>
+    <div class="band-foot"><span>Shift 5 PM to 2 AM PKT</span><a style="text-decoration:underline;text-underline-offset:3px">Show the calling hours chart</a></div>
+
+    <div class="cols">
+      <section class="sec" style="margin-top:18px">
+        <div class="sec-h">
+          <h2>Your queue</h2><span class="ct">18</span>
+          <div class="end">
+            <span class="sel"><span class="muted">Stage</span> <b>All</b><svg class="i i-s"><use href="#i-caret-down"/></svg></span>
+            <span class="sel"><span class="muted">Sort</span> <b>Callable first</b><svg class="i i-s"><use href="#i-caret-down"/></svg></span>
+            <a class="btn btn-primary"><svg class="i"><use href="#i-crosshair"/></svg>Start focus mode <span class="kbd">F</span></a>
+          </div>
+        </div>
+
+        <div class="grp-h"><span class="lbl t-over"><b class="t-over">Overdue</b> &nbsp;3</span></div>
+        <div class="q">
+          <div class="q-row v2">
+            <span class="chk"></span>
+            <div class="co"><b>Tri-County Concrete Works</b><span>Marcus Bell, Owner</span></div>
+            <div class="nx"><svg class="i"><use href="#i-phone"/></svg><div><b>Call</b><span>Ask what they are bidding after the lost job</span></div></div>
+            <div class="st"><span class="mk"><i class="sq asked"></i>Project asked</span><span class="act2">Ask for plans</span></div>
+            <div class="lt"><b>9:44 AM CT</b><span>Memphis, TN</span></div>
+            <div class="due"><b class="t-over">2 d overdue</b><span>Was Sat 28 Nov</span></div>
+          </div>
+          <div class="q-row v2">
+            <span class="chk"></span>
+            <div class="co"><b>Northgate Glazing</b><span>Dana Ruiz, Estimator</span></div>
+            <div class="nx"><svg class="i"><use href="#i-envelope-simple"/></svg><div><b>Email</b><span>Price chase 2: Elm St Retail, $380.00</span></div></div>
+            <div class="st"><span class="mk"><i class="sq price"></i>Price sent</span><span class="act2">Chase price <em>bid Fri 4 Dec</em></span></div>
+            <div class="lt"><b>10:44 AM ET</b><span>Columbus, OH</span></div>
+            <div class="due"><b class="t-over">1 d overdue</b><span>Was Sun 29 Nov</span></div>
+          </div>
+          <div class="q-row v2">
+            <span class="chk"></span>
+            <div class="co"><b>Pacific Crest Homes</b><span>Dee Alvarez, Owner</span></div>
+            <div class="nx"><svg class="i"><use href="#i-phone"/></svg><div><b>Call</b><span>Garage ADU: answer questions on the price</span></div></div>
+            <div class="st"><span class="mk"><i class="sq price"></i>Price sent</span><span class="act2">Chase price <em>$1,800.00</em></span></div>
+            <div class="lt closed"><b>7:44 AM PT</b><span>Sacramento, CA</span></div>
+            <div class="due"><b class="t-over">1 d overdue</b><span>Opens 9:00 PM PKT</span></div>
+          </div>
+        </div>
+
+        <div class="grp-h"><span class="lbl"><b>Callable now</b> &nbsp;5</span></div>
+        <div class="q">
+          <div class="q-row v2 is-sel">
+            <span class="chk"></span>
+            <div class="co"><b>Ridgeline Drywall &amp; Acoustics</b><span>Tom Kessler, Owner</span></div>
+            <div class="nx"><svg class="i"><use href="#i-phone"/></svg><div><b>Call</b><span>Bid is Thursday. Confirm addendum 2 is covered.</span></div></div>
+            <div class="st"><span class="mk"><i class="sq price"></i>Price sent</span><span class="act2">Chase price <em>$450.00</em></span></div>
+            <div class="lt"><b>9:44 AM CT</b><span>Nashville, TN</span></div>
+            <div class="due"><b class="t-red">Today</b><span>Price chase, step 3</span></div>
+          </div>
+          <div class="q-row v2">
+            <span class="chk"></span>
+            <div class="co"><b>Harbor Point Builders</b><span>Alicia Moreno, Precon Manager</span></div>
+            <div class="nx"><svg class="i"><use href="#i-phone"/></svg><div><b>Call</b><span>Warehouse addition drawings were due today</span></div></div>
+            <div class="st"><span class="mk"><i class="sq awaiting"></i>Awaiting project</span><span class="act2">Get the plans <em>due today</em></span></div>
+            <div class="lt"><b>10:44 AM ET</b><span>Tampa, FL</span></div>
+            <div class="due"><b>Today</b><span>Awaiting, step 1</span></div>
+          </div>
+          <div class="q-row v2">
+            <span class="chk"></span>
+            <div class="co"><b>Summit Electrical Contractors</b><span>Priya Natarajan, Estimating Lead</span></div>
+            <div class="nx"><svg class="i"><use href="#i-phone"/></svg><div><b>Call</b><span>Ask about upcoming electrical bids</span></div></div>
+            <div class="st"><span class="mk"><i class="sq asked"></i>Project asked</span><span class="act2">Ask for plans</span></div>
+            <div class="lt"><b>10:44 AM ET</b><span>Charlotte, NC</span></div>
+            <div class="due"><b>Today</b><span>Project asked, step 2</span></div>
+          </div>
+          <div class="q-row v2">
+            <span class="chk"></span>
+            <div class="co"><b>Oak Hill Church</b><span>Rev. Paul Grant, Building Committee</span></div>
+            <div class="nx"><svg class="i"><use href="#i-phone"/></svg><div><b>Call</b><span>Preview delivered Mon 23 Nov. Invoice $300.00.</span></div></div>
+            <div class="st"><span class="mk"><i class="sq delivered"></i>Delivered</span><span class="act2">Collect payment</span></div>
+            <div class="lt"><b>9:44 AM CT</b><span>Tulsa, OK</span></div>
+            <div class="due"><b>Today</b><span>Payment chase, day 5</span></div>
+          </div>
+          <div class="q-row v2">
+            <span class="chk"></span>
+            <div class="co"><b>Ironwood Framing Co.</b><span>Jake Peterson, Owner</span></div>
+            <div class="nx"><svg class="i"><use href="#i-chat-text"/></svg><div><b>Text</b><span>Samples check-in</span></div></div>
+            <div class="st"><span class="mk"><i class="sq samples"></i>Samples sent</span><span class="act2">Did samples land?</span></div>
+            <div class="lt"><b>8:44 AM MT</b><span>Boise, ID</span></div>
+            <div class="due"><b>Today</b><span>Samples, step 1</span></div>
+          </div>
+        </div>
+
+        <div class="grp-h"><span class="lbl"><b>Later today</b> &nbsp;2</span></div>
+        <div class="q">
+          <div class="q-row v2">
+            <span class="chk"></span>
+            <div class="co"><b>Keystone Roofing Co.</b><span>Bill Haney, Owner</span></div>
+            <div class="nx"><svg class="i"><use href="#i-phone"/></svg><div><b>Callback</b><span>He asked for a call after his site visit</span></div></div>
+            <div class="st"><span class="mk"><i class="sq awaiting"></i>Awaiting project</span><span class="act2">Get the plans <em>Fri 4 Dec</em></span></div>
+            <div class="lt closed"><b>7:44 AM PT</b><span>Sacramento, CA</span></div>
+            <div class="due"><b>11:30 PM</b><span>10:30 AM PT</span></div>
+          </div>
+          <div class="q-row v2">
+            <span class="chk"></span>
+            <div class="co"><b>Granite Peak Developers</b><span>Owen Walsh, Development Manager</span></div>
+            <div class="nx"><svg class="i"><use href="#i-phone"/></svg><div><b>Callback</b><span>Westfield Townhomes: walk through the price</span></div></div>
+            <div class="st"><span class="mk"><i class="sq plans2"></i>Plans received</span><span class="act2">Send price <em>bid Wed 2 Dec</em></span></div>
+            <div class="lt"><b>8:44 AM MT</b><span>Denver, CO</span></div>
+            <div class="due"><b>12:00 AM</b><span>12:00 PM MT</span></div>
+          </div>
+        </div>
+        <div class="grp-h"><span class="lbl">Done today &nbsp;7</span><svg class="i i-s faint"><use href="#i-caret-right"/></svg></div>
+      </section>
+
+      <aside class="rail">
+        <section class="sec" style="margin-top:18px">
+          <div class="sec-h"><h2>Waiting on plans</h2><span class="ct">6</span><div class="end"><a class="muted" style="font-size:12px" href="pipeline.html">Pipeline</a></div></div>
+          <div class="li"><div><b>Harbor Point Builders</b><span>Warehouse addition drawings</span></div><div class="r"><b class="mono t-red">Today</b><span>expected</span></div></div>
+          <div class="li"><div><b>Keystone Roofing Co.</b><span>School reroof bid set</span></div><div class="r"><b class="mono">Fri 4 Dec</b><span>4 days</span></div></div>
+          <div class="li"><div><b>Ironwood Framing Co.</b><span>Townhome framing package</span></div><div class="r"><b class="mono muted">Wed 18 Nov</b><span>8 working days past</span></div></div>
+        </section>
+        <section class="sec">
+          <div class="sec-h"><h2>Bids due soon</h2><span class="ct">3</span></div>
+          <div class="li"><div><b>Tenant fit-out, Building C</b><span>Lakeshore Interiors · <span class="t-over" style="display:inline">No price yet</span></span></div><div class="r"><b class="mono t-over">Today</b><span>0 days</span></div></div>
+          <div class="li"><div><b>Westfield Townhomes</b><span>Granite Peak · Plans received</span></div><div class="r"><b class="mono">Wed 2 Dec</b><span>2 days</span></div></div>
+          <div class="li"><div><b>Harbor Point Medical Office</b><span>Ridgeline Drywall · Price sent</span></div><div class="r"><b class="mono">Thu 3 Dec</b><span>3 days</span></div></div>
+        </section>
+        <section class="sec">
+          <div class="sec-h"><h2>Your month</h2><span class="ct">Nov</span></div>
+          <table class="ledger">
+            <tr><td>Paid and checked</td><td class="r">1,140.00</td></tr>
+            <tr><td>Paid, check pending <span class="faint">(1)</span></td><td class="r">300.00</td></tr>
+            <tr class="total"><td>Counts toward the line</td><td class="r">$1,440.00</td></tr>
+            <tr><td class="muted">Won, not paid yet</td><td class="r muted">1,350.00</td></tr>
+          </table>
+          <div style="margin-top:14px">
+            <div class="lbl">Commission line</div>
+            <div class="meter" style="margin-top:12px"><i class="ledger" style="width:72%"></i><b style="left:50%"></b><b style="left:75%"></b></div>
+            <div class="scale"><span class="first" style="left:0">$0</span><span style="left:50%">$1,000</span><span style="left:75%">$1,500</span><span class="last" style="left:100%">$2,000</span></div>
+            <p style="margin-top:10px;line-height:20px">Line reached. Estimated <b>PKR&nbsp;20,000</b>. Next <b>PKR&nbsp;10,000</b> at $1,500, $60.00 to go.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+</div>
+<!--@demo-->
