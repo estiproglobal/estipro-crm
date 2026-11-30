@@ -14,8 +14,6 @@ import {
   Table,
   Bell,
   MagnifyingGlass,
-  Sun,
-  Moon,
   Keyboard,
   SignOut,
   Phone,
@@ -27,6 +25,7 @@ import { ShiftReminders } from "./ShiftReminders";
 import { Templates } from "./Templates";
 import { Companies } from "./Companies";
 import type { CompanyCall } from "../lib/companies";
+import { Pipeline } from "./Pipeline";
 import { Brand } from "./Brand";
 import { Command, Modal } from "./Command";
 import {
@@ -110,8 +109,9 @@ export function Shell({
   const defaultPage = pages[0],
     validPages = pages.join("|");
   useEffect(() => {
-    document.documentElement.dataset.theme = profile.theme;
-  }, [profile.theme]);
+    // One light theme (decision 41); the saved preference is no longer used.
+    delete document.documentElement.dataset.theme;
+  }, []);
   useEffect(() => {
     const sync = () => {
       setCompanyRoute(location.hash.slice(1).split("/")[1] ?? "");
@@ -157,9 +157,6 @@ export function Shell({
       lock.current = false;
       setBusy(false);
     }
-  }
-  function theme() {
-    void persist({ theme: profile.theme === "night" ? "paper" : "night" });
   }
   useEffect(() => {
     let g = 0;
@@ -269,13 +266,6 @@ export function Shell({
                     : "Manager"}
               </small>
             </div>
-            <button aria-label="Switch theme" disabled={busy} onClick={theme}>
-              {profile.theme === "night" ? (
-                <Moon weight="light" />
-              ) : (
-                <Sun weight="light" />
-              )}
-            </button>
           </div>
         </div>
       </aside>
@@ -438,6 +428,13 @@ export function Shell({
                 </div>
               )}
             </>
+          ) : page === "Pipeline" || page === "Deals" ? (
+            <Pipeline
+              key={page}
+              view={page === "Pipeline" ? "board" : "table"}
+              profile={profile}
+              call={companyAction}
+            />
           ) : page === "Templates" ? (
             <Templates
               call={companyAction}
@@ -566,7 +563,6 @@ export function Shell({
             setRecord(r);
             setModal("record");
           }}
-          toggle={theme}
           close={() => setModal("")}
         />
       )}

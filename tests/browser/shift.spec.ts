@@ -28,7 +28,7 @@ async function shot(page: Page, screen: string, theme: string, width: number) {
   ).toEqual([]);
 }
 for (const width of [1440, 1280])
-  for (const theme of ["paper", "night"]) {
+  for (const theme of ["light"]) {
     test(
       "Queue, focus and callback in " + theme + " at " + width,
       async ({ page }) => {
@@ -45,8 +45,6 @@ for (const width of [1440, 1280])
           });
         });
         await go(page);
-        if ((await page.locator("html").getAttribute("data-theme")) !== theme)
-          await page.getByRole("button", { name: "Switch theme" }).click();
         await shot(page, "today", theme, width);
         await page.keyboard.press("f");
         await expect(page.locator(".focusRecord")).toBeVisible();

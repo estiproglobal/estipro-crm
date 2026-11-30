@@ -1,15 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@playwright/test";
 for (const width of [1440, 1280, 390]) {
-  for (const theme of ["paper", "night"]) {
+  for (const theme of ["light"]) {
     test(width + " " + theme, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.addInitScript(
-        (t) => localStorage.setItem("guide-theme", t),
-        theme,
-      );
       await page.goto("/dev/styleguide");
-      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await page.evaluate(() => document.fonts.ready);
       expect(
         await page.evaluate(
@@ -32,7 +27,7 @@ for (const width of [1440, 1280, 390]) {
     });
   }
 }
-test("keyboard navigation, editing, list states and theme persistence", async ({
+test("keyboard navigation, editing and list states", async ({
   page,
 }) => {
   await page.goto("/dev/styleguide");
@@ -59,7 +54,4 @@ test("keyboard navigation, editing, list states and theme persistence", async ({
   }
   await page.getByText("Try again").click();
   await expect(page.getByText("Northgate Glazing")).toBeVisible();
-  await page.getByRole("button", { name: "Switch theme", exact: true }).click();
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
 });

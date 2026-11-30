@@ -21,6 +21,8 @@ export type QueueRow = {
   campaigns: string[];
   deal_campaign: string | null;
   stage: string;
+  delivered_at?: string | null;
+  payment_terms?: string | null;
   price_amount: number | null;
   bid_due_date: string | null;
   contact_name: string;

@@ -1,0 +1,185 @@
+/* Estipro CRM: clean light restyle (decision 40). Loaded after drawing-set.css and v2.css.
+   One light theme: white pages, navy sidebar, rounded cards, soft pills.
+   Navy and amber come from the brand; blue marks selection, links and focus. */
+
+:root, [data-theme] {
+  --font-display: "Barlow", "Segoe UI", sans-serif;
+  --font-ui: "Barlow", "Segoe UI", sans-serif;
+  --font-mono: "Barlow", "Segoe UI", sans-serif;   /* tabular digits; code-like refs use --font-code */
+  --font-code: "JetBrains Mono", Consolas, monospace;
+
+  --paper: #FFFFFF;
+  --paper-2: #F6F8FB;
+  --sheet: #FFFFFF;
+  --wash: #F3F6FA;
+  --rule: #E6EAF0;
+  --rule-strong: #D5DCE5;
+  --ink: #13253A;
+  --ink-2: #42526A;
+  --ink-3: #5B6B80;
+  --ink-4: #9AA6B6;
+  --navy: #0A1F33;
+  --navy-2: #13304D;
+  --blue: #1F6FD1;
+  --blue-tint: #EAF2FD;
+  --redline: #FF8A1E;
+  --redline-ink: #9E4A00;
+  --redline-tint: #FFF3E6;
+  --overdue: #B3261E;
+  --overdue-tint: #FDECEA;
+  --ledger: #17704A;
+  --ledger-tint: #E7F6EE;
+  --btn-bg: #0A1F33;
+  --btn-ink: #FFFFFF;
+  --btn-hover: #13304D;
+  --track: #EDF1F6;
+  --open-hours: #C9D6E6;
+  --logo-primary: none;
+  --logo-reverse: block;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --lift: 0 1px 2px rgba(16, 32, 51, 0.06), 0 1px 1px rgba(16, 32, 51, 0.04);
+}
+html, body { font-size: 14px; }
+body { font-family: var(--font-ui); line-height: 21px; background: #FFFFFF; }
+.mono, .num, .money, td.r { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.ref { font-family: var(--font-code); font-size: 11px; border-radius: 4px; background: var(--paper-2); border-color: var(--rule); }
+
+/* ---------- Sidebar: navy, like the logo ---------- */
+.side { background: var(--navy); border-right: 0; }
+.brand .tag { color: #9FB0C4; border-left-color: rgba(255, 255, 255, 0.18); font-family: var(--font-ui); font-stretch: 100%; }
+.nav a { color: #C9D3DF; border-radius: var(--radius-sm); height: 36px; font-weight: 500; }
+.nav a svg { color: #8FA2B8; }
+.nav a:hover { background: rgba(255, 255, 255, 0.06); }
+.nav a.on { background: rgba(255, 255, 255, 0.10); color: #FFFFFF; }
+.nav a.on svg { color: #FFFFFF; }
+.nav a.on::before { left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; }
+.nav a .ct { color: #9FB0C4; font-family: var(--font-ui); }
+.nav a .ct.hot { color: var(--navy); background: var(--redline); border-radius: 10px; padding: 0 7px; font-weight: 600; font-size: 11.5px; line-height: 18px; }
+.nav .grp { color: #7D90A6; }
+.side-foot { border-top-color: rgba(255, 255, 255, 0.10); }
+.side-foot .lbl, .side-foot .muted { color: #9FB0C4; }
+.side .me .who b { color: #FFFFFF; }
+.side .me .who span { color: #9FB0C4; }
+.side .ini { background: var(--redline); color: var(--navy); }
+.side .icon-btn { color: #9FB0C4; }
+
+/* ---------- Top bar and page ---------- */
+.topbar { background: #FFFFFF; border-bottom-color: var(--rule); height: 60px; }
+.title h1, .rec-head h1 { font-family: var(--font-display); font-stretch: 100%; letter-spacing: -0.01em; }
+.title h1 { font-size: 22px; }
+.rec-head h1 { font-size: 26px; }
+.search { border-radius: var(--radius-sm); background: var(--paper-2); border-color: var(--rule); color: var(--ink-3); }
+.kbd { font-family: var(--font-code); border-radius: 4px; border-color: var(--rule-strong); }
+.page { padding: 24px 32px 56px; }
+
+/* ---------- Buttons and controls ---------- */
+.btn { border-radius: var(--radius-sm); height: 34px; font-weight: 600; font-family: var(--font-ui); }
+.btn-line { border-color: var(--rule-strong); background: #FFFFFF; color: var(--ink); }
+.btn-primary { background: var(--navy); color: #FFFFFF; }
+.btn-primary .kbd { color: #FFFFFF; }
+.btn-sm { height: 28px; }
+.sel, .fld, .opt, .out { border-radius: var(--radius-sm); border-color: var(--rule-strong); font-family: var(--font-ui); }
+.out.on, .opt.on { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); background: var(--blue-tint); color: var(--ink); }
+.out .kbd { font-family: var(--font-code); }
+.ta { border-radius: var(--radius-sm); background: #FFFFFF; border-color: var(--rule-strong); }
+.fld.focus { outline-color: var(--blue); }
+.chk { border-radius: 4px; }
+
+/* ---------- Initials become round avatars ---------- */
+.ini { border-radius: 50%; font-family: var(--font-ui); font-stretch: 100%; letter-spacing: 0; font-weight: 600; background: #DCE6F2; color: var(--navy); }
+
+/* ---------- Status: soft pills instead of legend squares ---------- */
+.mk { gap: 6px; }
+.tag { border-radius: 999px; height: 22px; padding: 0 9px; font-weight: 600; font-size: 11.5px; font-family: var(--font-ui); }
+.tag.plain { box-shadow: none; background: var(--paper-2); color: var(--ink-2); }
+.sq { border-radius: 50%; width: 8px; height: 8px; }
+
+/* ---------- Cards ---------- */
+.tb, .band, .stagetab, .composer, .deal, .card, .chart, .attn, .stage-row {
+  border-radius: var(--radius); border-color: var(--rule); box-shadow: var(--lift); overflow: hidden;
+}
+.stage-row { box-shadow: none; background: var(--paper-2); border-color: var(--rule); }
+.tb { background: #FFFFFF; }
+.tb > .c { border-right-color: var(--rule); }
+.tb .lbl, .band .lbl, .stagetab .lbl { letter-spacing: 0.04em; font-weight: 600; font-size: 11px; }
+.tb .c.flag, .band .flag { box-shadow: inset 0 3px 0 var(--redline); }
+.tb .big, .band .big, .stagetab .big { font-family: var(--font-display); font-stretch: 100%; font-weight: 700; }
+.lbl { letter-spacing: 0.04em; font-weight: 600; font-size: 11px; }
+
+/* Section headings: bold title, light rule */
+.sec-h { border-bottom-color: var(--rule); }
+.sec-h h2 { font-family: var(--font-display); font-stretch: 100%; font-size: 16px; font-weight: 700; }
+
+/* ---------- Stage ladder: a progress track with round stops ---------- */
+.ladder-wrap { background: #FFFFFF; border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--lift); padding: 12px 18px 16px; }
+.ladder-groups span { border: 0 !important; padding-left: 0; color: var(--ink-3); }
+.ladder-groups span:nth-child(2) { padding-left: 0; }
+.rung::before { top: 23px; border-top-width: 2px; border-top-color: var(--navy); }
+.rung.fut::before, .rung.next::before, .rung.cur::before { border-top: 2px dashed var(--rule-strong); }
+.rung > i, .rung.cur > i, .rung.next > i, .rung.fut > i { width: 12px; height: 12px; top: 18px; left: -1px; border-radius: 50%; }
+.rung > i { background: var(--navy); }
+.rung.cur > i { background: #FFFFFF; box-shadow: inset 0 0 0 3px var(--navy); }
+.rung.next > i { background: var(--redline); }
+.rung.fut > i { background: #FFFFFF; box-shadow: inset 0 0 0 2px var(--rule-strong); }
+.rung { padding-top: 36px; }
+.rung .gap { font-family: var(--font-ui); color: var(--ink-3); }
+.rung .k span { font-family: var(--font-ui); }
+.rung.cur .k b::after { font-family: var(--font-ui); font-stretch: 100%; letter-spacing: 0.04em; color: var(--blue); }
+.rung.next .move { background: var(--redline); border: 0; box-shadow: none; color: var(--navy); border-radius: var(--radius-sm); height: 30px; padding: 0 10px; font-weight: 700; }
+.rung.next .move .kbd { border-color: rgba(10, 31, 51, 0.35); color: var(--navy); }
+
+/* ---------- Composer ---------- */
+.cmp-tabs { padding: 0 8px; background: #FFFFFF; }
+.cmp-tabs a.on::after { background: var(--blue); height: 3px; border-radius: 3px 3px 0 0; }
+.zone + .zone { border-top: 1px solid var(--rule); }
+
+/* ---------- Timeline ---------- */
+.ev .ic { border-radius: 50%; box-shadow: none; background: var(--paper-2); color: var(--ink-2); }
+.ev .when { font-family: var(--font-ui); }
+.redline { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+
+/* ---------- Tables ---------- */
+table.t th { background: var(--paper-2); border-bottom-color: var(--rule); padding-top: 9px; letter-spacing: 0.04em; font-weight: 600; }
+table.t th:first-child { padding-left: 12px; border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+table.t th:last-child { padding-right: 12px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+table.t td:first-child { padding-left: 12px; }
+table.t td:last-child { padding-right: 12px; }
+table.t td.r { font-family: var(--font-ui); font-size: 13.5px; }
+table.t tbody tr:hover td { background: var(--wash); }
+
+/* ---------- Queue ---------- */
+.q { border-top-color: var(--rule); }
+.q-row { border-bottom-color: var(--rule); }
+.q-row.is-sel { background: var(--blue-tint); }
+.q-row.is-sel::before { background: var(--blue); }
+.grp-h .lbl { font-size: 11.5px; }
+
+/* ---------- Pipeline ---------- */
+.stagetab > div { border-right-color: var(--rule); }
+.stagetab .on { background: var(--blue-tint); }
+.stagetab .on::after { background: var(--blue); height: 3px; }
+.stagetab > div:last-child { background: var(--paper-2); }
+.bcol { background: var(--paper-2); border-radius: var(--radius); padding: 10px 10px 12px; }
+.bcol-h { border-bottom: 0; padding: 2px 4px 6px; }
+.bcol-h .t h3 { font-family: var(--font-display); font-stretch: 100%; font-weight: 700; }
+.bcol-h .ledger td.r { font-family: var(--font-ui); }
+.card { padding: 11px 12px; }
+.card.picked { box-shadow: var(--lift), inset 3px 0 0 var(--blue); }
+.card .top .v { font-family: var(--font-ui); font-weight: 600; }
+.card .bars i { border-radius: 2px; }
+.card .bars i.on { background: var(--blue); }
+.board { gap: 14px; }
+
+/* ---------- Ledger and meters ---------- */
+.ledger td.r { font-family: var(--font-ui); font-size: 13.5px; }
+.ledger tr.total td { border-top: 2px solid var(--ink-2); }
+.meter { border-radius: 4px; overflow: hidden; height: 6px; }
+.meter > i { background: var(--blue); border-radius: 4px; }
+.meter > i.ledger { background: var(--ledger); }
+
+/* ---------- Today band ---------- */
+.zones div { font-family: var(--font-ui); }
+.zones b { font-family: var(--font-ui); font-stretch: 100%; }
+.zones i { border-radius: 50%; }
+.zones em { display: none; }   /* closed zones show a hollow dot; rows say when they open */

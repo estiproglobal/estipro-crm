@@ -5,15 +5,13 @@ const root = process.env.CRM_PREVIEW_URL ?? "http://127.0.0.1:3287/crm";
 const record = root + "#companies/30000000-0000-4000-8000-000000000005";
 const folder = "design/qa/stage-4";
 for (const width of [1440, 1280])
-  for (const theme of ["paper", "night"]) {
+  for (const theme of ["light"]) {
     test("Stage 4 design " + width + " " + theme, async ({ page }) => {
       await page.setViewportSize({ width, height: 960 });
       await page.goto(record);
       await expect(
         page.getByRole("form", { name: "Log activity and schedule" }),
       ).toBeVisible();
-      if ((await page.locator("html").getAttribute("data-theme")) !== theme)
-        await page.getByRole("button", { name: "Switch theme" }).click();
       const shot = async (name: string, full = false) => {
         await page.evaluate(() => document.fonts.ready.then(() => true));
         expect(

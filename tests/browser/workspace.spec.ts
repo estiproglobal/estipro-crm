@@ -55,7 +55,7 @@ test("record search, shortcut keys, notifications, settings and role navigation"
   ).toHaveCount(0);
 });
 for (const width of [1440, 1280])
-  for (const theme of ["paper", "night"]) {
+  for (const theme of ["light"]) {
     test("Stage 2 review " + width + " " + theme, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(preview);
@@ -84,9 +84,6 @@ for (const width of [1440, 1280])
       };
       for (const role of ["signin", "bde", "manager"]) {
         await page.getByLabel("Preview view").selectOption(role);
-        if ((await page.locator("html").getAttribute("data-theme")) !== theme)
-          await page.getByRole("button", { name: "Switch theme" }).click();
-        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await shot(role);
       }
       await page.keyboard.press("Control+k");

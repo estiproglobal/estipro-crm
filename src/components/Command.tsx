@@ -34,14 +34,12 @@ export function Command({
   search,
   openPage,
   openRecord,
-  toggle,
   close,
 }: {
   pages: string[];
   search: WorkspaceAPI["search"];
   openPage: (p: string) => void;
   openRecord: (r: Hit) => void;
-  toggle: () => void;
   close: () => void;
 }) {
   const [term, setTerm] = useState(""),
@@ -78,7 +76,6 @@ export function Command({
       sub: "Page",
       action: () => openPage(label),
     })),
-    { label: "Switch theme", sub: "Action", action: toggle },
   ].filter((i) => i.label.toLowerCase().includes(term.trim().toLowerCase()));
   if (
     pages.includes("Focus mode") &&

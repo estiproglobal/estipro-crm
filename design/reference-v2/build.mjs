@@ -1,27 +1,33 @@
-// Assembles the Stage 6A mockups: inlines the shared head, icon sprite, sidebar and mockup switcher
-// into each page in src/pages, writing the finished pages next to this file.
-// Run from the project root: node design/reference-v2/build.mjs
+// Assembles the mockups: inlines the shared head, icon sprite, sidebar and mockup switcher
+// into each page in src/pages.
+//   node design/reference-v2/build.mjs           Stage 6A pages, next to this file (Drawing Set, both themes)
+//   node design/reference-v2/build.mjs --clean   decision 40 restyle, into design/reference-v3 (light only)
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const clean = process.argv.includes("--clean");
+const out = clean ? join(here, "..", "reference-v3") : here;
 const read = (p) => readFileSync(join(here, "src", p), "utf8");
 const sprite = read("sprite.svg");
-const demo = read("demo.html");
+const demo = clean ? "" : read("demo.html");
+const styles = clean
+  ? '<link rel="stylesheet" href="../reference-v2/css/v2.css">\n<link rel="stylesheet" href="css/clean.css">'
+  : '<link rel="stylesheet" href="css/v2.css">';
 
 const head = (title) => `<!DOCTYPE html>
 <html lang="en" data-theme="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} · Estipro CRM mockup v2</title>
+<title>${title} · Estipro CRM mockup ${clean ? "v3" : "v2"}</title>
 <link rel="icon" href="../reference/assets/brand/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../reference/css/drawing-set.css">
-<link rel="stylesheet" href="css/v2.css">
+${styles}
 </head>
 <body>`;
 
@@ -49,11 +55,14 @@ ${nav
   </nav>
   <div class="side-foot">
     <div class="shift"><span class="lbl">Shift</span><span class="mono muted">5 PM to 2 AM</span></div>
-    <div class="me"><span class="ini">ZA</span><div class="who"><b>Zainab Ali</b><span>BDE</span></div><a class="icon-btn" style="margin-left:auto"><svg class="i"><use href="#i-moon"/></svg></a></div>
+    <div class="me"><span class="ini">ZA</span><div class="who"><b>Zainab Ali</b><span>BDE</span></div>${clean ? "" : '<a class="icon-btn" style="margin-left:auto"><svg class="i"><use href="#i-moon"/></svg></a>'}</div>
   </div>
 </div></aside>`;
 
-for (const file of readdirSync(join(here, "src", "pages"))) {
+const pages = readdirSync(join(here, "src", "pages")).filter(
+  (f) => !clean || ["record.html", "pipeline.html", "today.html"].includes(f),
+);
+for (const file of pages) {
   let html = read(join("pages", file));
   const title = html.match(/<!--@title (.+?)-->/)[1];
   html = html
@@ -61,6 +70,6 @@ for (const file of readdirSync(join(here, "src", "pages"))) {
     .replace(/<!--@side (\w+)-->/, (_, a) => side(a))
     .replace("<!--@demo-->", demo)
     .replaceAll("<!--SPECIMEN-->", read("specimen.html"));
-  writeFileSync(join(here, file), html + "\n</body>\n</html>\n");
-  console.log("built", file);
+  writeFileSync(join(out, file), html + "\n</body>\n</html>\n");
+  console.log("built", join(clean ? "reference-v3" : "reference-v2", file));
 }

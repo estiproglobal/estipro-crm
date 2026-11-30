@@ -16,7 +16,7 @@ Ali, founder and CEO of Estipro Global. Not a developer. Explain in plain langua
 2. `docs/PRODUCT-SPEC.md`: every screen and feature, with acceptance criteria.
 3. `docs/DATA-MODEL.md`: tables, rules, time logic, formulas, permissions.
 4. `docs/DESIGN-SYSTEM.md`: the "Drawing Set" design system and the banned list.
-5. `design/reference/`: three reference screens in both themes. Open the screenshots before building any UI.
+5. `design/reference-v3/` (the clean look, current) and `design/reference-v2/` (the same screens in the old style, plus the page sources). `design/reference/` is the original Drawing Set and is kept for history only. Open the screenshots in `design/qa/design-v3/` before building any UI.
 6. `docs/INTEGRATIONS.md`: Hostinger email, BCC logging, MightyCall, website leads, AI.
 7. `docs/BUILD-PLAN.md`: stack, stages, approval gates, tests, backups.
 8. `docs/BRAND-ASSETS.md`: which logo file goes where.
@@ -28,7 +28,7 @@ Ali, founder and CEO of Estipro Global. Not a developer. Explain in plain langua
 
 1. **The follow-up rule is sacred.** Every open company with no open deal has exactly one open follow-up; every open deal has exactly one. Logging cannot finish without the next step. (DATA-MODEL section 5.)
 2. **Speed is a feature.** Log a call and set the next follow-up in under 10 seconds, keyboard only. Anything that adds clicks to the BDE's core loop needs the founder's approval.
-3. **No generic AI design.** Follow DESIGN-SYSTEM exactly. Nothing from its banned list (section 12): no Inter or system fonts, no stock shadcn look, no gradients, no glass, no purple or blue accents, no emoji, no sparkle icons, no icons in colored circles, no rows of rounded KPI cards, no pill badges with dots, no round avatars, no radius above 4 px. Run `npm run design:lint` before every hand-off.
+3. **Clean, not generic.** Follow DESIGN-SYSTEM exactly (the clean light look, decision 41) and its banned list (section 11): no Inter or system fonts, no stock shadcn theme, no gradients, glass or blur, no purple or teal, no emoji or sparkle icons, no heavy shadows, no hex colors outside `tokens.css`. Run `npm run design:lint` before every hand-off.
 4. **No em dashes or en dashes** anywhere in the interface, emails or templates. Use commas, colons, full stops, or "to" for ranges.
 5. **"Estipro Global" with a lowercase p** in all text. The capital P exists only in the logo artwork. The product is "Estipro CRM".
 6. **Copy standards** (SALES-PROCESS section 10): plain, short, Grade 5 to 6, contractor-aware. Never promise permit approval, "stamp only", or imply licenses.
@@ -49,7 +49,7 @@ Ali, founder and CEO of Estipro Global. Not a developer. Explain in plain langua
 | 4 | Composer, follow-ups, cadences, timeline, templates | Approved locally by Ali. Recorded keyboard call and next step took 2.70 seconds. |
 | 5 | Today, Focus mode, reminders | Mostly built. The rest folds into 6B (decision 36). |
 | 6A | Release 1: mockups v2 (stage ladder, Pipeline, Today v2, font option) | Approved by Ali, fonts option B (decision 39). |
-| 6B | Release 1: lead and deal stages, Pipeline, Deals list, payments, polish | In progress |
+| 6B | Release 1: lead and deal stages, Pipeline, Deals list, payments, polish | Built: stage ladder and dialogs, composer stage row, Pipeline, Deals list, compact Today (117 tests). Left: custom controls in the call log (no browser date and select boxes), "Tue 8 Dec" dates everywhere, collapsible left column, Ali's hands-on check (`docs/STAGE-6B-CHECK.md`). |
 | 6C | Release 1: hosting, sign-in, real import, backups, pilot BDE | Not started |
 | 7 | Release 2: manager home, reports, redlines, targets, settings, admin | Not started |
 | 8 | Release 3: email (send, BCC logging, digests) | Not started |
@@ -66,7 +66,7 @@ EPG CRM/
   CLAUDE.md               this file
   PROMPT.md               the kickoff prompt Ali used to start the build
   docs/                   specs (see the reading order above)
-  design/reference/       reference HTML, CSS, fonts, logos and screenshots (do not ship)
+  design/reference*/      reference screens (do not ship); v3 is current
   import/                 first data import (cleaned follow-up sheet and existing clients)
   (app code goes here: package.json, src/, supabase/, tests/, .github/)
 ```

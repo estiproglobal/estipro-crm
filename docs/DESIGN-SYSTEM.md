@@ -1,171 +1,140 @@
-# Design system: "Drawing Set"
+# Design system: "Clean" (decision 41)
 
-The CRM must look like it was made by a firm that produces construction drawing sets: precise, calm, ruled, with one redline color. It matches the website's "drawing set" restyle. It must feel like real, expensive software, not a template.
+The CRM looks like a clean, modern sales tool in the HubSpot style: white pages, a navy sidebar, rounded cards, soft status pills. It is calm and easy to scan for a 9-hour shift. Brand navy and amber are the accents. This replaces the earlier "Drawing Set" design (decisions 5, 6 and 39 are superseded where they conflict).
 
-**Look at the reference before writing any UI:** `design/reference/` has three static screens (Today, Company record, Command center) in both themes, with screenshots in `design/reference/screenshots/`. The CSS values in `design/reference/css/drawing-set.css` are the source of truth for tokens. Rebuild them as design tokens in the app. Do not ship the reference files.
+**Reference screens:** `design/reference-v3/` (record, Pipeline, Today), built from the page sources in `design/reference-v2/src/` with `css/clean.css` on top. Screenshots: `design/qa/design-v3/`. The token values below are the source of truth. Do not ship the reference files.
 
 ## 1. The ideas
 
-1. **Lines, not boxes.** Structure comes from hairline rules and ruled cells, like a drawing sheet. No floating rounded cards with drop shadows.
-2. **Paper and ink.** Warm off-white paper and navy ink by day; deep blueprint navy and cream ink by night. Never grey on grey.
-3. **One redline.** Orange marks only what needs you now. It is never decoration.
-4. **Numbers are set like a ledger.** Tabular figures, right aligned, double rule under totals.
-5. **Dense and calm.** A professional tool used for 9 hours a night. Small, sharp type; generous alignment; nothing shouting.
+1. **White and calm.** White pages, light grey lanes and headers, thin borders. No cream, no texture.
+2. **Cards hold things.** Related information sits in a rounded card with a 1 px border and a soft lift.
+3. **Color has a job.** Amber: needs you now. Blue: what you selected, links, focus. Green: won and paid. Red: overdue and lost. Everything else is navy and grey.
+4. **Stages are always visible.** Every company and job shows its stage, and the next stage is one click or one key away.
+5. **Fast first.** Keyboard everything. Nothing decorative gets in the way of logging a call.
 
-## 2. Themes and color tokens
+## 2. Color tokens
 
-Two themes, same tokens. Switch with `data-theme` on `<html>`. BDEs default to **Night Shift**; managers and admin default to **Paper**.
+One light theme. Colors live only in `src/app/tokens.css` as CSS variables, so a dark theme can return later without touching components.
 
-| Token | Paper | Night Shift | Use |
-|---|---|---|---|
-| `--paper` | `#FBF9F4` | `#0B1B2B` | app background |
-| `--paper-2` | `#F5F0E6` | `#071420` | sidebar, recessed areas |
-| `--sheet` | `#FFFEFB` | `#0F2336` | raised: title blocks, composer, popovers, inputs |
-| `--wash` | `#F1EBDF` | `#13293F` | hover, selected row |
-| `--rule` | `#E8E1D3` | `#1A3047` | hairlines between rows and cells |
-| `--rule-strong` | `#D5CAB5` | `#26425E` | section rules, outer borders, input borders |
-| `--ink` | `#0A1F33` | `#F2EBDD` | primary text |
-| `--ink-2` | `#3A4859` | `#C9C6BD` | secondary text |
-| `--ink-3` | `#5F6A78` | `#8D99A6` | labels, muted |
-| `--ink-4` | `#A0A6AD` | `#5B6978` | placeholder, disabled, closed |
-| `--redline` | `#FF8A1E` | `#FF9A3C` | orange fills and marks only (logo orange) |
-| `--redline-ink` | `#A65100` | `#FFA552` | orange used as text |
-| `--redline-tint` | `#FFF1E3` | `rgba(255,154,60,.10)` | redline comment background |
-| `--overdue` | `#B42318` | `#FF8473` | overdue text and marks |
-| `--overdue-tint` | `#FBEBE8` | `rgba(255,132,115,.10)` | |
-| `--ledger` | `#2E6A4E` | `#7CC6A1` | won, paid |
-| `--ledger-tint` | `#E7F0EA` | `rgba(124,198,161,.10)` | |
-| `--btn-bg` / `--btn-ink` | `#0A1F33` / `#FBF9F4` | `#F2EBDD` / `#0A1F33` | primary button |
-| `--track` | `#EFE9DE` | `#12273C` | empty meter, chart track |
-| `--open-hours` | `#CFC1A6` | `#31577D` | business-hours band on the time strip |
+| Token | Value | Use |
+|---|---|---|
+| `--paper` | `#FFFFFF` | page background |
+| `--paper-2` | `#F6F8FB` | table headers, board lanes, recessed areas |
+| `--sheet` | `#FFFFFF` | cards, inputs, popovers |
+| `--wash` | `#F3F6FA` | hover |
+| `--rule` | `#E6EAF0` | borders and hairlines |
+| `--rule-strong` | `#D5DCE5` | input and button borders |
+| `--ink` | `#13253A` | primary text |
+| `--ink-2` | `#42526A` | secondary text |
+| `--ink-3` | `#5B6B80` | labels, muted |
+| `--ink-4` | `#9AA6B6` | placeholder, disabled |
+| `--navy` | `#0A1F33` | sidebar, primary buttons, done stages (brand navy) |
+| `--navy-2` | `#13304D` | primary button hover |
+| `--blue` | `#1F6FD1` | selection, links, focus ring, active tab |
+| `--blue-tint` | `#EAF2FD` | selected row, selected option |
+| `--redline` | `#FF8A1E` | amber fills: needs you now, next stage button, active nav marker, badges (brand orange) |
+| `--redline-ink` | `#9E4A00` | amber used as text |
+| `--redline-tint` | `#FFF3E6` | manager comment background |
+| `--overdue` | `#B3261E` | overdue and lost text |
+| `--overdue-tint` | `#FDECEA` | |
+| `--ledger` | `#17704A` | won, paid |
+| `--ledger-tint` | `#E7F6EE` | |
+| `--track` | `#EDF1F6` | empty meter, chart track |
+| `--open-hours` | `#C9D6E6` | business-hours band on the calling-hours chart |
 
 Rules:
-- Only these colors. No other hues (no blue, purple, teal, pink), no gradients, no transparency effects except the tints above.
-- Orange appears only for: due now or today, the "now" line, the current milestone, the chosen next-step option, the active nav marker, the top rule on the one KPI cell that needs attention, redline comments, and focus rings. If a screen shows more than about six orange elements, something is wrong.
-- Red is only for overdue and losses. Green is only for won and paid.
-- Brand logo colors (navy `#0A1F33`, orange `#FF8A1E`, cream `#F4EDE2`) stay exactly as in the logo files.
+- Only these colors. No purple, teal or pink; no gradients; no glass or blur.
+- Amber only for what needs the user now. If a screen shows more than about six amber things, something is wrong.
+- Text on amber is navy, never white (contrast).
+- Logo colors (navy `#0A1F33`, orange `#FF8A1E`, cream `#F4EDE2`) stay exactly as in the logo files. The sidebar uses the reverse logo on navy.
 
 ## 3. Type
 
-| Role | Font | Size / line | Weight | Notes |
-|---|---|---|---|---|
-| Page title | Barlow Semi Condensed | 21 / 28 | 600 | tracking -0.005em |
-| Record title | Barlow Semi Condensed | 26 / 32 | 600 | tracking -0.02em |
-| Big numbers (KPI cells) | Barlow Semi Condensed | 26 / 32 | 600 | tabular |
-| Section heading | Barlow Semi Condensed | 14 / 20 | 600 | sits on a 1 px `--rule-strong` line |
-| Body, UI | Barlow | 14 / 20 | 400, 500, 600 | base size |
-| Secondary | Barlow | 12 / 16 | 400 | |
-| Labels | Barlow | 10.5 / 14 | 500 | uppercase, letter-spacing 0.075em, `--ink-3` |
-| Data: refs, phone, email, times, money in tables | JetBrains Mono | 12 / 18 | 400, 500 | tabular |
+| Role | Font | Size / line | Weight |
+|---|---|---|---|
+| Page title | Barlow | 22 / 28 | 600 |
+| Record title | Barlow | 26 / 32 | 600 |
+| Big numbers | Barlow | 26 / 32 | 700, tabular |
+| Section heading | Barlow | 16 / 22 | 700 |
+| Body, UI | Barlow | 14 / 21 | 400, 500, 600 |
+| Secondary | Barlow | 12.5 / 17 | 400 |
+| Labels | Barlow | 11 / 14 | 600, uppercase, letter-spacing 0.04em, `--ink-3` |
+| Reference codes (EP-0157), keyboard keys | JetBrains Mono | 11 / 16 | 400, 500 |
 
-- Fonts (decision 39): Barlow Semi Condensed (titles, big numbers), Barlow (text), JetBrains Mono (data). Load with `next/font` (self-hosted, no layout shift). The website keeps Archivo and IBM Plex; the logo is unchanged.
+- Load with `next/font` (self-hosted, no layout shift). The website keeps its own fonts; the logo is unchanged.
 - Never use Inter, Roboto, Arial, Helvetica or `system-ui` as a visible font.
-- Sentence case everywhere except labels. No italics in the UI.
-- All numbers that can be compared use `font-variant-numeric: tabular-nums` and right alignment.
-- Money: `$1,440.00` in tables and ledgers; `$1,440` allowed in big KPI numbers. PKR: `PKR 20,000`.
+- Numbers that can be compared use `font-variant-numeric: tabular-nums` and right alignment.
+- Sentence case everywhere except labels. No italics.
+- Money: `$1,440.00` in tables and ledgers; `$1,440` in big numbers. PKR: `PKR 20,000`.
 
-## 4. Spacing and layout
+## 4. Spacing, radius, elevation
 
-- 4 px base grid. Common steps: 4, 8, 12, 14, 16, 20, 24, 28, 32.
-- Sidebar 228 px. Top bar 56 px. Page padding 20 px top, 28 px sides.
-- Corner radius: 3 px for buttons and inputs, 2 px for tags and keys, 0 for panels and tables. **Never more than 4 px.**
-- Shadows: none on panels. Popovers and menus may use one shadow: `0 8px 24px rgba(10,31,51,.12)` (Paper) or a 1 px `--rule-strong` border only (Night Shift).
-- Rows: 52 px queue rows (two lines), 40 px table rows, 36 px in compact tables. Density setting switches to comfortable (+6 px).
-- Max content width: none for tables; record pages use three columns (276 px, flexible, 312 px).
+- 4 px base grid. Sidebar 228 px, navy. Top bar 60 px, white. Page padding 24 px top, 32 px sides.
+- Radius: 8 px cards and lanes; 6 px buttons, inputs and menus; 4 px keys and reference boxes; pills fully rounded; initials are circles.
+- Elevation: cards use one soft lift, `0 1px 2px rgba(16,32,51,.06), 0 1px 1px rgba(16,32,51,.04)`. Popovers and menus: `0 8px 24px rgba(10,31,51,.12)`. Nothing heavier.
+- Rows: 52 px queue rows (two lines), 40 px table rows.
+- Record pages use three columns (276 px, flexible, 312 px); the left column can be hidden.
 
 ## 5. Components
 
-Build every component from Radix UI primitives (unstyled) or plain elements, styled with the tokens. Do not install a component kit's default theme.
+Build from Radix UI primitives (unstyled) or plain elements, styled with the tokens. Do not install a component kit's default theme.
 
-- **Buttons:** 32 px tall (26 px small). Primary: `--btn-bg` fill. Line: `--sheet` fill with `--rule-strong` border. Ghost: text only. Keyboard hint inside the button as a `.kbd` key. One primary button per view.
-- **Inputs:** 32 px, 1 px `--rule-strong` border, 3 px radius, `--sheet` fill. Focus: 2 px `--redline` outline with 2 px offset. Labels above in the label style.
-- **Select / filter chip:** "Label **Value** ▾" in one 32 px control.
-- **Keys (`.kbd`):** JetBrains Mono 10.5 px, 1 px border, 2 px radius.
-- **Legend squares (stage and temperature markers):** 7 px squares, like a drawing legend, always followed by text.
-  - The square fills as the stage advances (decision 39, see `design/reference-v2/index.html`). New lead: dashed outline. Samples sent: outline. Project asked: half filled. Awaiting project: framed square. Plans received: solid `--ink-3`. Price sent: solid ink. Won: green outline. Delivered: green framed. Paid: solid green. Lost: solid `--ink-4`.
-  - Hot: solid orange. Warm: orange outline. Cold: grey outline.
-- **Tags:** 20 px tall, 2 px radius, tinted background: overdue (red), now (orange), paid (green), plain (outline).
-- **Initials:** 26 px (20 px small) squares with 3 px radius, Barlow Semi Condensed 600. Never circles, never photos.
-- **Section heading:** Barlow Semi Condensed heading, a mono count beside it, actions on the right, a 1 px strong rule under it.
-- **Title block:** a grid of ruled cells (1 px rules), each with a label and a value. Used for the KPI strip and the record header. One cell may carry a 2 px orange top rule when it needs attention.
-- **Tables:** uppercase labels, 1 px strong rule under the header, hairlines between rows, no zebra stripes, no vertical lines, right-aligned numbers in mono, hover `--wash`, selected row with a 2 px orange bar on the left. Totals row with a double rule (`3px double`).
-- **Ledger:** two-column money list with a double rule above the total.
-- **Meter:** 3 or 4 px flat bar on `--track`, no rounded ends, optional 1 px tick marks for thresholds or pace.
-- **Composer:** ruled panel with tabs (underline style, 2 px ink underline), numbered outcome options, notes box, a dashed rule, then the next-step row, then actions.
-- **Timeline:** day labels on a hairline; 26 px square icon boxes; system events quieter (no box, `--ink-4`).
-- **Redline comment:** 2 px orange left rule, `--redline-tint` background, the label REDLINE in Barlow Semi Condensed 10 px tracking 0.12em, author initials and time.
+- **Buttons:** 34 px (28 px small), 6 px radius, weight 600. Primary: navy fill, white text, one per view. Line: white with `--rule-strong` border. The next-stage button: amber fill, navy text. Keyboard hint inside as a key.
+- **Inputs and selects:** 32 px, 6 px radius, `--rule-strong` border, white. Focus: 2 px `--blue` outline. No native browser selects or date pickers: dates accept typed values ("thu", "+3", "mon 9pm") and offer a short list.
+- **Options and outcome chips:** 28 px, 6 px radius. Selected: blue border, `--blue-tint` fill.
+- **Status pills:** fully rounded, 22 px, soft tinted fill: paid (green), overdue (red), now (amber), plain (grey).
+- **Stage dots:** 8 px circles before the stage name. The fill grows with the stage: New lead dashed ring; Samples sent ring; Project asked half; Awaiting project ring with a dot; Plans received solid grey; Price sent solid navy; Won green ring; Delivered green ring with a dot; Paid solid green; Lost solid light grey.
+- **Stage ladder (signature):** a card holding a 2 px track with round stops for all nine stages, grouped "Next job, on the company" and "The job, on the deal". Done stops solid navy, the current stop a navy ring, the next stop an amber button ("Mark awaiting", `M`), future stops grey rings on a dashed track. Day counts sit above the track.
+- **Cards:** white, 1 px `--rule` border, 8 px radius, soft lift. The summary card on a record and the KPI band on Today are one card split into ruled cells; a cell that needs attention gets a 3 px amber top edge.
+- **Tables:** grey header row (`--paper-2`) with uppercase labels, hairlines between rows, hover `--wash`, numbers right aligned. Totals under a 2 px rule.
+- **Board (Pipeline jobs):** grey lanes with a header (name, count, value, weighted value), white cards inside. The focused card gets a 3 px blue left edge.
+- **Composer:** a card with underline tabs (blue, 3 px), then "What happened" (outcomes, notes) and "What next" (stage row, next step on one line, purpose), then actions.
+- **Timeline:** round icon dots, day labels on a hairline, system events quieter.
+- **Manager comment:** 2 px amber left edge, `--redline-tint` background.
+- **Initials:** circles, 26 px (20 px small), navy text on light blue; amber in the sidebar for the signed-in user.
 - **Empty states:** one plain sentence and one action. No illustrations.
-- **Loading:** skeleton lines in `--wash` that match the final layout. No spinners in content areas.
-- **Toasts:** bottom left, `--btn-bg` fill, one line, Undo where possible.
-- **Dialogs:** `--sheet` fill, 1 px `--rule-strong` border, 0 radius, title in Barlow Semi Condensed 16 px, actions bottom right.
+- **Loading:** skeleton lines in `--wash`. No spinners in content areas.
+- **Toasts:** bottom left, navy, one line, Undo where possible.
+- **Dialogs:** white card, 8 px radius, popover shadow, title 18 px, actions bottom right. Stage dialogs list only the missing fields and show warnings in amber.
 
-## 6. Signature elements (these make it ours)
+## 6. Icons
 
-1. **US calling hours strip** on Today: four zone rows on a shift-length axis with business-hour bands and an orange "now" line with a NOW label.
-2. **Title-block headers** for KPI strips and record headers.
-3. **Dimension line** for deal progress: a 1 px line with tick marks at each milestone, dates under the ticks, day counts above the line between ticks, the current tick in orange and taller, future segments dashed.
-4. **Legend squares** instead of colored pills and dots.
-5. **Ledger money** with double rules under totals.
-6. **Redlines** for manager comments.
-7. **Sheet-number refs** (`EP-0142`, `D-0311`) in mono in a thin ruled box.
+Phosphor Icons, Light weight, 16 px (14 px small), `currentColor`. Icons only for navigation, channels (phone, envelope, chat) and inline actions. No emoji. AI actions are labeled in words ("Structure my notes"), never with a sparkle icon.
 
-## 7. Icons
+## 7. Charts
 
-Phosphor Icons, **Light** weight, 16 px (14 px small), `currentColor`. Use icons only for navigation, channels (phone, envelope, chat), and inline actions. Never put an icon inside a colored circle or square. No emoji anywhere. AI actions are labeled in words ("Structure my notes", "Draft follow-up"), never with a sparkle icon.
+Hand-built SVG. Navy and grey for data, green for won and paid, red for losses, amber to highlight one thing, blue for a selection. Light gridlines, labels in `--ink-3`, values written on the bars. No pie or donut charts, no 3D, no gradients.
 
-## 8. Charts
+## 8. Motion
 
-Hand-built SVG (d3-scale and d3-shape are fine). No chart library default styles.
-- Series colors: `--ink` and `--ink-2` for data, `--ledger` for won or paid, `--overdue` for losses, `--redline` only to highlight one thing.
-- 1 px gridlines in `--rule`; axis labels in Plex Mono 10.5 px `--ink-3`; value labels directly on bars. Legends only when direct labels are impossible.
-- Flat bars, no rounded corners, no gradients, no shadows, no 3D, no pie or donut charts.
-- Waterfall for pipeline movement; ranked horizontal bars for reasons; heatmap for call timing (`--track` to `--ink` steps); small meters in table cells for ratios.
+120 ms for hover and press, 160 ms for panels and dialogs, ease-out. A logged follow-up collapses out of the queue and counters tick. Respect `prefers-reduced-motion`.
 
-## 9. Motion
+## 9. Responsive
 
-- 120 ms for hover and press, 160 ms for panels and dialogs, ease-out. No bounce, no spring overshoot, no parallax.
-- Logging a follow-up: the row collapses (160 ms) and the counters tick to the new value.
-- Live updates (floor, notifications): new rows fade in with a brief `--wash` highlight.
-- Respect `prefers-reduced-motion` (no movement, instant changes).
+1440 px is the reference; 1280 px must work with no horizontal scroll. Below 1360 px, Today's right rail and the record's right column move under the main column. 1024 px: sidebar collapses to icons. Phone (390 px): single column with a bottom bar; Today and the record must be usable.
 
-## 10. Responsive
+## 10. Copy in the interface
 
-- 1440 px is the reference. 1280 px must work with no horizontal scroll on main screens.
-- Below 1360 px: Today's right rail moves under the queue; the record page's right column moves under the middle column.
-- 1024 px: sidebar collapses to icons (56 px).
-- Phone (390 px): single column; sidebar becomes a bottom bar with Today, Pipeline, Search, Inbox; Today, record, Command center and Live floor must be usable.
+Plain, short, sentence case, Grade 5 to 6. "Log and schedule", not "Submit". "Owned by Mouzam. Ask for it.", not "Access denied". No em dashes or en dashes anywhere; ranges use "to". "Estipro Global" with a lowercase p. Dates: `Tue 24 Nov`, next steps as "Today", "Tomorrow", "Thu". Times: `9:14 PM PKT` with the client's time second (`11:14 AM ET`).
 
-## 11. Copy in the interface
-
-- Plain, short, sentence case. Grade 5 to 6. Write "Log and schedule", not "Submit". Write "Owned by Mouzam. Ask for it.", not "Access denied".
-- No em dashes or en dashes anywhere, including empty states, tooltips, errors and placeholders. Ranges use "to": "5 PM to 2 AM".
-- "Estipro Global" with a lowercase p in all text, titles and alt text. The logo files keep the capital P.
-- Dates: `Tue 24 Nov`. Times: `9:14 PM`. Zones: `PKT`, `ET`, `CT`, `MT`, `MST` (Arizona), `PT`.
-
-## 12. Banned (the anti "AI default" rule)
-
-The founder asked for this explicitly. Any of these in the app fails review:
+## 11. Banned
 
 1. Inter, Roboto, Arial, Helvetica or `system-ui` visible anywhere.
-2. The stock shadcn/ui look: do not run the shadcn CLI or copy its default theme. Class patterns like `rounded-xl`, `rounded-2xl`, `rounded-full` (except where truly circular, which this design never needs), `shadow-sm`/`shadow-md`/`shadow-lg` on cards, `ring-offset-background`, `bg-muted` pill tabs.
-3. Any gradient (`linear-gradient`, `radial-gradient`, `bg-gradient-*`), glass or blur effects (`backdrop-blur`), glows, neon.
-4. Purple, indigo, violet, teal, pink, or any blue accent. The palette in section 2 is the whole palette.
-5. Emoji, sparkle or magic-wand icons, icons inside colored circles or rounded squares.
-6. A row of three or more identical rounded KPI cards with an icon, a big number and a trend arrow. Use the title-block strip.
-7. Pill-shaped status badges with colored dots. Use legend squares and text.
-8. Centered hero layouts, marketing-style headers, welcome banners or illustrations inside the app.
-9. Round avatars or stock photos of people.
-10. Lorem ipsum, fake "AI insights" cards, confetti or celebration animations.
-11. Em dashes or en dashes in any text.
+2. The stock shadcn/ui look: do not run the shadcn CLI or copy its theme (`ring-offset-background`, `bg-muted`).
+3. Gradients, glass, blur, glows, neon.
+4. Purple, indigo, violet, teal or pink. Hex colors outside `tokens.css`.
+5. Emoji, sparkle or magic-wand icons.
+6. Heavy shadows (anything beyond the two in section 4), radius above 8 px on cards.
+7. Centered hero layouts, welcome banners or illustrations inside the app.
+8. Stock photos of people.
+9. Lorem ipsum, fake "AI insights" cards, confetti.
+10. Em dashes or en dashes in any text. "EstiPro" with a capital P in text.
 
-## 13. Design QA (every screen, every stage)
+## 12. Design QA (every screen, every stage)
 
-Before showing a screen to the founder:
-
-1. Screenshot it at 1440 px and 1280 px in both themes (Playwright, saved under `design/qa/<stage>/`).
-2. Compare it side by side with the closest reference screenshot. Spacing, type sizes, rules and colors should match the reference language.
-3. Run `npm run design:lint`, which must pass. It must check the source for: the banned font names, the banned class patterns in section 12, gradient and blur usage, hex colors that are not tokens, em dashes (U+2014) and en dashes (U+2013) in any `.ts`, `.tsx`, `.css`, `.md` or `.json` file under `src/`, and "EstiPro" written with a capital P in UI strings.
-4. Check the empty, loading and error state of every list on the screen.
-5. Tab through the screen: every action reachable, focus always visible.
-6. Contrast check (AA) for text tokens in both themes.
-7. Count orange elements (section 2). Remove any that are decoration.
+1. Screenshot at 1440 px and 1280 px (Playwright, saved under `design/qa/<stage>/`) and compare with the closest reference screen.
+2. Run `npm run design:lint`, which must pass. It checks `src/` for the banned fonts and class patterns, gradients and blur, hex colors outside `tokens.css`, em and en dashes, and "EstiPro" in UI text.
+3. Check the empty, loading and error state of every list.
+4. Tab through the screen: every action reachable, focus always visible.
+5. Contrast check (AA) for text tokens.
+6. Count amber elements (section 2). Remove any that are decoration.

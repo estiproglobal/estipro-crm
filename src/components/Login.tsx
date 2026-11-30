@@ -1,21 +1,17 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Moon, Sun } from "@phosphor-icons/react";
+import { useState } from "react";
 import { Brand } from "./Brand";
-import type { LoginAPI, Theme } from "../lib/workspace";
+import type { LoginAPI } from "../lib/workspace";
 export function Login({
   authenticate,
   expired = false,
   onSuccess,
-  initialTheme = "paper",
 }: {
   authenticate: LoginAPI;
   expired?: boolean;
   onSuccess?: () => void;
-  initialTheme?: Theme;
 }) {
-  const [theme, setTheme] = useState<Theme>(initialTheme),
-    [method, setMethod] = useState("password"),
+  const [method, setMethod] = useState("password"),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [busy, setBusy] = useState(false),
@@ -24,9 +20,6 @@ export function Login({
         ? "This link has expired or was already used. Request another link."
         : "",
     );
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
@@ -51,14 +44,6 @@ export function Login({
     <main className="loginPage">
       <header>
         <span>Estipro CRM</span>
-        <button
-          className="switcher"
-          aria-label="Switch theme"
-          onClick={() => setTheme(theme === "paper" ? "night" : "paper")}
-        >
-          {theme === "paper" ? <Sun weight="light" /> : <Moon weight="light" />}
-          {theme === "paper" ? "Paper" : "Night Shift"}
-        </button>
       </header>
       <div className="loginArea">
         <Brand large />

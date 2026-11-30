@@ -38,8 +38,60 @@ export function ShiftSummary({ data: d, now }: { data: Dashboard; now: Date }) {
     );
   const done = d.rows.filter((r) => r.status === "done").length,
     due = done + d.rows.filter((r) => r.status === "open").length;
+  const [chart, setChart] = useState(() => {
+    try {
+      return localStorage.getItem("today-chart") === "open";
+    } catch {
+      return false;
+    }
+  });
+  function toggleChart() {
+    setChart((c) => {
+      try {
+        localStorage.setItem("today-chart", c ? "closed" : "open");
+      } catch {}
+      return !c;
+    });
+  }
   return (
     <>
+      <div className="todayBand">
+        <div className="bandNow">
+          <small>Now</small>
+          <b>
+            {clockText(now, "Asia/Karachi")} <em>PKT</em>
+          </b>
+        </div>
+        <div className="bandZones">
+          <small>US calling hours</small>
+          <div>
+            {regions.map(([zone, id]) => (
+              <span key={zone}>
+                <b>{zone}</b> {clockText(now, id)}{" "}
+                <i
+                  role="img"
+                  className={callableNow(now, id, d.window) ? "zoneOpen" : "zoneClosed"}
+                  aria-label={callableNow(now, id, d.window) ? "open" : "closed"}
+                />
+              </span>
+            ))}
+          </div>
+        </div>
+        {totalsCells()}
+      </div>
+      <div className="bandFoot">
+        <span>
+          {open === 4
+            ? "All four zones open"
+            : open === 0
+              ? "All four zones closed"
+              : open + " of 4 zones open"}
+        </span>
+        <button className="linkButton" onClick={toggleChart} aria-expanded={chart}>
+          {chart ? "Hide the calling hours chart" : "Show the calling hours chart"}
+        </button>
+      </div>
+      {chart && (
       <div className="marketClock">
         <div className="pktClock">
           <small>US calling hours</small>
@@ -98,7 +150,12 @@ export function ShiftSummary({ data: d, now }: { data: Dashboard; now: Date }) {
           )}
         </div>
       </div>
-      <div className="shiftTotals">
+      )}
+    </>
+  );
+  function totalsCells() {
+    return (
+      <>
         {[
           {
             label: "Follow-ups today",
@@ -152,9 +209,9 @@ export function ShiftSummary({ data: d, now }: { data: Dashboard; now: Date }) {
             )}
           </div>
         ))}
-      </div>
-    </>
-  );
+      </>
+    );
+  }
 }
 const usd = (n: number) =>
   Number(n).toLocaleString("en-US", {

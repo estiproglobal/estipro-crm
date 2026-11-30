@@ -42,6 +42,7 @@ export type Person = {
   is_decision_maker: boolean;
 };
 export type Detail = {
+  stage: import("./stages").StageInfo;
   tasks: import("./logging").Reminder[];
   history: import("./logging").Entry[];
   templates: import("./logging").Template[];

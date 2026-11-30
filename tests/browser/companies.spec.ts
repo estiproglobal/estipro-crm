@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 const preview =
   (process.env.CRM_PREVIEW_URL??"http://127.0.0.1:3287/crm") + "#companies";
 for (const width of [1440, 1280])
-  for (const theme of ["paper", "night"]) {
+  for (const theme of ["light"]) {
     test(
       "Company directory, duplicate and record review " + width + " " + theme,
       async ({ page }) => {
@@ -12,8 +12,6 @@ for (const width of [1440, 1280])
         await expect(
           page.getByRole("heading", { name: "Company directory" }),
         ).toBeVisible();
-        if ((await page.locator("html").getAttribute("data-theme")) !== theme)
-          await page.getByRole("button", { name: "Switch theme" }).click();
         const shot = async (name: string) => {
           await page.evaluate(() => document.fonts.ready.then(() => true));
           expect(

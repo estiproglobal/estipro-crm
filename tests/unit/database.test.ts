@@ -31,7 +31,7 @@ async function isolated(run: () => Promise<void>) {
 describe("Sales database", () => {
   it("loads the migrations, seed templates, cadences and trade sample sets", async () => {
     expect(await scalar("select count(*)::int from templates")).toBe(11);
-    expect(await scalar("select count(*)::int from cadences")).toBe(7);
+    expect(await scalar("select count(*)::int from cadences")).toBe(11);
     expect(
       await scalar("select count(*)::int from sample_sets"),
     ).toBeGreaterThan(10);

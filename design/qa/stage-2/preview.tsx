@@ -69,7 +69,6 @@ function Preview() {
       </div>
       {role === "signin" || !profile ? (
         <Login
-          initialTheme={loginTheme}
           authenticate={async () => ({
             ok: false,
             message:

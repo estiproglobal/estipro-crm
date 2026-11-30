@@ -30,6 +30,7 @@ import {
   type Directory,
 } from "../lib/companies";
 import type { Profile } from "../lib/workspace";
+import { DayField } from "./StageLadder";
 const icons = {
   call: Phone,
   email: EnvelopeSimple,
@@ -200,7 +201,11 @@ export function WorkLog({
     [decision, setDecision] = useState(""),
     [duration, setDuration] = useState(""),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    // Stage row (decision 31): after a connected call on a company follow-up, move the lead stage too.
+    [leadMove, setLeadMove] = useState(""),
+    [awaitJob, setAwaitJob] = useState(""),
+    [awaitDate, setAwaitDate] = useState("");
   const form = useRef<HTMLFormElement>(null),
     notes = useRef<HTMLTextAreaElement>(null),
     taskLock = useRef(false),
@@ -304,9 +309,30 @@ export function WorkLog({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [kind, task.pending_payment, shiftMode]);
+  const leadStage = detail.stage?.lead_stage;
+  const stageOptions =
+    !shiftMode || shiftMode === "log"
+      ? leadStage === "project_asked"
+        ? ["awaiting_project"]
+        : leadStage === "samples_sent" || leadStage === "new_lead"
+          ? ["project_asked", "awaiting_project"]
+          : []
+      : [];
+  const showStage =
+    !snooze &&
+    !task.deal_id &&
+    kind === "call" &&
+    outcome === "connected" &&
+    stageOptions.length > 0 &&
+    !!detail.stage &&
+    !["nurture", "not_a_fit", "do_not_contact"].includes(detail.stage.lifecycle);
   const submit = async () => {
     if (taskLock.current) return;
     setError("");
+    if (showStage && leadMove === "awaiting_project" && (!awaitJob.trim() || !awaitDate)) {
+      setError("Say which job they will send and when.");
+      return;
+    }
     if (!day || (!snooze && (!purpose.trim() || !channel))) {
       setError("Choose a next step, date and purpose.");
       return;
@@ -339,7 +365,15 @@ export function WorkLog({
     setBusy(true);
     token.current ||= crypto.randomUUID();
     try {
-      await call(snooze ? "work-snooze" : "work-log", {
+      const moving = showStage && !!leadMove;
+      await call(snooze ? "work-snooze" : moving ? "work-log-move" : "work-log", {
+        ...(moving
+          ? {
+              lead_stage: leadMove,
+              awaiting_job: leadMove === "awaiting_project" ? awaitJob : "",
+              awaiting_expected_date: leadMove === "awaiting_project" ? awaitDate : "",
+            }
+          : {}),
         company: c.id,
         task: task.id,
         revision: task.revision,
@@ -360,7 +394,11 @@ export function WorkLog({
       await saved(
         snooze
           ? "Follow-up snoozed."
-          : "Activity logged and next follow-up scheduled.",
+          : moving
+            ? "Logged, moved to " +
+              (leadMove === "project_asked" ? "Project asked" : "Awaiting project") +
+              " and scheduled."
+            : "Activity logged and next follow-up scheduled.",
       );
     } catch (e) {
       setError(message(e));
@@ -563,6 +601,45 @@ export function WorkLog({
             >
               Copy text
             </button>
+          )}
+        </div>
+      )}
+      {showStage && (
+        <div className="stageRow" aria-label="Stage">
+          <span className="label">Stage</span>
+          <div className="stageChoices">
+            <button type="button" aria-pressed={!leadMove} onClick={() => setLeadMove("")}>
+              Stay at {leadStage === "project_asked" ? "Project asked" : "Samples sent"}
+            </button>
+            {stageOptions.map((k) => (
+              <button
+                type="button"
+                key={k}
+                aria-pressed={leadMove === k}
+                onClick={() => setLeadMove(k)}
+              >
+                {k === "project_asked" ? "Project asked" : "Awaiting project"}
+              </button>
+            ))}
+          </div>
+          {leadMove === "awaiting_project" && (
+            <div className="stageAwait">
+              <label>
+                Which job
+                <input
+                  value={awaitJob}
+                  onChange={(e) => setAwaitJob(e.target.value)}
+                  placeholder="Fire Station 12 remodel"
+                />
+              </label>
+              <DayField
+                label="Expected"
+                value={awaitDate}
+                onChange={setAwaitDate}
+                today={today}
+                picks={false}
+              />
+            </div>
           )}
         </div>
       )}

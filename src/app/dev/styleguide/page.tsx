@@ -1,13 +1,11 @@
 "use client";
-import { useEffect, useState, useSyncExternalStore, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import {
   BookOpen,
   Rows,
   TextT,
   SquaresFour,
-  Sun,
-  Moon,
   Phone,
   ArrowUp,
   Check,
@@ -45,16 +43,7 @@ const colors = [
 const channels = ["Call", "Email", "Text"];
 const stages = ["Samples sent", "Plans received", "Price sent", "Won", "Lost"];
 type DisplayState = "Ready" | "Empty" | "Loading" | "Error";
-function subscribeTheme(refresh: () => void) {
-  window.addEventListener("storage", refresh);
-  return () => window.removeEventListener("storage", refresh);
-}
 export default function StyleGuide() {
-  const night = useSyncExternalStore(
-    subscribeTheme,
-    () => localStorage.getItem("guide-theme") === "night",
-    () => false,
-  );
   const [section, setSection] = useState("overview");
   const [channel, setChannel] = useState("Call");
   const [purpose, setPurpose] = useState("Confirm the drawings are complete");
@@ -62,13 +51,12 @@ export default function StyleGuide() {
   const [view, setView] = useState<DisplayState>("Ready");
   const swatches = useRef<(HTMLElement | null)[]>([]);
   useEffect(() => {
-    document.documentElement.dataset.theme = night ? "night" : "paper";
     const css = getComputedStyle(document.documentElement);
     colors.forEach((name, i) => {
       const el = swatches.current[i];
       if (el) el.textContent = css.getPropertyValue("--" + name).trim();
     });
-  }, [night]);
+  }, []);
   useEffect(() => {
     function sync() {
       const current = sections
@@ -84,10 +72,6 @@ export default function StyleGuide() {
     sync();
     return () => window.removeEventListener("scroll", sync);
   }, []);
-  function toggle() {
-    localStorage.setItem("guide-theme", night ? "paper" : "night");
-    window.dispatchEvent(new Event("storage"));
-  }
   return (
     <div className="layout">
       <a className="skip" href="#overview">
@@ -120,26 +104,12 @@ export default function StyleGuide() {
             </a>
           ))}
         </nav>
-        <div className="sideFoot">
-          <span className="label">Appearance</span>
-          <button className="theme" onClick={toggle}>
-            {night ? <Moon /> : <Sun />}
-            {night ? "Night Shift" : "Paper"}
-            <span>Switch theme</span>
-          </button>
-        </div>
       </aside>
       <main>
         <header>
           <span>Development</span>
           <span aria-hidden="true">/</span>
           <b>Style guide</b>
-          <div className="headerTheme">
-            <button onClick={toggle} aria-label="Switch theme">
-              {night ? <Moon /> : <Sun />}
-              {night ? "Night Shift" : "Paper"}
-            </button>
-          </div>
         </header>
         <article>
           <section id="overview">

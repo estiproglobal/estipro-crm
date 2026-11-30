@@ -22,6 +22,7 @@ import {
   type QueueRow,
 } from "../lib/shift";
 import { message, words, type CompanyCall } from "../lib/companies";
+import { callGoal, stageDotClass } from "../lib/stages";
 import type { Profile } from "../lib/workspace";
 export function Today({
   focus,
@@ -376,13 +377,13 @@ export function Today({
                         <div>
                           <b>
                             <i
-                              className={
-                                "square " +
-                                (r.stage === "price_sent" ? "stage2" : "stage1")
-                              }
+                              className={"stageDot " + (stageDotClass[r.stage] ?? "sSamples")}
                             />
-                            {words(r.stage)}
+                            {words(r.stage).replace(/^w/, (x) => x.toUpperCase())}
                           </b>
+                          {callGoal(r.stage, r) && (
+                            <span className="callGoal">{callGoal(r.stage, r)}</span>
+                          )}
                           <small>
                             {r.price_amount
                               ? "$" + Number(r.price_amount).toFixed(2)

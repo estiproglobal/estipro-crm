@@ -8,6 +8,16 @@ import {
   Phone,
 } from "@phosphor-icons/react";
 import { Cadence, Timeline, WorkLog } from "./WorkLog";
+import { StageDialog, StageLadder } from "./StageLadder";
+import {
+  activeJob,
+  dayLabel,
+  moveLabels,
+  nextMove,
+  openJobs,
+  type Job,
+  type Move,
+} from "../lib/stages";
 import { Modal } from "./Command";
 import { Campaigns, Field, formValues } from "./CompanyForms";
 import { callableNow } from "../lib/time";
@@ -46,12 +56,14 @@ const money = (n: number | null) =>
 function Facts({ rows }: { rows: [string, string][] }) {
   return (
     <dl className="coFacts">
-      {rows.map(([k, v]) => (
-        <div key={k}>
-          <dt>{k}</dt>
-          <dd>{v || "Unrecorded"}</dd>
-        </div>
-      ))}
+      {rows
+        .filter(([, v]) => !!v)
+        .map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
     </dl>
   );
 }
@@ -75,7 +87,8 @@ export function CompanyRecord({
     [notice, setNotice] = useState(""),
     [formError, setFormError] = useState(""),
     [busy, setBusy] = useState(false),
-    [rev, setRev] = useState(0);
+    [rev, setRev] = useState(0),
+    [stageMove, setStageMove] = useState<{ move: Move; job: Job | null } | null>(null);
   const [workingDeal, setWorkingDeal] = useState<string | null | undefined>(
     undefined,
   );
@@ -98,30 +111,33 @@ export function CompanyRecord({
       active = false;
     };
   }, [c.id, call, rev]);
-  const deal = detail?.deals.find((d) =>
-    ["price_sent", "plans_received"].includes(d.stage),
-  );
-  const journey = deal
-    ? [
-        ["Samples sent", c.samples_sent_at],
-        ["Plans received", deal.plans_received_at],
-        ["Price sent", deal.price_sent_at],
-        ["Won or lost", null],
-      ]
-    : [
-        ["Added", c.created_at],
-        ["Samples sent", c.samples_sent_at],
-        ["Client", c.lifecycle === "client" ? c.last_touch_at : null],
-      ];
-  const active = deal
-    ? deal.stage === "price_sent"
-      ? 2
-      : 1
-    : c.lifecycle === "client"
-      ? 2
-      : c.samples_sent_at
-        ? 1
-        : 0;
+  const info = detail?.stage;
+  const job = info ? activeJob(info.jobs) : null;
+  function openMove(move: Move, j: Job | null) {
+    if (move === "samples") {
+      // Samples are logged in the composer, which moves the stage on its own.
+      const tab = [...document.querySelectorAll<HTMLButtonElement>(".workTabs button")].find(
+        (b) => b.textContent?.trim() === "Samples",
+      );
+      tab?.click();
+      tab?.focus();
+      return;
+    }
+    setStageMove({ move, job: j });
+  }
+  // D records a new set of plans from anywhere on the record.
+  useEffect(() => {
+    if (!canEdit || !info) return;
+    function key(e: KeyboardEvent) {
+      const t = e.target as HTMLElement;
+      if (e.key.toLowerCase() !== "d" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t.closest("input,textarea,select,[contenteditable],dialog")) return;
+      e.preventDefault();
+      setStageMove({ move: "plans", job: null });
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [canEdit, info]);
   function start(action: string, p: Person | null = null) {
     setPerson(p);
     setFormError("");
@@ -171,6 +187,26 @@ export function CompanyRecord({
         {canEdit ? (
           <div className="workButtons">
             <button onClick={() => start("facts")}>Edit company</button>
+            {info && (
+              <button onClick={() => openMove("plans", null)}>
+                Record plans <kbd>D</kbd>
+              </button>
+            )}
+            {info && (
+              <details className="moreMenu">
+                <summary aria-label="More actions">More</summary>
+                <div>
+                  {job && (job.stage === "plans_received" || job.stage === "price_sent") && (
+                    <button onClick={() => openMove("lost", job)}>Mark {job.name} lost</button>
+                  )}
+                  {(["nurture", "not_a_fit", "do_not_contact"] as const).map((m) => (
+                    <button key={m} onClick={() => openMove(m, null)}>
+                      {moveLabels[m]}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            )}
             {task && (
               <button
                 className="primaryBtn"
@@ -207,7 +243,7 @@ export function CompanyRecord({
       <div className="coLedger">
         {[
           ["Owner", c.owner],
-          ["Stage", words(c.display_stage)],
+          ["Stage", words(c.display_stage).replace(/^\w/, (x) => x.toUpperCase())],
           ["Temperature", words(c.temperature)],
           ["Source", c.source || "Unrecorded"],
           [
@@ -230,9 +266,18 @@ export function CompanyRecord({
                 ? "None scheduled"
                 : "Restricted",
           ],
-          ["Paid to date", money(c.paid) + " / " + c.jobs + " jobs"],
+          [
+            "Paid to date",
+            money(c.paid) +
+              (c.jobs ? ", " + c.jobs + (c.jobs === 1 ? " job" : " jobs") : ", no jobs yet"),
+          ],
         ].map(([k, v]) => (
-          <div key={k} className={k === "Next step" && c.due ? "dueCell" : ""}>
+          <div
+            key={k}
+            className={
+              k === "Next step" && c.due ? (c.late ? "dueCell lateCell" : "dueCell") : ""
+            }
+          >
             <small>{k}</small>
             <strong title={k === "Next step" ? (c.next_step ?? "") : v}>
               {v}
@@ -249,37 +294,7 @@ export function CompanyRecord({
         <p role="status">Loading company record...</p>
       ) : (
         <>
-          <div className="journey">
-            <div className="journeyTitle">
-              {deal ? deal.name : "Company journey"}{" "}
-              {deal && <span>{deal.ref}</span>}
-            </div>
-            <div className="milestones">
-              {journey.map(([label, date], i) => (
-                <div
-                  key={label}
-                  className={
-                    i === active ? "current" : i > active ? "future" : ""
-                  }
-                >
-                  <small>
-                    {i > 0 && date && journey[i - 1][1]
-                      ? Math.max(
-                          0,
-                          Math.floor(
-                            (Date.parse(date) -
-                              Date.parse(journey[i - 1][1]!)) /
-                              86400000,
-                          ),
-                        ) + " days"
-                      : " "}
-                  </small>
-                  <b>{label}</b>
-                  <span>{date ? dateLabel(date) : "Pending"}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          {info && <StageLadder info={info} canEdit={canEdit} open={openMove} />}
           <div className="recordGrid">
             <div>
               <section>
@@ -467,26 +482,50 @@ export function CompanyRecord({
               <section>
                 <div className="sectionHead">
                   <h3>
-                    Deals <small>{c.jobs}</small>
+                    Jobs <small>{c.jobs}</small>
                   </h3>
                 </div>
-                {detail.deals.map((d) => (
-                  <div className="dealSlab" key={d.ref}>
-                    <small>{d.ref}</small>
-                    <strong>{d.name}</strong>
-                    <Facts
-                      rows={[
-                        ["Stage", words(d.stage)],
-                        [
-                          "Price",
-                          d.price_amount ? money(d.price_amount) : "Unpriced",
-                        ],
-                        ["Bid due", dateLabel(d.bid_due_date)],
-                      ]}
-                    />
-                  </div>
-                ))}
-                {!c.jobs && <p>No plans received yet.</p>}
+                {info?.jobs.map((d) => {
+                  const open = openJobs([d]).length > 0;
+                  const m = open ? nextMove(info, d) : null;
+                  return (
+                    <div className="dealSlab" key={d.id}>
+                      <small>{d.ref}</small>
+                      <strong>{d.name}</strong>
+                      <Facts
+                        rows={[
+                          [
+                            "Stage",
+                            d.stage === "won"
+                              ? d.payment_status === "paid"
+                                ? "Paid"
+                                : d.delivered_at
+                                  ? "Delivered"
+                                  : "Won"
+                              : words(d.stage).replace(/^\w/, (x) => x.toUpperCase()),
+                          ],
+                          ["Price", d.price_amount ? money(d.price_amount) : ""],
+                          ["Bid due", d.bid_due_date ? dayLabel(d.bid_due_date) : ""],
+                          ["Delivery", d.delivery_date ? dayLabel(d.delivery_date) : ""],
+                          ["Lost because", d.lost_reason ?? ""],
+                        ]}
+                      />
+                      {canEdit && m && (
+                        <div className="dealActions">
+                          <button className="smallBtn" onClick={() => openMove(m, d)}>
+                            {moveLabels[m]}
+                          </button>
+                          {(d.stage === "plans_received" || d.stage === "price_sent") && (
+                            <button className="smallBtn ghostBtn" onClick={() => openMove("lost", d)}>
+                              Mark lost
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                {!info?.jobs.length && <p>No job yet. When drawings arrive, record the plans.</p>}
               </section>
               <section>
                 <div className="sectionHead">
@@ -528,6 +567,22 @@ export function CompanyRecord({
         {!detail && notice}
         {!["contact", "facts"].includes(edit) && formError}
       </div>
+      {stageMove && info && stageMove.move !== "samples" && (
+        <StageDialog
+          move={stageMove.move}
+          job={stageMove.job}
+          info={info}
+          company={c.id}
+          call={call}
+          close={() => setStageMove(null)}
+          done={(n) => {
+            setStageMove(null);
+            setNotice(n);
+            setRev((x) => x + 1);
+            refresh();
+          }}
+        />
+      )}
       {(edit === "contact" || edit === "facts") && (
         <Modal
           title={

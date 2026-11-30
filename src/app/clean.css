@@ -1,0 +1,944 @@
+/* The clean light look (DESIGN-SYSTEM, decision 41), layered over the earlier screen styles.
+   White pages, navy sidebar, rounded cards with a soft lift, blue selection, amber for "now". */
+
+body {
+  font:
+    400 14px/21px var(--plex),
+    sans-serif;
+  background: var(--paper);
+}
+.mono,
+td,
+time {
+  font-variant-numeric: tabular-nums;
+}
+h2 {
+  border-bottom-color: var(--rule);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+}
+h3,
+.label,
+th,
+.type6 {
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+kbd,
+.ref,
+code {
+  font-family: var(--code);
+  border-radius: 4px;
+}
+
+/* Controls */
+button,
+select,
+input,
+textarea {
+  border-radius: var(--radius-sm);
+}
+button {
+  font-weight: 600;
+}
+.primaryBtn,
+.primaryBtn:hover:enabled {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--btn-ink);
+}
+.primaryBtn:hover:enabled {
+  background: var(--navy-2);
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* Sidebar: navy with the reverse logo */
+aside {
+  background: var(--navy);
+  border-right: 0;
+  color: var(--btn-ink);
+}
+aside .brand .primary {
+  display: none;
+}
+aside .brand .reverse {
+  display: block;
+}
+aside .brand b {
+  color: var(--ink-4);
+  border-left-color: var(--navy-2);
+  font-family: var(--plex);
+}
+aside nav a {
+  color: var(--rule-strong);
+  height: 36px;
+  border-radius: var(--radius-sm);
+}
+aside nav a svg {
+  color: var(--ink-4);
+}
+aside nav a:hover,
+aside nav a[aria-current] {
+  background: var(--navy-2);
+  color: var(--btn-ink);
+}
+aside nav a[aria-current] svg {
+  color: var(--btn-ink);
+}
+nav a[aria-current]:before {
+  border-left-width: 3px;
+}
+.crmShell nav small {
+  color: var(--ink-4);
+  font-family: var(--plex);
+}
+.navLabel {
+  color: var(--ink-4);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.sideFoot {
+  border-top-color: var(--navy-2);
+}
+.sideFoot small,
+aside .shift,
+aside .label {
+  color: var(--ink-4);
+}
+.userStrip strong {
+  color: var(--btn-ink);
+}
+.initials {
+  border-radius: 50%;
+  background: var(--blue-tint);
+  color: var(--navy);
+  font-family: var(--plex);
+  letter-spacing: 0;
+}
+aside .initials {
+  background: var(--redline);
+  color: var(--navy);
+}
+
+/* Header */
+header {
+  height: 60px;
+  background: var(--paper);
+  border-bottom-color: var(--rule);
+}
+.crmShell header .jump {
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border-color: var(--rule-strong);
+}
+
+/* Cards */
+.titleBlock,
+.coLedger,
+.shiftTotals,
+.workComposer,
+.dealSlab,
+.tableFrame,
+.focusReason,
+.matchBox,
+.callbackAlert {
+  border-radius: var(--radius);
+  border-color: var(--rule);
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+.titleBlock > div,
+.coLedger > div,
+.shiftTotals > div {
+  border-color: var(--rule);
+}
+.attention,
+.coLedger .dueCell,
+.shiftTotals .lateMetric {
+  box-shadow: inset 0 3px 0 var(--redline);
+}
+.crmDialog {
+  border-radius: var(--radius);
+  border-color: var(--rule);
+  box-shadow: var(--pop);
+}
+
+/* Tables */
+th {
+  background: var(--paper-2);
+}
+.companyTable tbody tr:hover,
+.records tr:hover td,
+.workTable tr:hover td {
+  background: var(--wash);
+}
+
+/* Choices: selected options turn blue */
+.outcomes button[aria-pressed="true"],
+.historyFilters button[aria-pressed="true"],
+.templateNames button[aria-pressed="true"],
+.authTabs button[aria-pressed="true"] {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+  background: var(--blue-tint);
+  color: var(--ink);
+}
+.nextStep .suggested[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+  background: var(--blue-tint);
+}
+
+/* Queue */
+.queueRow:focus-visible,
+.queueRow.selected {
+  background: var(--blue-tint);
+}
+.statMeter,
+.meter {
+  border-radius: 4px;
+  overflow: hidden;
+}
+.statMeter i,
+.meter i {
+  background: var(--blue);
+}
+.commissionLine .statMeter i {
+  background: var(--ledger);
+}
+
+/* Pills */
+.tag0,
+.tag1,
+.tag2 {
+  border-radius: 999px;
+  padding: 0 9px;
+  font-weight: 600;
+}
+.square {
+  border-radius: 50%;
+}
+
+/* ---------- Stage ladder (DESIGN-SYSTEM section 5) ---------- */
+.ladder {
+  margin: 18px 0 22px;
+  padding: 12px 18px 16px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+}
+.ladderGroups {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  font: 600 11px/14px var(--plex);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+.ladder ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+.ladder li {
+  position: relative;
+  padding: 36px 8px 0 0;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.ladder li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 23px;
+  border-top: 2px solid var(--navy);
+}
+.ladder li.current::before,
+.ladder li.next::before,
+.ladder li.future::before {
+  border-top: 2px dashed var(--rule-strong);
+}
+.ladder li:last-child::before {
+  display: none;
+}
+.ladder li > i {
+  position: absolute;
+  left: -1px;
+  top: 18px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--navy);
+}
+.ladder li.current > i {
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 3px var(--navy);
+}
+.ladder li.next > i {
+  background: var(--redline);
+}
+.ladder li.future > i {
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 2px var(--rule-strong);
+}
+.ladder li > em {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 500 11.5px/14px var(--plex);
+  font-style: normal;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.ladder li b {
+  font-size: 13px;
+  line-height: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ladder li b small {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.ladder li.future b {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.ladder li > span {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ladder li > .awaitNote {
+  white-space: normal;
+  color: var(--ink-2);
+}
+.ladder .moveBtn {
+  justify-self: start;
+  height: 30px;
+  margin-top: -4px;
+  padding: 0 10px;
+  background: var(--redline);
+  border-color: var(--redline);
+  color: var(--navy);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ladder .moveBtn:hover:enabled {
+  background: var(--redline);
+  filter: brightness(0.96);
+}
+.ladder .moveBtn kbd {
+  border-color: var(--navy);
+  color: var(--navy);
+  margin-left: 4px;
+}
+.ladder .stopBtn {
+  justify-self: start;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Record header extras ---------- */
+.moreMenu {
+  position: relative;
+}
+.moreMenu summary {
+  list-style: none;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--sheet);
+  font-weight: 600;
+  cursor: pointer;
+}
+.moreMenu summary::-webkit-details-marker {
+  display: none;
+}
+.moreMenu > div {
+  position: absolute;
+  right: 0;
+  top: 38px;
+  z-index: 5;
+  min-width: 220px;
+  display: grid;
+  padding: 4px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--pop);
+}
+.moreMenu > div button {
+  border: 0;
+  text-align: left;
+  font-weight: 500;
+}
+.lateCell strong {
+  color: var(--overdue);
+}
+.dealActions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* ---------- Stage dialogs ---------- */
+.stageForm {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px 18px;
+}
+.stageForm label,
+.dayField label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.stageForm label.checkLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.stageForm label.checkLine input {
+  height: 16px;
+  width: 16px;
+}
+.stageForm textarea {
+  min-height: 70px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule-strong);
+  font: inherit;
+}
+.stageForm p {
+  color: var(--ink-2);
+}
+.dayField {
+  display: grid;
+  gap: 5px;
+}
+.dayField input[aria-invalid="true"] {
+  border-color: var(--overdue);
+}
+.dayPicks,
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.choice {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.choice legend {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.dayPicks button,
+.choice button {
+  height: 28px;
+  font-weight: 500;
+  font-size: 13px;
+}
+.dayPicks button[aria-pressed="true"],
+.choice button[aria-pressed="true"] {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+  background: var(--blue-tint);
+}
+.nextStepBox {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+}
+.nextStepBox legend {
+  padding: 0 4px;
+  font-weight: 700;
+}
+.stageWarnings {
+  margin: 0;
+  padding: 10px 14px 10px 30px;
+  border-left: 3px solid var(--redline);
+  background: var(--redline-tint);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--redline-ink);
+}
+.ladder li.skipped > i {
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 2px var(--ink-4);
+}
+.ladder li.skipped b {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+/* ---------- Composer stage row ---------- */
+.stageRow {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+}
+.stageChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stageChoices button {
+  height: 28px;
+  font-weight: 500;
+}
+.stageChoices button[aria-pressed="true"] {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+  background: var(--blue-tint);
+}
+.stageAwait {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.stageAwait label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* ---------- Pipeline and Deals ---------- */
+.lateText {
+  color: var(--overdue);
+}
+.pipePage {
+  display: grid;
+  gap: 14px;
+}
+.pipeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pipeBar h2 {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.pipeBar h2 small {
+  font-weight: 500;
+  color: var(--ink-3);
+  margin-left: 6px;
+}
+.pipeHint {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.pipeOwner,
+.pipeFilters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pipeOwner button,
+.pipeFilters button {
+  height: 30px;
+  font-weight: 500;
+}
+.pipeOwner button[aria-pressed="true"],
+.pipeFilters button[aria-pressed="true"] {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+  background: var(--blue-tint);
+}
+.leadStages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+.leadStages button {
+  height: auto;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 12px 16px 14px;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--sheet);
+  text-align: left;
+  position: relative;
+}
+.leadStages button:last-child {
+  border-right: 0;
+}
+.leadStages button[aria-selected="true"] {
+  background: var(--blue-tint);
+  box-shadow: inset 0 -3px 0 var(--blue);
+}
+.leadStages .nm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.leadStages strong {
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 700;
+}
+.leadStages small {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.records td a,
+.dealTable td a {
+  font-weight: 600;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.lane {
+  display: grid;
+  gap: 8px;
+  padding: 10px 10px 12px;
+  background: var(--paper-2);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.lane header {
+  position: static;
+  height: auto;
+  display: grid;
+  gap: 2px;
+  padding: 2px 4px 6px;
+  background: none;
+  border: 0;
+}
+.lane h3 {
+  font: 700 14px/20px var(--plex);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.lane h3 small {
+  font-weight: 500;
+  color: var(--ink-3);
+  margin-left: 4px;
+}
+.lane dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 0;
+  font-size: 12.5px;
+}
+.lane dt {
+  color: var(--ink-3);
+}
+.lane dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.laneEmpty {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  padding: 4px;
+}
+.jobCard {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px 10px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  min-width: 0;
+}
+.jobCard > a {
+  display: grid;
+  gap: 2px;
+  border-radius: 4px;
+  min-width: 0;
+}
+.jobCard > a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 6px;
+}
+.jobCard:focus-within {
+  box-shadow: var(--lift), inset 3px 0 0 var(--blue);
+}
+.jobCard .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.jobCard .top b {
+  font-variant-numeric: tabular-nums;
+}
+.jobCard strong,
+.jobCard .job {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jobCard .job,
+.jobCard .when {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.jobCard .when.lateText {
+  color: var(--overdue);
+}
+.jobCard .meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.jobCard .bars {
+  display: flex;
+  gap: 2px;
+}
+.jobCard .bars i {
+  width: 4px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--track);
+}
+.jobCard .bars i.on {
+  background: var(--blue);
+}
+.cardMove {
+  justify-self: start;
+}
+.stageDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 7px;
+  vertical-align: 0;
+  flex: none;
+}
+.sNew {
+  box-shadow: inset 0 0 0 1px var(--ink-3);
+  outline: 1px dashed var(--ink-3);
+  outline-offset: -1px;
+}
+.sSamples {
+  box-shadow: inset 0 0 0 1.5px var(--ink-3);
+}
+.sAsked {
+  box-shadow: inset 0 0 0 1.5px var(--ink-3), inset 0 -4px 0 var(--ink-3);
+}
+.sAwaiting {
+  background: var(--ink-3);
+  box-shadow: inset 0 0 0 2px var(--sheet), 0 0 0 1px var(--ink-3);
+}
+.sPlans {
+  background: var(--ink-3);
+}
+.sPrice {
+  background: var(--navy);
+}
+.sWon {
+  box-shadow: inset 0 0 0 1.5px var(--ledger);
+}
+.sDelivered {
+  background: var(--ledger);
+  box-shadow: inset 0 0 0 2px var(--sheet), 0 0 0 1px var(--ledger);
+}
+.sPaid {
+  background: var(--ledger);
+}
+.sLost {
+  background: var(--ink-4);
+}
+@media (max-width: 1280px) {
+  .board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.jobCard code {
+  font-size: 11px;
+  padding: 1px 5px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+
+/* ---------- Today: one compact band ---------- */
+.todayBand {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1.6fr) repeat(5, minmax(0, 1fr));
+  margin-top: 14px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+.todayBand > div {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  padding: 10px 14px 11px;
+  border-right: 1px solid var(--rule);
+  min-width: 0;
+}
+.todayBand > div:last-child {
+  border-right: 0;
+}
+.todayBand small {
+  font: 600 11px/14px var(--plex);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.todayBand strong,
+.todayBand .bandNow b {
+  font: 700 22px/28px var(--plex);
+  font-variant-numeric: tabular-nums;
+}
+.todayBand strong em,
+.todayBand .bandNow em {
+  font: 500 12.5px var(--plex);
+  font-style: normal;
+  color: var(--ink-3);
+  margin-left: 4px;
+}
+.todayBand > div > span {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.todayBand .lateMetric {
+  box-shadow: inset 0 3px 0 var(--redline);
+}
+.todayBand .lateMetric strong {
+  color: var(--overdue);
+}
+.bandZones > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.bandZones span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.bandZones span b {
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--ink-3);
+  width: 18px;
+}
+.zoneOpen,
+.zoneClosed {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.zoneOpen {
+  background: var(--ledger);
+}
+.zoneClosed {
+  box-shadow: inset 0 0 0 1.5px var(--ink-4);
+}
+.bandFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 6px 0 4px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.bandFoot .linkButton {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 1280px) {
+  .todayBand {
+    grid-template-columns: 130px minmax(0, 1.4fr) repeat(5, minmax(0, 1fr));
+  }
+}
+.callGoal {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}

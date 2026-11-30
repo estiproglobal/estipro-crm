@@ -10,7 +10,7 @@ async function init() {
     new Response(
       blob(name).stream().pipeThrough(new DecompressionStream("gzip")),
     );
-  const key = "estipro-s5-review-v1";
+  const key = "estipro-s6b-review-v3";
   const db = new PGlite("idb://" + key, {
     loadDataDir: localStorage.getItem(key) ? undefined : blob("seed"),
     pgliteWasmModule: await WebAssembly.compile(
