@@ -22,7 +22,8 @@ Ali, founder and CEO of Estipro Global. Not a developer. Explain in plain langua
 8. `docs/BRAND-ASSETS.md`: which logo file goes where.
 9. `docs/DECISIONS.md`: what has been decided and why. Add to it as you go.
 10. `import/README.md`: the first data import.
-11. `docs/REVIEW-2026-11-30.md` and `docs/PLAN-V2.md`: the 30 Nov review and Plan v2 (lead stages, releases, design polish). **Approved 30 Nov (decisions 30 to 38)** and merged into the specs above. The specs win if anything differs.
+11. `docs/GO-LIVE-STEPS.md`: Stage 6C status, what Ali does, open items, and how to reach the test project. `docs/BACKUP-RESTORE.md`: backups.
+12. `docs/REVIEW-2026-11-30.md` and `docs/PLAN-V2.md`: the 30 Nov review and Plan v2 (lead stages, releases, design polish). **Approved 30 Nov (decisions 30 to 38)** and merged into the specs above. The specs win if anything differs.
 
 ## Hard rules
 
@@ -50,7 +51,7 @@ Ali, founder and CEO of Estipro Global. Not a developer. Explain in plain langua
 | 5 | Today, Focus mode, reminders | Mostly built. The rest folds into 6B (decision 36). |
 | 6A | Release 1: mockups v2 (stage ladder, Pipeline, Today v2, font option) | Approved by Ali, fonts option B (decision 39). |
 | 6B | Release 1: lead and deal stages, Pipeline, Deals list, payments, polish | Approved by Ali (decision 43). Built and tested (136 unit tests; 20 of 21 browser tests, the 21st needs the skipped video tool; keyboard call and next step 2.69 seconds): stage ladder and dialogs, composer stage row, Pipeline, Deals list, compact Today, house controls in the call log (typed dates and times, own dropdowns, sample chips), "Tue 8 Dec" dates, folding left column on the record. |
-| 6C | Release 1: hosting, sign-in, real import, backups, pilot BDE | Started 30 Nov (decisions 43 to 46). Built locally: import check and load (migration 20, `scripts/import-sheet.mjs`, preview of the real sheet in `import/preview.html`, never committed), nightly backup job and restore guide (`docs/BACKUP-RESTORE.md`), Netlify settings with security headers. Supabase test project live in US East (migrations 1 to 21, security advisor clean, Ali signed in as admin). Waiting on Ali: team list, owners, import answers (`docs/GO-LIVE-STEPS.md`). |
+| 6C | Release 1: hosting, sign-in, real import, backups, pilot BDE | Started 30 Nov (decisions 43 to 46). Built locally: import check and load (migration 20, `scripts/import-sheet.mjs`, preview of the real sheet in `import/preview.html`, never committed), nightly backup job and restore guide (`docs/BACKUP-RESTORE.md`), Netlify settings with security headers. Supabase test project live in US East (migrations 1 to 21, security advisor clean, Ali signed in as admin). Team accounts made (decision 47), real sheet loaded into the test project (decision 49), test site live at https://crm-estipro.netlify.app with security headers and preview-safe sign-in links; first links sent by WhatsApp. Open items and how to reach the test project: `docs/GO-LIVE-STEPS.md`, "Where we stopped". |
 | 7 | Release 2: manager home, reports, redlines, targets, settings, admin | Not started |
 | 8 | Release 3: email (send, BCC logging, digests) | Not started |
 | 9 | Release 3: MightyCall, website leads | Not started |
