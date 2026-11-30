@@ -107,15 +107,18 @@ test("snooze, sample selection and editable email drafts", async ({ page }) => {
   await page.getByRole("button", { name: /Save snooze/ }).click();
   await expect(page.getByText("Follow-up snoozed.")).toBeVisible();
   await page.getByRole("button", { name: "Samples", exact: true }).click();
-  await page.getByLabel("Sample sets sent").selectOption({ index: 0 });
+  await page
+    .getByRole("group", { name: "Sample sets sent" })
+    .getByRole("button")
+    .first()
+    .click();
   await page.getByRole("button", { name: /Log and schedule/ }).click();
   await expect(
     page.getByText("Activity logged and next follow-up scheduled."),
   ).toBeVisible();
   await page.getByRole("button", { name: "Email", exact: true }).click();
-  await page
-    .getByLabel("Message template")
-    .selectOption({ label: "Price chase (day 3)" });
+  await page.getByRole("button", { name: /^Message template/ }).click();
+  await page.getByRole("option", { name: "Price chase (day 3)" }).click();
   await expect(page.getByLabel("Activity notes")).toHaveValue(/Hi Riley/);
   await page.getByRole("button", { name: "Notes", exact: true }).click();
   await expect(

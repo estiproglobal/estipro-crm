@@ -86,6 +86,50 @@ describe("Typed dates", () => {
     expect(dayLabel("2030-01-08")).toBe("Tue 8 Jan");
   });
 });
+describe("Typed times", () => {
+  it.each([
+    ["9", "09:00"],
+    ["2", "14:00"],
+    ["2pm", "14:00"],
+    ["9:30 pm", "21:30"],
+    ["9.30am", "09:30"],
+    ["12am", "00:00"],
+    ["12 pm", "12:00"],
+    ["noon", "12:00"],
+    ["21:30", "21:30"],
+    ["2130", "21:30"],
+    ["230", "14:30"],
+    ["09:05", "09:05"],
+  ])("reads %s", async (text, clock) => {
+    const { parseClock } = await import("../../src/lib/stages");
+    expect(parseClock(text)).toBe(clock);
+  });
+  it.each(["", "25", "13pm", "9:75", "soon"])("refuses %s", async (text) => {
+    const { parseClock } = await import("../../src/lib/stages");
+    expect(parseClock(text)).toBeNull();
+  });
+  it("reads a day with a time, and the shown date reads back", async () => {
+    const { parseWhen, clockLabel, dayLabelYear } = await import("../../src/lib/stages");
+    const monday = "2030-01-07";
+    expect(parseWhen("mon 9pm", monday)).toEqual({ day: "2030-01-14", time: "21:00" });
+    expect(parseWhen("+3 at 10am", monday)).toEqual({ day: "2030-01-10", time: "10:00" });
+    expect(parseWhen("thu", monday)).toEqual({ day: "2030-01-10", time: "" });
+    expect(parseWhen("thu later", monday)).toBeNull();
+    expect(parseDay("Tue 8 Jan", monday)).toBe("2030-01-08");
+    expect(clockLabel("14:30")).toBe("2:30 PM");
+    expect(clockLabel("00:05")).toBe("12:05 AM");
+    expect(dayLabelYear("2030-01-08", monday)).toBe("Tue 8 Jan");
+    expect(dayLabelYear("2029-12-31", monday)).toBe("Mon 31 Dec 2029");
+  });
+});
+describe("Client email dates", () => {
+  it("writes merge dates the US way", async () => {
+    const { clientDate } = await import("../../src/lib/logging");
+    expect(clientDate("2026-12-05")).toBe("Saturday, December 5");
+    expect(clientDate("2026-11-25T23:30:00Z")).toBe("Wednesday, November 25");
+    expect(clientDate(null)).toBe("");
+  });
+});
 describe("Day counts", () => {
   it("counts days between stops and hides out-of-order dates", async () => {
     const { daysBetween } = await import("../../src/lib/stages");

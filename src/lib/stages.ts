@@ -206,8 +206,10 @@ export function parseDay(text: string, today: string): string | null {
     return addDays(today, gap);
   }
   if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return isNaN(at(t).getTime()) ? null : t;
-  const dayFirst = t.match(/^(\d{1,2}) ([a-z]{3})[a-z]*$/);
-  const monthFirst = t.match(/^([a-z]{3})[a-z]* (\d{1,2})$/);
+  // "Tue 8 Dec", the way dates are shown, reads back as the same day.
+  const s = t.replace(/^(sun|mon|tue|wed|thu|fri|sat)[a-z]* (?=\d+ [a-z])/, "");
+  const dayFirst = s.match(/^(\d{1,2}) ([a-z]{3})[a-z]*$/);
+  const monthFirst = s.match(/^([a-z]{3})[a-z]* (\d{1,2})$/);
   if (dayFirst || monthFirst) {
     const day = Number(dayFirst ? dayFirst[1] : monthFirst![2]);
     const month = monthNames.indexOf(dayFirst ? dayFirst[2] : monthFirst![1]);
@@ -236,6 +238,55 @@ export function dayLabel(day: string | null) {
       d.getUTCMonth()
     ]
   );
+}
+/** The house style with the year added when it is not this year: "Tue 8 Dec 2025". */
+export function dayLabelYear(day: string | null, today: string) {
+  if (!day) return "";
+  const label = dayLabel(day);
+  return day.slice(0, 4) === today.slice(0, 4) ? label : label + " " + day.slice(0, 4);
+}
+/**
+ * Reads a typed time: "9", "9pm", "9:30 pm", "21:30", "2130", "noon".
+ * A bare 1 to 7 means afternoon (US business calls); 8 to 11 means morning.
+ * Returns "HH:MM" (24 hour), or null when it cannot tell.
+ */
+export function parseClock(text: string): string | null {
+  const t = text.trim().toLowerCase().replace(/\s+/g, "").replace(/\./g, ":");
+  if (!t) return null;
+  if (t === "noon") return "12:00";
+  const m = t.match(/^(\d{1,2})(?::?(\d{2}))?(am|pm|a|p)?$/);
+  if (!m) return null;
+  let h = Number(m[1]);
+  const min = Number(m[2] ?? 0),
+    half = m[3]?.[0];
+  if (min > 59) return null;
+  if (half) {
+    if (h < 1 || h > 12) return null;
+    h = (h % 12) + (half === "p" ? 12 : 0);
+  } else if (!m[2] || m[1].length === 1) {
+    if (h > 23) return null;
+    if (h >= 1 && h <= 7) h += 12;
+  } else if (h > 23) return null;
+  return String(h).padStart(2, "0") + ":" + String(min).padStart(2, "0");
+}
+/** "14:30" becomes "2:30 PM". */
+export function clockLabel(clock: string) {
+  if (!clock) return "";
+  const [h, m] = clock.split(":").map(Number);
+  return ((h + 11) % 12) + 1 + ":" + String(m).padStart(2, "0") + (h < 12 ? " AM" : " PM");
+}
+/** A day with an optional time after it: "mon 9pm", "thu 2:30 pm", "+3 10am". */
+export function parseWhen(text: string, today: string): { day: string; time: string } | null {
+  const day = parseDay(text, today);
+  if (day) return { day, time: "" };
+  const m = text
+    .trim()
+    .toLowerCase()
+    .match(/^(.+?)\s+(?:at\s+)?(noon|\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm|a|p)?)$/);
+  if (!m) return null;
+  const d = parseDay(m[1], today),
+    c = parseClock(m[2]);
+  return d && c ? { day: d, time: c } : null;
 }
 /** Whole days between two dates or timestamps, for the counts above the ladder. */
 export function daysBetween(from: string | null, to: string | null) {

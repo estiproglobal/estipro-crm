@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
+  CaretDoubleLeft,
+  CaretDoubleRight,
   CopySimple,
   EnvelopeSimple,
   LockSimple,
@@ -92,6 +94,34 @@ export function CompanyRecord({
   const [workingDeal, setWorkingDeal] = useState<string | null | undefined>(
     undefined,
   );
+  // PLAN-V2 D9: the left column (people, discovery, facts) can fold away so the
+  // composer and timeline get the width. Remembered on this computer; "[" toggles it.
+  const [sideHidden, setSideHidden] = useState(() => {
+    try {
+      return localStorage.getItem("record-side") === "hidden";
+    } catch {
+      return false;
+    }
+  });
+  function toggleSide() {
+    setSideHidden((h) => {
+      try {
+        localStorage.setItem("record-side", h ? "shown" : "hidden");
+      } catch {}
+      return !h;
+    });
+  }
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      const t = e.target as HTMLElement;
+      if (e.key !== "[" || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t.closest("input,textarea,select,[contenteditable],dialog")) return;
+      e.preventDefault();
+      toggleSide();
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
   const task =
     detail?.tasks?.find((f) => f.deal_id === workingDeal) ?? detail?.tasks?.[0];
   const canEdit = profile.role !== "bde" || profile.id === c.owner_id;
@@ -295,16 +325,43 @@ export function CompanyRecord({
       ) : (
         <>
           {info && <StageLadder info={info} canEdit={canEdit} open={openMove} />}
-          <div className="recordGrid">
-            <div>
+          <div className={"recordGrid" + (sideHidden ? " sideHidden" : "")}>
+            {sideHidden ? (
+              <button
+                className="sideRail"
+                aria-expanded={false}
+                aria-controls="record-side"
+                aria-label="Show people, discovery and facts"
+                title="Show people, discovery and facts ( [ )"
+                onClick={toggleSide}
+              >
+                <CaretDoubleRight size={14} weight="bold" aria-hidden />
+                <span>
+                  People <b>{detail.people.length}</b>, discovery, facts
+                </span>
+              </button>
+            ) : (
+            <div id="record-side">
               <section>
                 <div className="sectionHead">
                   <h3>
                     People <small>{detail.people.length}</small>
                   </h3>
-                  {canEdit && (
-                    <button onClick={() => start("contact")}>Add</button>
-                  )}
+                  <span className="headActions">
+                    {canEdit && (
+                      <button onClick={() => start("contact")}>Add</button>
+                    )}
+                    <button
+                      className="sideHide"
+                      aria-expanded={true}
+                      aria-controls="record-side"
+                      aria-label="Hide people, discovery and facts"
+                      title="Hide this column ( [ )"
+                      onClick={toggleSide}
+                    >
+                      <CaretDoubleLeft size={13} weight="bold" aria-hidden />
+                    </button>
+                  </span>
                 </div>
                 {detail.people.map((p) => (
                   <div className="personRow" key={p.id}>
@@ -444,6 +501,7 @@ export function CompanyRecord({
                 />
               </section>
             </div>
+            )}
             <div>
               {canEdit && task && (
                 <WorkLog

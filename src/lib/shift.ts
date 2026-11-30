@@ -1,5 +1,6 @@
 import { callableNow, dueState, shiftDay, standardWindow } from "./time";
 import { callbackTime, localDate } from "./logging";
+import { dayLabel } from "./stages";
 import type {
   Company,
   Detail,
@@ -167,13 +168,8 @@ export const clockText = (
     timeZone: zone,
     ...(zoneName ? { timeZoneName: "short" as const } : {}),
   }).format(new Date(time));
-export const shortDate = (s: string) =>
-  new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(s + "T12:00:00Z"));
+/** House date style, "Tue 8 Dec". */
+export const shortDate = (s: string) => dayLabel(s);
 export function lateAge(r: QueueRow, now: Date, cutoff: string) {
   if (r.due_at) {
     const m = Math.floor((now.getTime() - Date.parse(r.due_at)) / 60000);

@@ -139,12 +139,22 @@ export function recordFields(
     calling_name: profile.calling_name || profile.full_name,
     trade: c.trades.join(", "),
     deal_name: f.deal_id ? f.name : "",
-    samples_sent_date: c.samples_sent_at?.slice(0, 10) ?? "",
+    samples_sent_date: clientDate(c.samples_sent_at),
     price:
       f.price_amount == null ? "" : "$" + Number(f.price_amount).toFixed(2),
-    delivery_date: f.delivery_date ?? "",
-    bid_due_date: f.bid_due_date ?? "",
+    delivery_date: clientDate(f.delivery_date),
+    bid_due_date: clientDate(f.bid_due_date),
   };
+}
+/** Dates in client emails read the US way: "Saturday, December 5". */
+export function clientDate(day: string | null | undefined) {
+  if (!day) return "";
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(day.slice(0, 10) + "T12:00:00Z"));
 }
 export function weekdayOnOrAfter(day: string) {
   const dow = new Date(day + "T12:00:00Z").getUTCDay();

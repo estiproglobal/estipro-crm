@@ -30,7 +30,8 @@ import {
   type Directory,
 } from "../lib/companies";
 import type { Profile } from "../lib/workspace";
-import { DayField } from "./StageLadder";
+import { DayField, Select, TimeField, Toggles } from "./Controls";
+import { dayLabel } from "../lib/stages";
 const icons = {
   call: Phone,
   email: EnvelopeSimple,
@@ -44,6 +45,17 @@ const icons = {
 };
 const tabs = Object.keys(icons) as (keyof typeof icons)[];
 type Kind = keyof typeof icons;
+const channels = ["call", "email", "text", "meeting", "linkedin", "facebook", "other"];
+/** "Tue 8 Dec, 9:14 PM PKT" for a callback instant. */
+function pktLabel(at: Date) {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(at);
+  const time = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Karachi",
+  }).format(at);
+  return dayLabel(day) + ", " + time + " PKT";
+}
 export function Timeline({ entries }: { entries: Entry[] }) {
   const [filter, setFilter] = useState("All");
   const filtered = entries
@@ -196,7 +208,6 @@ export function WorkLog({
     [day, setDay] = useState(suggested),
     [clock, setClock] = useState(""),
     [purpose, setPurpose] = useState(raw.purpose),
-    [pick, setPick] = useState(false),
     [snooze, setSnooze] = useState(shiftMode === "snooze"),
     [decision, setDecision] = useState(""),
     [duration, setDuration] = useState(""),
@@ -211,7 +222,7 @@ export function WorkLog({
     taskLock = useRef(false),
     token = useRef(""),
     callTab = useRef<HTMLButtonElement>(null),
-    schedule = useRef<HTMLSelectElement>(null);
+    schedule = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (shiftMode) {
       const tab = form.current?.querySelector<HTMLButtonElement>(
@@ -228,6 +239,10 @@ export function WorkLog({
     task.bid_due_date < today &&
     (task.decision_due_date ?? task.bid_due_date) < today;
   const localInstant = callbackTime(day, clock, c.timezone);
+  const zoneShort =
+    new Intl.DateTimeFormat("en-US", { timeZone: c.timezone, timeZoneName: "short" })
+      .formatToParts(new Date((day || today) + "T12:00:00Z"))
+      .find((p) => p.type === "timeZoneName")?.value ?? "local";
   const person = detail.people.find((p) => p.id === contact);
   function tab(k: Kind) {
     setKind(k);
@@ -425,33 +440,32 @@ export function WorkLog({
       }}
     >
       <div className="workContext">
-        <label>
-          Follow-up
-          <select
+        <div className="pickField">
+          <span className="label" aria-hidden>
+            Follow-up
+          </span>
+          <Select
+            label="Follow-up record"
             disabled={!!shiftMode}
-            aria-label="Follow-up record"
             value={task.id}
-            onChange={(e) => choose(e.target.value)}
-          >
-            {detail.tasks.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={detail.tasks.map((f) => [f.id, f.name] as const)}
+            onChange={choose}
+          />
+        </div>
         {detail.people.length > 0 && (
-          <select
-            aria-label="Activity contact"
-            value={contact}
-            onChange={(e) => setContact(e.target.value)}
-          >
-            {detail.people.map((p) => (
-              <option value={p.id} key={p.id}>
-                {p.first_name} {p.last_name}
-              </option>
-            ))}
-          </select>
+          <div className="pickField">
+            <span className="label" aria-hidden>
+              With
+            </span>
+            <Select
+              label="Activity contact"
+              value={contact}
+              options={detail.people.map(
+                (p) => [p.id, [p.first_name, p.last_name].filter(Boolean).join(" ")] as const,
+              )}
+              onChange={setContact}
+            />
+          </div>
         )}
       </div>
       <div className="workTabs">
@@ -516,28 +530,25 @@ export function WorkLog({
           )}
           {["email", "text"].includes(kind) && (
             <>
-              <label>
-                Template
-                <select
-                  aria-label="Message template"
+              <div className="pickField">
+                <span className="label" aria-hidden>
+                  Template
+                </span>
+                <Select
+                  label="Message template"
                   value={tpl}
-                  onChange={(e) => {
-                    setTpl(e.target.value);
-                    applyTemplate(
-                      detail.templates.find((t) => t.id === e.target.value),
-                    );
+                  options={[
+                    ["", "Write your own"] as const,
+                    ...detail.templates
+                      .filter((t) => t.channel === kind)
+                      .map((t) => [t.id, t.name] as const),
+                  ]}
+                  onChange={(v) => {
+                    setTpl(v);
+                    applyTemplate(detail.templates.find((t) => t.id === v));
                   }}
-                >
-                  <option value="">Write your own</option>
-                  {detail.templates
-                    .filter((t) => t.channel === kind)
-                    .map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
+                />
+              </div>
               {kind === "email" && (
                 <label>
                   Subject
@@ -550,24 +561,12 @@ export function WorkLog({
             </>
           )}
           {kind === "samples_sent" && (
-            <label>
-              Sample sets sent
-              <select
-                aria-label="Sample sets sent"
-                multiple
-                size={3}
-                value={sets}
-                onChange={(e) =>
-                  setSets([...e.target.selectedOptions].map((o) => o.value))
-                }
-              >
-                {dir.samples.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Toggles
+              label="Sample sets sent"
+              options={dir.samples.map((s) => [s.id, s.name] as const)}
+              value={sets}
+              onChange={setSets}
+            />
           )}
           <textarea
             ref={notes}
@@ -647,63 +646,42 @@ export function WorkLog({
         <div className="nextLine">
           <span className="label">{snooze ? "Snooze until" : "Next step"}</span>
           {!snooze && (
-            <select
-              ref={schedule}
-              aria-label="Next channel"
+            <Select
+              label="Next channel"
+              buttonRef={schedule}
               value={channel}
-              onChange={(e) => setChannel(e.target.value)}
-            >
-              {[
-                "call",
-                "email",
-                "text",
-                "meeting",
-                "linkedin",
-                "facebook",
-                "other",
-              ].map((x) => (
-                <option key={x} value={x}>
-                  {words(x)}
-                </option>
-              ))}
-            </select>
+              options={channels.map((x) => [x, words(x)] as const)}
+              onChange={setChannel}
+            />
           )}
           <button
             type="button"
             className="suggested"
-            aria-pressed={!pick && day === suggested}
+            aria-pressed={day === suggested}
             onClick={() => {
               setDay(suggested);
               setChannel(raw.channel);
               setPurpose(raw.purpose);
-              setPick(false);
             }}
           >
-            {dateLabel(suggested)}
+            {dayLabel(suggested)}
           </button>
           <button
             type="button"
-            onClick={() => {
-              setDay(task.plan.tomorrow);
-              setPick(false);
-            }}
+            aria-pressed={day === task.plan.tomorrow && day !== suggested}
+            onClick={() => setDay(task.plan.tomorrow)}
           >
             Tomorrow
           </button>
           {task.bid_eve && (
             <button
               type="button"
-              onClick={() => {
-                setDay(task.bid_eve!);
-                setPick(false);
-              }}
+              aria-pressed={day === task.bid_eve && day !== suggested}
+              onClick={() => setDay(task.bid_eve!)}
             >
               Day before bid
             </button>
           )}
-          <button type="button" onClick={() => setPick(true)}>
-            Pick date
-          </button>
         </div>
         {snooze && (
           <div className="workButtons">
@@ -724,42 +702,22 @@ export function WorkLog({
             ))}
           </div>
         )}
-        <div className="nextLine">
-          {pick ? (
-            <label>
-              Due date
-              <input
-                aria-label="Due date"
-                type="date"
-                required
-                value={day}
-                onChange={(e) => setDay(e.target.value)}
-              />
-            </label>
-          ) : (
-            <small>{dateLabel(day)}</small>
-          )}
-          <label>
-            Local time
-            <input
-              aria-label="Local callback time"
-              type="time"
-              value={clock}
-              onChange={(e) => setClock(e.target.value)}
-            />
-          </label>
-          {localInstant && (
-            <small>
-              {new Intl.DateTimeFormat("en-US", {
-                month: "short",
-                day: "numeric",
-                hour: "numeric",
-                minute: "2-digit",
-                timeZone: "Asia/Karachi",
-              }).format(localInstant)}{" "}
-              PKT
-            </small>
-          )}
+        <div className="whenLine">
+          <DayField
+            label="When"
+            value={day}
+            onChange={setDay}
+            onTime={setClock}
+            today={today}
+            required
+            picks={false}
+          />
+          <TimeField
+            label={"Their time, " + zoneShort}
+            value={clock}
+            onChange={setClock}
+            hint={localInstant ? pktLabel(localInstant) : undefined}
+          />
         </div>
         {!snooze && (
           <label>
@@ -773,16 +731,15 @@ export function WorkLog({
           </label>
         )}
         {expired && !snooze && (
-          <label>
-            New decision date
-            <input
-              type="date"
-              required
-              min={today}
-              value={decision}
-              onChange={(e) => setDecision(e.target.value)}
-            />
-          </label>
+          <DayField
+            label="New decision date"
+            value={decision}
+            onChange={setDecision}
+            today={today}
+            min={today}
+            required
+            picks={false}
+          />
         )}
       </div>
       <div className="workButtons">

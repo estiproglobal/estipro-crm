@@ -49,7 +49,7 @@ Ali, founder and CEO of Estipro Global. Not a developer. Explain in plain langua
 | 4 | Composer, follow-ups, cadences, timeline, templates | Approved locally by Ali. Recorded keyboard call and next step took 2.70 seconds. |
 | 5 | Today, Focus mode, reminders | Mostly built. The rest folds into 6B (decision 36). |
 | 6A | Release 1: mockups v2 (stage ladder, Pipeline, Today v2, font option) | Approved by Ali, fonts option B (decision 39). |
-| 6B | Release 1: lead and deal stages, Pipeline, Deals list, payments, polish | Built: stage ladder and dialogs, composer stage row, Pipeline, Deals list, compact Today (117 tests). Left: custom controls in the call log (no browser date and select boxes), "Tue 8 Dec" dates everywhere, collapsible left column, Ali's hands-on check (`docs/STAGE-6B-CHECK.md`). |
+| 6B | Release 1: lead and deal stages, Pipeline, Deals list, payments, polish | Built and tested (136 unit tests; 20 of 21 browser tests, the 21st needs the skipped video tool; keyboard call and next step 2.69 seconds): stage ladder and dialogs, composer stage row, Pipeline, Deals list, compact Today, house controls in the call log (typed dates and times, own dropdowns, sample chips), "Tue 8 Dec" dates, folding left column on the record. Waiting for Ali's hands-on check (`docs/STAGE-6B-CHECK.md`). |
 | 6C | Release 1: hosting, sign-in, real import, backups, pilot BDE | Not started |
 | 7 | Release 2: manager home, reports, redlines, targets, settings, admin | Not started |
 | 8 | Release 3: email (send, BCC logging, digests) | Not started |

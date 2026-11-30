@@ -337,7 +337,7 @@ export function ShiftRail({
       </section>
       <section className="monthLedger">
         <h3>
-          Your month <small>{dateLabel(d.shift).split(" ")[0]}</small>
+          Your month <small>{dateLabel(d.shift).split(" ")[2]}</small>
         </h3>
         {[
           ["Paid and checked", d.month.checked],

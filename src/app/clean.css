@@ -942,3 +942,203 @@ th {
   font-weight: 600;
   color: var(--ink-2);
 }
+
+/* ---------- House controls (PLAN-V2 D1) ---------- */
+.pickField {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.pickField > .label {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.pickBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 29px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 8px 0 10px;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+.pickBtn > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pickBtn svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.pickBtn[aria-expanded="true"] {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+.pickBtn:disabled {
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.pickList {
+  z-index: 60;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 260px;
+  overflow: auto;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--pop);
+  font-size: 13px;
+}
+.pickList:focus {
+  outline: none;
+}
+.pickList li {
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.pickList li.active {
+  background: var(--wash);
+}
+.pickList li[aria-selected="true"] {
+  font-weight: 600;
+  color: var(--blue);
+}
+.dayInput {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dayInput input,
+.timeField input {
+  min-width: 0;
+}
+.echo {
+  color: var(--ink-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.timeField {
+  display: grid;
+  gap: 5px;
+}
+.timeField label {
+  font-weight: 600;
+  font-size: 13px;
+}
+.timeField input[aria-invalid="true"] {
+  border-color: var(--overdue);
+}
+.whenLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.whenLine .dayField label,
+.whenLine .timeField label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.whenLine input {
+  height: 29px;
+  width: 100%;
+  font-size: 13px;
+  padding: 0 8px;
+}
+.whenLine .dayInput {
+  position: relative;
+}
+.whenLine .dayInput .echo {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+}
+.workBody .toggles legend {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+.workBody .toggles button {
+  height: 28px;
+  font-size: 12px;
+}
+.workContext .pickBtn {
+  max-width: 260px;
+}
+
+/* ---------- Record: the left column folds away (PLAN-V2 D9) ---------- */
+.recordGrid.sideHidden {
+  grid-template-columns: 34px minmax(240px, 776fr) minmax(220px, 312fr);
+}
+.headActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sideHide {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  color: var(--ink-3);
+}
+.sideRail {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 34px;
+  min-height: 220px;
+  padding: 10px 0;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+.sideRail span {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+.sideRail:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+@media (max-width: 1050px) {
+  .recordGrid.sideHidden {
+    grid-template-columns: 34px 2.3fr 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .recordGrid.sideHidden {
+    grid-template-columns: 1fr;
+  }
+  .sideRail {
+    flex-direction: row;
+    width: 100%;
+    min-height: 0;
+    padding: 8px 12px;
+  }
+  .sideRail span {
+    writing-mode: horizontal-tb;
+  }
+}

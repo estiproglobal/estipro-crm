@@ -37,6 +37,13 @@ Ten minutes in the local preview (`Open CRM in browser.cmd`). Use the **BDE** vi
 
 The top is one compact band (time, US zones, shift numbers). Each row says what the call is for: "Did the samples land?", "Chase the price", "Get the plans". **Show the calling hours chart** opens the full chart.
 
+## 7. Typed dates, dropdowns and the left column
+
+1. On any company, in the call log under **Next step**, type `mon 9pm` in **When**. The day becomes a date, **Their time** fills in as 9:00 PM, and the PKT time shows under it.
+2. Try `thu`, `+3`, `9 dec` and `tomorrow` too. Something it cannot read turns red.
+3. Click the channel button next to **Next step** (or Tab to it and press the down arrow). Pick with the arrow keys and Enter. Escape closes it.
+4. Press `[` (or the double arrow beside **People**) to fold the left column away. The call log and timeline get wider. Press `[` again to bring it back. It remembers your choice.
+
 ## Tell Claude
 
 - Anything that felt slow or took too many clicks.

@@ -56,10 +56,9 @@ for (const width of [1440, 1280])
           .filter({ hasText: "Mesa Panelworks" });
         await mesa.focus();
         await page.keyboard.press("Shift+s");
-        await page.getByRole("button", { name: "Pick date" }).click();
         const next = new Date(Date.now() + 5 * 60000),
           timeZone = "America/Phoenix";
-        await page.getByLabel("Due date", { exact: true }).fill(
+        await page.getByLabel("When", { exact: true }).fill(
           new Intl.DateTimeFormat("en-CA", {
             timeZone,
             year: "numeric",
@@ -67,7 +66,7 @@ for (const width of [1440, 1280])
             day: "2-digit",
           }).format(next),
         );
-        await page.getByLabel("Local callback time").fill(
+        await page.getByLabel(/^Their time/).fill(
           new Intl.DateTimeFormat("en-GB", {
             timeZone,
             hour: "2-digit",

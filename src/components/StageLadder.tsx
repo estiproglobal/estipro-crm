@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useState } from "react";
 import { Modal } from "./Command";
+import { DayField } from "./Controls";
 import { message, type CompanyCall } from "../lib/companies";
 import { shiftDay } from "../lib/time";
 import {
@@ -114,66 +115,6 @@ export function StageLadder({
         })}
       </ol>
     </section>
-  );
-}
-
-/** A date box that reads typed dates ("thu", "+3", "9 jan") and offers quick picks. */
-export function DayField({
-  label,
-  value,
-  onChange,
-  today,
-  required = false,
-  picks = true,
-}: {
-  label: string;
-  value: string;
-  onChange: (day: string) => void;
-  today: string;
-  required?: boolean;
-  picks?: boolean;
-}) {
-  const id = useId();
-  const [text, setText] = useState(value ? dayLabel(value) : "");
-  const parsed = parseDay(text, today);
-  return (
-    <div className="dayField">
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        value={text}
-        required={required}
-        placeholder="Type thu, +3 or 9 jan"
-        aria-invalid={text !== "" && !parsed && text !== dayLabel(value)}
-        onChange={(e) => {
-          setText(e.target.value);
-          const d = parseDay(e.target.value, today);
-          if (d) onChange(d);
-        }}
-        onBlur={() => value && setText(dayLabel(value))}
-      />
-      {picks && (
-        <div className="dayPicks">
-          {[
-            ["Tomorrow", weekday(addDays(today, 1))],
-            ["+3", weekday(addDays(today, 3))],
-            ["Next week", weekday(addDays(today, 7))],
-          ].map(([l, d]) => (
-            <button
-              type="button"
-              key={l}
-              aria-pressed={value === d}
-              onClick={() => {
-                onChange(d);
-                setText(dayLabel(d));
-              }}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }
 

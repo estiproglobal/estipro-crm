@@ -1,5 +1,6 @@
 import { areaCodes } from "./area-zones";
 import { shiftDay, type standardWindow } from "./time";
+import { dayLabelYear } from "./stages";
 export type Payload = Record<string, unknown>;
 export type CompanyCall = (action: string, p: Payload) => Promise<unknown>;
 export type Choice = { id: string; name: string };
@@ -130,17 +131,13 @@ export const zonelist = [
 export const stateList = Object.values(states).join(" ").split(" ").sort();
 export const words = (s: string | null | undefined) =>
   s
-    ? s.replaceAll("_", " ").replace(/^./, (s) => s.toUpperCase())
+    ? s === "linkedin"
+      ? "LinkedIn"
+      : s.replaceAll("_", " ").replace(/^./, (s) => s.toUpperCase())
     : "Unrecorded";
+/** House date style, "Tue 8 Dec", with the year only when it is not this year. */
 export const dateLabel = (s: string | null | undefined) =>
-  s
-    ? new Intl.DateTimeFormat("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "UTC",
-      }).format(new Date(s.slice(0, 10) + "T12:00:00Z"))
-    : "Unrecorded";
+  s ? dayLabelYear(s.slice(0, 10), shiftDay(new Date())) : "Unrecorded";
 export const localTime = (zone: string) =>
   new Intl.DateTimeFormat("en-US", {
     hour: "numeric",
