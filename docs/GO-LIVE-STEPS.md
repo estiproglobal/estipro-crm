@@ -32,14 +32,15 @@ Claude then loads the CRM's tables and rules into the test project, runs the tes
 | 3 (done, decision 49) | Who owns the 118 imported companies (one BDE each, split evenly, or by trade). | The import gives every company an owner. |
 | 4 (done, decision 49) | Answers on the import preview: the 9 merges, and the 8 rows that need a person. | Before real data goes into the test project. |
 | 5 (done: crm-estipro.netlify.app, test database) | Netlify: sign up with the company GitHub account, connect the `estipro-crm` repo. | Hosting for the app. |
-| 6 | Hostinger: create the `crm@estiproglobal.com` mailbox for sign-in emails, and later add the `crm` DNS record. | Sign-in links and the address `crm.estiproglobal.com`. |
+| 6 (address done 1 Dec, decision 51) | Hostinger: create the `crm@estiproglobal.com` mailbox for sign-in emails. The `crm` DNS record is in. | Sign-in links. |
 | 7 | The backup key: keep the private key on a USB stick and on paper (see `docs/BACKUP-RESTORE.md`). | Only you can open a backup. |
 | 8 | Which BDE pilots it for the first week. | One person first, next to the sheet. |
 | 9 | Go-live approval: production project, real import, invites. | Nothing goes live without your OK (CLAUDE.md rule 9). |
 
 ## Where we stopped (1 Dec 2026)
 
-- **Live test site:** https://crm-estipro.netlify.app, connected to the Supabase test project `estipro-crm-test` (US East). Builds from `main` on every upload.
+- **Live site:** https://crm.estiproglobal.com (decision 51), connected to the Supabase test project `estipro-crm-test` (US East). Builds from `main` on every upload. The old address https://crm-estipro.netlify.app still works too (it does not forward).
+- **DNS at Hostinger (estiproglobal.com):** CNAME `crm` to `crm-estipro.netlify.app`, and TXT `subdomain-owner-verification` (Netlify's proof of ownership; leave it in place). HTTPS is Netlify's free Let's Encrypt certificate, renewed by Netlify.
 - **People:** Ali (admin) and the four BDEs have accounts (decision 47). On 1 Dec Ali sent each BDE a one-time sign-in link by WhatsApp (decision 48). The links file `import/invite-links.txt` stays on Ali's PC only; delete it once all four have signed in.
 - **Data:** the real follow-up sheet is in the test project (decision 49): 118 companies, 30/30/29/29 per BDE, each with one next step from Tue 1 Dec to Mon 14 Dec.
 - **All four BDEs got access at once**, on the test project, so step 8 (one pilot BDE) is now a choice of who reports back first rather than who gets access.
@@ -52,11 +53,11 @@ Claude then loads the CRM's tables and rules into the test project, runs the tes
 3. **`crm@estiproglobal.com` mailbox** (step 6), then Claude connects it to Supabase so the CRM emails its own sign-in links. Until then, every new sign-in needs a link from Claude.
 4. **Backup key** (step 7) and the first backup run, then the restore test (`docs/BACKUP-RESTORE.md`).
 5. **Two hand fixes after the import:** My Roofing Crew (proposal sent: add the job at Price sent if still open) and Industrial Facilities Solutions (closed: add the won job and payment); four phone numbers that are not 10-digit US numbers; Seve or Steve at FCF Drywall.
-6. **Go-live approval** (step 9): production Supabase project, `crm.estiproglobal.com`, the real import there, invites, retire the sheet.
+6. **Go-live approval** (step 9): production Supabase project or keep the current one, the real import, invites, retire the sheet. The address `crm.estiproglobal.com` is already done.
 
 ### How Claude works with the test project
 
 - Settings live in `.env.local` on Ali's PC (never uploaded). The database password has special characters, so tools must percent-encode it before use.
 - Database changes: `npx supabase db push --db-url <address>`; one-off checks: `npx supabase db query --remote=<address>` (one statement per call). Security check: `npx supabase db advisors --remote=<address> --type security` (clean on 1 Dec).
-- New sign-in link for someone: generate a magic link with the secret key and send them `https://crm-estipro.netlify.app/auth/confirm?token_hash=...&type=magiclink` (the confirm page keeps previews from using it up). It lasts one hour, so make it when the person is ready to open it. It leads to "Choose your password".
+- New sign-in link for someone: generate a magic link with the secret key and send them `https://crm.estiproglobal.com/auth/confirm?token_hash=...&type=magiclink` (the confirm page keeps previews from using it up). It lasts one hour, so make it when the person is ready to open it. It leads to "Choose your password".
 - The service key cannot read or write `public.users` (by design). Add a CRM profile with SQL through the database address instead.
