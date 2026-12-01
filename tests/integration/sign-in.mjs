@@ -21,6 +21,7 @@ const users = ["bde", "manager"].map((role) => ({
 const tokens = new Map(),
   codes = new Map();
 let latestCode = null;
+let passwordSet = null;
 let retryDirectory = true;
 let retryShift = true;
 function grant(user) {
@@ -81,6 +82,8 @@ const fixture = createServer(async (req, res) => {
     return user ? json(grant(user)) : json({ msg: "Invalid credentials" }, 400);
   }
   if (!actor) return json({ msg: "Sign in required" }, 401);
+  if (u.pathname === "/auth/v1/user" && req.method === "PUT" && body.password)
+    passwordSet = { id: actor.id, password: body.password };
   if (u.pathname === "/auth/v1/user")
     return json({
       ...actor,
@@ -253,13 +256,24 @@ try {
   assert.ok(latestCode);
   await page.goto(origin + "/auth/callback?code=" + latestCode);
   await expect(
+    page.getByRole("heading", { name: "Choose your password" }),
+  ).toBeVisible();
+  await page.getByLabel("New password").fill("fixture-pass-2");
+  await page.getByLabel("Type it again").fill("fixture-pass-3");
+  await page.getByRole("button", { name: "Save and open the CRM" }).click();
+  await expect(page.getByRole("status")).toContainText("do not match");
+  assert.equal(passwordSet, null);
+  await page.getByLabel("Type it again").fill("fixture-pass-2");
+  await page.getByRole("button", { name: "Save and open the CRM" }).click();
+  await expect(
     page.getByRole("heading", { name: "Command center", exact: true }),
   ).toBeVisible();
+  assert.deepEqual(passwordSet, { id: users[1].id, password: "fixture-pass-2" });
   users[1].is_active = false;
   await page.reload();
   await expect(page).toHaveURL(/sign-in$/);
   console.log(
-    "Passed sign-in, route protection, authenticated company reads and writes, loading, retry, duplicate detection, prospect capture, logout and deactivation.",
+    "Passed sign-in, link then choose password, route protection, authenticated company reads and writes, loading, retry, duplicate detection, prospect capture, logout and deactivation.",
   );
 } finally {
   await browser?.close();

@@ -25,8 +25,10 @@ export async function GET(request: NextRequest) {
     await db.auth.signOut({ scope: "local" });
     return fail();
   }
+  // A link is the way in the first time, or after a forgotten password, so the next step is
+  // always choosing the password used from then on.
   return new Response(null, {
     status: 303,
-    headers: { Location: "/crm", "Cache-Control": "no-store" },
+    headers: { Location: "/set-password", "Cache-Control": "no-store" },
   });
 }

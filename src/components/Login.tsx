@@ -98,6 +98,10 @@ export function Login({
           </button>
           <div role="status">{message}</div>
         </form>
+        <p className="loginHelp">
+          First time, or forgot your password? Ask your admin for a sign-in
+          link.
+        </p>
       </div>
     </main>
   );

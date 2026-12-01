@@ -43,6 +43,7 @@ Claude then loads the CRM's tables and rules into the test project, runs the tes
 - **People:** Ali (admin) and the four BDEs have accounts (decision 47). On 1 Dec Ali sent each BDE a one-time sign-in link by WhatsApp (decision 48). The links file `import/invite-links.txt` stays on Ali's PC only; delete it once all four have signed in.
 - **Data:** the real follow-up sheet is in the test project (decision 49): 118 companies, 30/30/29/29 per BDE, each with one next step from Tue 1 Dec to Mon 14 Dec.
 - **All four BDEs got access at once**, on the test project, so step 8 (one pilot BDE) is now a choice of who reports back first rather than who gets access.
+- **1 Dec evening:** none of the four had signed in. Their links were made at 3:31 AM and last one hour, so they had run out by the shift. Fix (decision 50): a link is now used once, to choose a password, and after that everyone signs in with email and password. New links must be opened within the hour. Ali's test account `adrianm@` (BDE) added.
 
 ### Open items, in order
 
@@ -57,4 +58,5 @@ Claude then loads the CRM's tables and rules into the test project, runs the tes
 
 - Settings live in `.env.local` on Ali's PC (never uploaded). The database password has special characters, so tools must percent-encode it before use.
 - Database changes: `npx supabase db push --db-url <address>`; one-off checks: `npx supabase db query --remote=<address>` (one statement per call). Security check: `npx supabase db advisors --remote=<address> --type security` (clean on 1 Dec).
-- New sign-in link for someone: generate a magic link with the secret key and send them `https://crm-estipro.netlify.app/auth/confirm?token_hash=...&type=magiclink` (the confirm page keeps previews from using it up).
+- New sign-in link for someone: generate a magic link with the secret key and send them `https://crm-estipro.netlify.app/auth/confirm?token_hash=...&type=magiclink` (the confirm page keeps previews from using it up). It lasts one hour, so make it when the person is ready to open it. It leads to "Choose your password".
+- The service key cannot read or write `public.users` (by design). Add a CRM profile with SQL through the database address instead.

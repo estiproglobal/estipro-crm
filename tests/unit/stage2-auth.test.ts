@@ -18,7 +18,7 @@ vi.mock("../../src/lib/session", () => ({
   }),
   session: fake.session,
 }));
-import { login } from "../../src/app/actions";
+import { choosePassword, login } from "../../src/app/actions";
 beforeEach(() => {
   vi.resetAllMocks();
   process.env.APP_URL = "http://localhost:3000";
@@ -56,4 +56,28 @@ it("denies valid passwords for inactive CRM profiles", async () => {
 it("accepts a password only with an active profile", async () => {
   fake.password.mockResolvedValue({ error: null });
   expect((await login("rep@estiproglobal.com", "sample")).ok).toBe(true);
+});
+it("sets a chosen password only when both match and are long enough", async () => {
+  const update = vi.fn().mockResolvedValue({ error: null });
+  fake.session.mockResolvedValue({ db: { auth: { updateUser: update } } });
+  expect((await choosePassword("short", "short")).ok).toBe(false);
+  expect((await choosePassword("long-enough-1", "long-enough-2")).message).toContain(
+    "do not match",
+  );
+  expect(update).not.toHaveBeenCalled();
+  expect((await choosePassword("long-enough-1", "long-enough-1")).ok).toBe(true);
+  expect(update).toHaveBeenCalledWith({ password: "long-enough-1" });
+});
+it("needs a live sign-in to choose a password", async () => {
+  fake.session.mockResolvedValue(null);
+  expect((await choosePassword("long-enough-1", "long-enough-1")).message).toContain(
+    "new link",
+  );
+});
+it("explains a weak password", async () => {
+  const update = vi.fn().mockResolvedValue({ error: { code: "weak_password" } });
+  fake.session.mockResolvedValue({ db: { auth: { updateUser: update } } });
+  expect((await choosePassword("password1", "password1")).message).toContain(
+    "less common",
+  );
 });

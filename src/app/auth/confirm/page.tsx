@@ -20,8 +20,8 @@ export default async function Confirm({
       <div className="loginArea">
         <Brand large />
         <h1>Sign in</h1>
-        <p>Your sign-in link works once. Click the button to open the CRM.</p>
-        <form method="get" action="/auth/callback">
+        <p>Your sign-in link works once. Click the button, then choose your password.</p>
+        <form className="soloForm" method="get" action="/auth/callback">
           <input type="hidden" name="token_hash" value={token_hash} />
           <input type="hidden" name="type" value={type} />
           <button className="primaryBtn">Sign in to Estipro CRM</button>

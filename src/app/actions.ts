@@ -64,6 +64,34 @@ export async function login(email: string, password: string | null) {
   }
   return { ok: true };
 }
+// After a one-time link signs someone in, they choose the password they use from then on.
+export async function choosePassword(password: string, again: string) {
+  if (typeof password !== "string" || typeof again !== "string")
+    return { ok: false, message: "Type your new password twice." };
+  if (password.length < 8 || password.length > 72)
+    return { ok: false, message: "Use 8 to 72 characters." };
+  if (password !== again)
+    return { ok: false, message: "The two passwords do not match." };
+  const s = await session();
+  if (!s)
+    return {
+      ok: false,
+      message: "Your sign-in has run out. Ask your admin for a new link.",
+    };
+  const { error } = await s.db.auth.updateUser({ password });
+  if (error?.code === "weak_password")
+    return { ok: false, message: "Pick a longer or less common password." };
+  if (error?.code === "same_password")
+    return { ok: false, message: "Pick a password you have not used here." };
+  if (error?.code === "reauthentication_needed")
+    return {
+      ok: false,
+      message: "Your sign-in has run out. Ask your admin for a new link.",
+    };
+  if (error)
+    return { ok: false, message: "Could not save. Please try again." };
+  return { ok: true };
+}
 export async function logout() {
   if (configured()) {
     const db = await client();
