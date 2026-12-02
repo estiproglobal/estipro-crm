@@ -13,10 +13,10 @@ Done on Ali's PC, nothing on the live site or the live database yet:
 Still to do, in order:
 1. ~~Ali rotates the Supabase secret key and database password~~ **Done 3 Dec.**
 2. ~~Backup, QA clean-up, migrations, security advisor~~ **Done 3 Dec** (GO-LIVE-STEPS "Stage 6D upload"; migrations 22 to 27, advisor clean).
-3. Upload the code outside the shift with Ali's OK. The batches were built together and tested together, so Claude recommends **one upload** with all five migrations rather than five (each part depends on the database changes of the ones before; splitting now would ship combinations that were never tested). Netlify can still roll back the code in one click.
+3. **Done 3 Dec, 3:29 AM PKT:** commit `04f50d3` pushed with Ali's OK; live on Netlify about a minute later (security header, sign-in page without the Email link tab, style guide 404, `/crm` sends signed-out visitors to sign-in). Upload the code outside the shift with Ali's OK. The batches were built together and tested together, so Claude recommends **one upload** with all five migrations rather than five (each part depends on the database changes of the ones before; splitting now would ship combinations that were never tested). Netlify can still roll back the code in one click.
 4. Ali's hands-on script (section 3) on the live site; re-check the QA items there and mark them in the report.
-5. Training manual: add Dialer mode slides, and rename the Focus mode slides to Follow-up mode (change 6D-1 below), with new screenshots (needs the deck closed in PowerPoint and the `pptxgenjs` package, see `training/README.md`).
-6. Ali: turn off the "Powered by Netlify" badge (QA item 39). The new security policy may already block it.
+5. ~~Training manual~~ **Done 3 Dec:** version 2, 57 slides. Two new Dialer mode slides, Follow-up mode (key U) in place of Focus mode, sign-in without the Email link tab, every screenshot retaken, checked slide by slide in PowerPoint (`training/README.md`).
+6. Ali: turn off the "Powered by Netlify" badge (QA item 39). Checked 3 Dec: the new security policy does not block it, it still shows on the live sign-in page.
 7. ~~Change 6D-1: Follow-up mode~~ **Built 3 Dec** (below); goes out in the same upload.
 
 ## Change 6D-1: Follow-up mode (Ali, 2 Dec, decision 67). Built 3 Dec (decision 68)

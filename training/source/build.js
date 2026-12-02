@@ -7,8 +7,9 @@ const SKILL = process.env.PPTX_SKILL;
 const { applyTheme } = require(path.join(SKILL, "scripts", "apply_theme.js"));
 
 const HERE = __dirname;
-const SHOTS = path.join(HERE, "shots");
-const IMG = path.join(HERE, "img");
+// DECK_SHOTS and DECK_IMG keep the working images outside the project if set.
+const SHOTS = process.env.DECK_SHOTS || path.join(HERE, "shots");
+const IMG = process.env.DECK_IMG || path.join(HERE, "img");
 const OUT = process.argv[2] || path.join(HERE, "Estipro CRM BDE Training Manual.pptx");
 const PROJECT = process.env.CRM_ROOT;
 fs.mkdirSync(IMG, { recursive: true });
@@ -41,7 +42,7 @@ async function prep() {
   const jobs = [];
   for (const f of fs.readdirSync(SHOTS).filter((f) => f.endsWith(".png"))) {
     const name = f.slice(0, -4);
-    jobs.push(save(name, sharp(path.join(SHOTS, f)), name === "dlg-new-prospect" ? { left: 0, top: 0, width: 1020, height: 2024 } : null));
+    jobs.push(save(name, sharp(path.join(SHOTS, f)), name === "dlg-new-prospect" || name === "dialer-convert" ? { left: 0, top: 0, width: 1020, height: 2024 } : null));
   }
   for (const [name, [src, [x0, y0, x1, y1]]] of Object.entries(crops)) {
     const r = { left: Math.round(x0 * S), top: Math.round(y0 * S), width: Math.round((x1 - x0) * S), height: Math.round((y1 - y0) * S) };
@@ -53,8 +54,8 @@ async function prep() {
     const m = await sharp(out).metadata();
     meta[name] = { path: out, w: m.width, h: m.height };
   }
-  for (const [name, file] of [["sign-in", "sign-in.png"], ["choose-password", "choose-password.png"]]) {
-    jobs.push(save(name, sharp(path.join(PROJECT, "design", "qa", "stage-6c", file)), { left: 300, top: 70, width: 680, height: 560 }));
+  for (const [name, dir] of [["sign-in", "stage-6d"], ["choose-password", "stage-6c"]]) {
+    jobs.push(save(name, sharp(path.join(PROJECT, "design", "qa", dir, name + ".png")), { left: 300, top: 70, width: 680, height: 560 }));
   }
   await Promise.all(jobs);
 }
@@ -239,7 +240,7 @@ async function build() {
     const s = pres.addSlide({ masterName: "Title", sectionTitle: section });
     s.addText("Estipro CRM", { placeholder: "title" });
     s.addText("BDE training manual: how to work every prospect from samples to paid", { placeholder: "body" });
-    s.addText("Version 1, December 2026. For Estipro Global BDEs and the people who train them.", { placeholder: "foot" });
+    s.addText("Version 2, December 2026: Dialer mode and Follow-up mode. For Estipro Global BDEs and the people who train them.", { placeholder: "foot" });
     s.addNotes("Welcome. This manual walks through the whole CRM the way a BDE uses it on a real shift. Each slide has a screen from the demo version, which uses made-up companies, so nothing here is a real client. Keep the deck open during the first week and come back to the quick reference at the end.");
   }
   {
@@ -257,7 +258,7 @@ async function build() {
       T(s, d, { x: x + 0.35, y: 3.3, w: 3.2, h: 1.1, fontSize: 15, color: C.accent5 });
     });
     tip(s, M, 4.95, 12.13, 0.75, "It replaces the sheets.", "At go-live the Google Sheets follow-up and pipeline sheets retire. Every call, email, sample and next step lives in the CRM.", { tone: "blue" });
-    T(s, "The CRM starts the moment someone agrees to receive samples. Cold calls that go nowhere stay in the dialer.", { x: M, y: 5.95, w: 12.13, h: 0.5, fontSize: 14, color: C.accent5 });
+    T(s, "A company record starts when someone agrees to samples. A dialer call that gives you a name or a number goes in Dialer mode first.", { x: M, y: 5.95, w: 12.13, h: 0.5, fontSize: 14, color: C.accent5 });
     s.addNotes("Three jobs. One: nobody who took samples gets forgotten. Two: it has to be faster than the sheet, or people will not use it. Three: the founder and managers can see the pipeline without asking anyone. Stress the last line: the CRM is for prospects who agreed to samples, not for every dial.");
   }
   {
@@ -279,7 +280,7 @@ async function build() {
     const parts = [
       ["Getting started", "Sign in, set your password, find your way around"],
       ["How we sell", "The four milestones, company and job stages, cadences"],
-      ["Your shift", "Today, the calling hours, Focus mode, snooze"],
+      ["Your shift", "Today, calling hours, Dialer mode, Follow-up mode"],
       ["Working a company", "The company page, logging calls, next steps, emails and samples"],
       ["Jobs", "Record plans, send the price, won, delivered, paid, lost"],
       ["Finding and adding work", "New prospects, duplicates, lists, Pipeline, Deals, search"],
@@ -316,18 +317,18 @@ async function build() {
     const s = content("Signing in every day");
     shot(s, "sign-in", M, 1.5, 5.4, 4.6);
     steps(s, 6.5, 1.55, 6.23, [
-      ["Open the CRM address", "Today: crm-estipro.netlify.app. At go-live it moves to crm.estiproglobal.com."],
-      ["Stay on the Password tab", "Type your company email and your password, then Sign in."],
+      ["Open the CRM address", "crm.estiproglobal.com. Bookmark it on your PC."],
+      ["Type your email and password", "Use your company email, then click Sign in."],
       ["Forgot your password?", "Ask Ali for a sign-in link. It takes you to Choose your password again."],
       ["Turn on desktop reminders", "When the CRM asks Show desktop callback reminders?, click Enable so timed callbacks pop up."],
     ], { gap: 0.25 });
-    tip(s, 6.5, 5.6, 6.23, 0.75, "Email link tab:", "this will work once the CRM has its own mailbox. Until then, use your password.", { tone: "blue" });
-    s.addNotes("Bookmark the address on each BDE's PC. The Email link tab is there, but it cannot email the BDEs yet because the CRM mailbox is not set up. Make sure everyone clicks Enable on the reminders bar on their own PC; it only has to be done once per browser.");
+    tip(s, 6.5, 5.6, 6.23, 0.75, "Password only for now.", "An Email link tab comes back once the CRM has its own mailbox.", { tone: "blue" });
+    s.addNotes("Bookmark crm.estiproglobal.com on each BDE's PC. There is only the Password tab for now; the Email link tab returns when the CRM mailbox is set up. Choose your password works only right after a sign-in link; to change a password later, the CRM asks for the current one. Make sure everyone clicks Enable on the reminders bar on their own PC; it only has to be done once per browser.");
   }
   {
     const s = content("Find your way around");
     const b = shot(s, "today", M, 1.4, 8.4, 5.35);
-    const pins = [[0.08, 0.2], [0.75, 0.033], [0.89, 0.033], [0.965, 0.033], [0.45, 0.128], [0.165, 0.3], [0.764, 0.3]];
+    const pins = [[0.121, 0.367], [0.752, 0.094], [0.896, 0.094], [0.97, 0.094], [0.45, 0.128], [0.146, 0.302], [1.0, 0.31]];
     pins.forEach(([fx, fy], i) => pin(s, b, fx, fy, i + 1));
     legend(s, 9.35, 1.45, 3.4, [
       ["Menu", "Every page. Today is home."],
@@ -336,7 +337,7 @@ async function build() {
       ["Notifications", "Alerts and messages for you."],
       ["Shift numbers", "Time, US zones, your shift so far."],
       ["Your queue", "Who to contact, in order."],
-      ["Right side", "Missing steps, bids due, your month."],
+      ["Right side", "Dialer leads to sort, missing steps, bids due, your month."],
     ], { gap: 0.1, rowH: 0.62 });
     s.addNotes("This is Today, the home page. Point at each numbered area. The left menu stays the same on every page. Search is the fastest way to any record: press Ctrl K and type part of a name, a phone number or a reference like EP-0001.");
   }
@@ -344,21 +345,22 @@ async function build() {
     const s = content("The menu");
     const items = [
       ["Today", ["G", "T"], "Your follow-ups for this shift, in the order to do them."],
-      ["Focus mode", ["F"], "One follow-up at a time. Log, save, next. Your power hour."],
+      ["Dialer mode", ["F"], "Quick notes from dialer calls. Sort them into prospects later."],
+      ["Follow-up mode", ["U"], "One follow-up at a time. Log, save, next. Your power hour."],
       ["Pipeline", ["G", "P"], "Your leads by stage and your jobs as a board."],
       ["Companies", ["G", "C"], "Every prospect and client. Views, filters, search."],
       ["Deals", ["G", "D"], "Every job as a table: price, bid date, next step."],
       ["Inbox", ["G", "I"], "Requests, redlines and alerts meant for you."],
       ["Templates", null, "The call opening, email and text templates to copy."],
-      ["Settings", null, "Your calling name, row spacing and Sign out."],
+      ["Settings", null, "Your email, your calling name (Ali sets it) and Sign out."],
     ];
     items.forEach(([t, k, d], i) => {
       const col = i % 2, row = Math.floor(i / 2);
-      const x = M + col * 6.15, y = 1.45 + row * 1.32;
-      card(s, x, y, 5.95, 1.15);
-      T(s, t, { x: x + 0.3, y: y + 0.18, w: 2.6, h: 0.4, fontSize: 18, bold: true });
-      if (k) keys(s, k, x + 4.6, y + 0.2);
-      T(s, d, { x: x + 0.3, y: y + 0.6, w: 5.4, h: 0.45, fontSize: 14, color: C.accent5 });
+      const x = M + col * 6.15, y = 1.4 + row * 1.03;
+      card(s, x, y, 5.95, 0.92);
+      T(s, t, { x: x + 0.3, y: y + 0.12, w: 2.8, h: 0.36, fontSize: 17, bold: true });
+      if (k) keys(s, k, x + 4.6, y + 0.13);
+      T(s, d, { x: x + 0.3, y: y + 0.5, w: 5.4, h: 0.34, fontSize: 13.5, color: C.accent5 });
     });
     T(s, "G then a letter: press G, let go, then press the letter.", { x: M, y: 6.62, w: 8, h: 0.28, fontSize: 12, color: C.accent5 });
     s.addNotes("Read through the menu once. The two-key shortcuts work like this: press G, let go, then press T for Today, P for Pipeline and so on. Nobody has to learn these on day one, but the fast BDEs will.");
@@ -439,14 +441,14 @@ async function build() {
   }
 
   // ---- 3 Your shift ----
-  divider("03", "Your shift", "Today, the US calling hours, Focus mode and snooze.", "Now the daily work. Today is where every shift starts.");
+  divider("03", "Your shift", "Today, the US calling hours, Dialer mode, Follow-up mode and snooze.", "Now the daily work. Today is where every shift starts.");
   {
     const s = content("A shift at a glance");
     const y0 = 2.55;
     s.addShape(pres.shapes.LINE, { x: M + 0.1, y: y0, w: 10.15, h: 0, line: { color: C.accent6, width: 2 } });
     const marks = [
       ["5:00 PM", "Shift starts", "Open Today. Fix Needs a next step. Check overdue and bids due soon."],
-      ["6:00 PM", "Eastern opens", "8 AM in New York. Start Focus mode on Callable now."],
+      ["6:00 PM", "Eastern opens", "8 AM in New York. Start Follow-up mode on Callable now."],
       ["7:00 PM", "Central opens", "8 AM in Chicago and Dallas."],
       ["8:00 PM", "Mountain opens", "8 AM in Denver and Phoenix."],
       ["9:00 PM", "Pacific opens", "8 AM in Los Angeles. All four zones open."],
@@ -530,38 +532,70 @@ async function build() {
     ], { gap: 0.2 });
     card(s, 7.0, 3.35, 5.73, 2.6);
     T(s, "Why it matters", { x: 7.3, y: 3.55, w: 5.2, h: 0.4, fontSize: 17, bold: true });
-    T(s, "A call at the wrong hour wastes a lead. The queue already sorts by open offices, and Focus mode skips anyone whose office is closed. The chart shows you why.", { x: 7.3, y: 4.0, w: 5.2, h: 1.8, fontSize: 15, color: C.accent5 });
+    T(s, "A call at the wrong hour wastes a lead. The queue already sorts by open offices, and Follow-up mode skips anyone whose office is closed. The chart shows you why.", { x: 7.3, y: 4.0, w: 5.2, h: 1.8, fontSize: 15, color: C.accent5 });
     s.addNotes("Open the chart and point at the orange line. Early in the shift only Eastern is open; by 9 PM PKT all four zones are open; by about 2 AM only the West Coast is still working. Click Hide the calling hours chart to fold it away.");
   }
   {
-    const s = content("Focus mode: your power hour");
-    const b = shot(s, "focus", M, 1.35, 7.6, 4.75);
+    const s = content("Follow-up mode: your power hour");
+    const b = shot(s, "followup", M, 1.35, 7.6, 4.75);
     pin(s, b, 0.36, 0.15, 1); pin(s, b, 0.34, 0.27, 2); pin(s, b, 0.55, 0.49, 3); pin(s, b, 0.92, 0.39, 4); pin(s, b, 0.875, 0.15, 5);
     legend(s, 8.55, 1.4, 4.18, [
       ["Session progress", "How many done and a timer."],
       ["The company and why", "Name, stage and the purpose of this follow-up."],
       ["The log box", "Already open on the right channel."],
       ["Open deals and script", "What is in play, and the script for this stage."],
-      ["Exit focus", "Esc takes you back to Today."],
+      ["Exit follow-up mode", "Esc takes you back to Today."],
     ], { gap: 0.08, rowH: 0.62 });
     T(s, "The loop:", { x: M, y: 6.3, w: 1.0, h: 0.34, fontSize: 14, bold: true, valign: "middle" });
-    let cx = keys(s, ["F"], 1.65, 6.3); T(s, "start", { x: cx, y: 6.3, w: 0.55, h: 0.34, fontSize: 13, color: C.accent5, valign: "middle" });
+    let cx = keys(s, ["U"], 1.65, 6.3); T(s, "start", { x: cx, y: 6.3, w: 0.55, h: 0.34, fontSize: 13, color: C.accent5, valign: "middle" });
     cx = keys(s, ["1", "to", "7"], cx + 0.55, 6.3); T(s, "outcome", { x: cx, y: 6.3, w: 0.8, h: 0.34, fontSize: 13, color: C.accent5, valign: "middle" });
     T(s, "type notes", { x: cx + 0.85, y: 6.3, w: 1.0, h: 0.34, fontSize: 13, color: C.accent5, valign: "middle" });
     cx = keys(s, ["Ctrl Enter"], cx + 1.85, 6.3); T(s, "save, next one loads", { x: cx, y: 6.3, w: 1.9, h: 0.34, fontSize: 13, color: C.accent5, valign: "middle" });
     cx = keys(s, ["Shift S"], cx + 1.95, 6.3); T(s, "snooze", { x: cx, y: 6.3, w: 0.7, h: 0.34, fontSize: 13, color: C.accent5, valign: "middle" });
-    s.addNotes("Focus mode is for dialing hours. Press F on Today, or click Start focus mode. It shows one follow-up at a time with the log box ready. Pick the outcome with a number, type the notes, check the suggested next step, and press Ctrl Enter. The next follow-up loads by itself. It skips anyone whose office is closed and says so at the top.");
+    s.addNotes("Follow-up mode is for calling hours. It is third in the menu: press U, or click Start follow-up mode above the queue. It shows one follow-up at a time with the log box ready. Pick the outcome with a number, type the notes, check the suggested next step, and press Ctrl Enter. The next follow-up loads by itself. It skips anyone whose office is closed and says so at the top.");
+  }
+  {
+    const s = content("Dialer mode: catch every name and number");
+    const b = shot(s, "dialer", M, 1.35, 7.6, 4.75);
+    pin(s, b, 0.2, 0.22, 1); pin(s, b, 0.42, 0.33, 2); pin(s, b, 0.27, 0.49, 3); pin(s, b, 0.92, 0.57, 4); pin(s, b, 0.79, 0.57, 5);
+    legend(s, 8.55, 1.4, 4.18, [
+      ["Capture bar", "Name, company, phone, email, a short note. The time fills itself in."],
+      ["Already in the CRM?", "A warning names the company and its owner, or the colleague who captured the number."],
+      ["Your dialer leads", "To sort, Converted, Dropped. Newest first, by shift day."],
+      ["Create prospect, Edit, Drop", "Turn it into a company when they agree to samples."],
+      ["Age", "Red at 2 days. Sort it before then."],
+    ], { gap: 0.08, rowH: 0.62 });
+    T(s, "The loop:", { x: M, y: 6.3, w: 1.0, h: 0.34, fontSize: 14, bold: true, valign: "middle" });
+    let cx = keys(s, ["F"], 1.65, 6.3); T(s, "open", { x: cx, y: 6.3, w: 0.55, h: 0.34, fontSize: 13, color: C.accent5, valign: "middle" });
+    cx = keys(s, ["Tab"], cx + 0.55, 6.3); T(s, "next box", { x: cx, y: 6.3, w: 0.9, h: 0.34, fontSize: 13, color: C.accent5, valign: "middle" });
+    cx = keys(s, ["Enter"], cx + 0.9, 6.3); T(s, "save, ready for the next call", { x: cx, y: 6.3, w: 2.6, h: 0.34, fontSize: 13, color: C.accent5, valign: "middle" });
+    cx = keys(s, ["Esc"], cx + 2.6, 6.3); T(s, "clear", { x: cx, y: 6.3, w: 0.6, h: 0.34, fontSize: 13, color: C.accent5, valign: "middle" });
+    s.addNotes("Dialer mode is for the predictive dialer. When a call gives you a name, a number, an email or a maybe, press F and type what you have. A phone number or an email is enough; everything else can wait. Enter saves it and clears the bar for the next call; Undo appears for 8 seconds. If the number or company is already in the CRM, a line says whose it is, so nobody calls a colleague's prospect.");
+  }
+  {
+    const s = content("From capture to prospect");
+    shot(s, "dialer-convert", M, 1.3, 2.85, 5.6);
+    T(s, "When they agree to samples, one click makes the company", { x: 3.8, y: 1.4, w: 8.9, h: 0.4, fontSize: 17, bold: true });
+    steps(s, 3.8, 1.95, 8.93, [
+      ["Pick the capture", "J and K move down the list. Enter, or click Create prospect."],
+      ["New prospect opens, filled in", "Company, first and last name, phone, email, time zone from the area code, source Cold call, predictive dialer."],
+      ["Fix what is missing and pick the sample sets", "The same rules as any new prospect: a decision maker, an email or phone, a next step."],
+      ["Create prospect", "The capture shows Converted with a link. The company's timeline starts with the capture time and your note."],
+      ["Not going anywhere? Drop it", "Shift D. Pick a reason: Not interested, Wrong number, Already in the CRM, Other."],
+    ], { gap: 0.12, size: 15, sub: 13 });
+    tip(s, 3.8, 5.95, 8.93, 0.7, "Sort before 2 days.", "Today shows Dialer leads to sort, and turns it orange when one is 2 days old.");
+    s.addNotes("A capture is a scratch note, not a company, so it has no follow-up of its own. That is why Today reminds you: sort every capture within two days. Converting keeps everything you typed. Dropped captures stay searchable and can be reopened.");
   }
   {
     const s = content("Snooze, the right way");
     shot(s, "dlg-snooze", M, 1.4, 5.6, 4.0);
     steps(s, 6.6, 1.45, 6.13, [
-      ["Click Snooze, or press Shift S", "From Today, Focus mode or the company page."],
-      ["Pick the new day", "Tomorrow, In 3 days, Next Monday, or type a date in When."],
+      ["Click Snooze, or press Shift S", "From Today, Follow-up mode or the company page."],
+      ["Pick the new day", "Tomorrow is picked for you. Or In 3 days, Next Monday, or type a date in When."],
       ["Add their time if it matters", "For a promised callback, type the hour in their time."],
       ["Save snooze", "Ctrl Enter. Back to activity cancels."],
     ], { gap: 0.25 });
-    tip(s, 6.6, 4.95, 6.13, 1.15, "Snooze is not a log.", "It moves the follow-up without recording a touch. If you called, log the call instead. Every snooze is counted, so use it only when you truly cannot do it today.");
+    tip(s, 6.6, 4.95, 6.13, 1.15, "Snooze is not a log.", "It moves the follow-up later, never earlier, without recording a touch. If you called, log the call instead. Every snooze is counted.");
     s.addNotes("Snooze is for when the follow-up cannot happen today: the client asked for next week, or you ran out of shift. It is not a way to clear the queue. If you spoke to them or left a voicemail, log it, because that is a real touch.");
   }
 
@@ -570,7 +604,7 @@ async function build() {
   {
     const s = content("The company page");
     const b = shot(s, "record", M, 1.35, 8.4, 5.25);
-    pin(s, b, 0.86, 0.15, 1); pin(s, b, 0.165, 0.28, 2); pin(s, b, 0.165, 0.41, 3); pin(s, b, 0.165, 0.56, 4); pin(s, b, 0.55, 0.49, 5); pin(s, b, 0.88, 0.49, 6);
+    pin(s, b, 0.86, 0.15, 1); pin(s, b, 0.155, 0.28, 2); pin(s, b, 0.155, 0.41, 3); pin(s, b, 0.155, 0.525, 4); pin(s, b, 0.55, 0.49, 5); pin(s, b, 0.88, 0.49, 6);
     legend(s, 9.35, 1.4, 3.38, [
       ["Header actions", "Log call L, Record plans D, More."],
       ["Summary", "Owner, stage, temperature, their time, next step, paid to date."],
@@ -625,7 +659,7 @@ async function build() {
       key(s, String(i + 1), x, y, { h: 0.3, size: 11 });
       T(s, o, { x: x + 0.45, y, w: 2.6, h: 0.3, fontSize: 14, valign: "middle" });
     });
-    s.addNotes("This is the core loop and the reason the CRM exists. L opens the call log, a number picks the outcome, type a line of notes, check the next step, Ctrl Enter. Practise it until it is under 10 seconds. The button only works when a next step is set, which is the one rule in action. Call duration is optional and folded under the outcomes.");
+    s.addNotes("This is the core loop and the reason the CRM exists. L opens the call log, a number picks the outcome, type a line of notes, check the next step, Ctrl Enter. Practise it until it is under 10 seconds. The button only works when a next step is set, which is the one rule in action. Call duration is optional and folded under the outcomes. A second no answer, voicemail or gatekeeper on the same day keeps the cadence where it is. Callback requested picks tomorrow and opens the time box.");
   }
   {
     const s = content("Set the next step");
@@ -643,14 +677,14 @@ async function build() {
       ["Purpose:", "say what you will do: \"Ask for the Fire Station 12 plans\", not \"Follow up\"."],
       ["Day before bid", "appears when the job has a bid date."],
     ], { x: 6.4, y: 4.3, w: 6.33, h: 1.9, fontSize: 14 });
-    tip(s, M, 6.3, 12.13, 0.45, "Red date?", "The CRM could not read it. Try thu, +3 or 9 dec.");
-    s.addNotes("The next step row is always visible and cannot be skipped. The suggested date has an orange outline. Typing dates is the fast way: try tomorrow, thu, +3, 9 dec. A time like 10am is read as the client's local time, and the PKT time appears under it so the BDE knows when the reminder fires. The purpose is what shows on Today next time, so it must say what to do.");
+    tip(s, M, 6.3, 12.13, 0.45, "Red date?", "The CRM could not read it, or it is over a year out. Try thu, +3, 9 dec or next week. Orange: a weekend or after hours.");
+    s.addNotes("The next step row is always visible and cannot be skipped. The suggested date has an orange outline. Typing dates is the fast way: try tomorrow, thu, +3, 9 dec. A time like 10am is read as the client's local time, and the PKT time appears under it so the BDE knows when the reminder fires. An orange warning appears for a weekend, a time outside their calling hours, or a time outside the shift; it never blocks. A past day like 1 nov asks before it means next year. The purpose is what shows on Today next time, so it must say what to do.");
   }
   {
     const s = content("Move a lead while you log");
     shot(s, "crop-awaiting", M, 1.35, 5.2, 5.3);
     T(s, "After 1 Connected, a Stage row appears", { x: 6.2, y: 1.4, w: 6.5, h: 0.4, fontSize: 17, bold: true });
-    const st = [["Stay", "Nothing changed. Most calls."], ["Project asked", "You had a real talk and asked them for a job."], ["Awaiting project", "They promised a specific job. Write which job and the expected date."]];
+    const st = [["Stay", "Nothing changed. Most calls. On a New lead, Samples sent opens the sample sets."], ["Project asked", "You had a real talk and asked them for a job."], ["Awaiting project", "They promised a specific job. Write which job and the expected date."]];
     st.forEach(([t, d], i) => {
       const y = 1.95 + i * 1.0;
       card(s, 6.2, y, 6.53, 0.85);
@@ -681,7 +715,7 @@ async function build() {
     shot(s, "composer-samples", M, 1.35, 5.2, 5.3);
     const items = [
       ["Samples", "Pick the sample sets you emailed. The company moves to Samples sent and the samples follow-up starts by itself."],
-      ["Note", "Press O. Anything worth remembering that is not a call, email or text."],
+      ["Note", "Press O. A fact worth keeping that is not a touch. A note never moves the next step."],
       ["Meeting", "A video or in-person meeting with the client."],
       ["Timeline filters", "All, Calls, Emails, Notes, System. The newest is on top, grouped by shift day."],
       ["Redline", "An orange note from a manager, pinned at the top of its day. Read it before your next call."],
@@ -737,7 +771,7 @@ async function build() {
       ["Press D, or click Record plans", "On any company, at any lead stage."],
       ["Job name", "Use the project name on the plans, like Harbor Point Medical Office."],
       ["Campaign and drawings link", "Estimating or Design, and where the files are."],
-      ["Bid due", "The client's bid deadline. Tick No bid date only if there truly is none."],
+      ["Bid due", "The client's bid deadline. Design jobs ask the project city, state and design questions instead."],
       ["Next step on this job", "Usually: review the plans and send a price, tomorrow."],
     ], { gap: 0.14, size: 15, sub: 13 });
     tip(s, 4.8, 5.85, 7.93, 0.75, "The bid date drives everything:", "Bids due soon, Day before bid, and the warnings when delivery is too close.");
@@ -769,7 +803,7 @@ async function build() {
       T(s, t, { x: 6.85, y, w: 2.3, h: 0.68, fontSize: 14, bold: true, valign: "middle" });
       T(s, d, { x: 9.15, y, w: 3.45, h: 0.68, fontSize: 12.5, valign: "middle", color: C.accent5 });
     });
-    tip(s, 6.6, 5.2, 6.13, 1.3, "Pay after preview?", "When the preview goes out, press M and Mark the preview delivered. That starts the payment chase: an email on day 2, then calls.");
+    tip(s, 6.6, 5.2, 6.13, 1.3, "Pay after preview?", "When the preview goes out, press M and Mark it delivered (today or earlier). Paid on the spot? Tick Payment already received on the Won form.");
     s.addNotes("Won means the client said yes to the price; it is milestone 4. The amount defaults to the price sent. Pick the payment terms the client agreed. For pay after preview, mark it delivered on the day the preview goes out, which starts the payment chase.");
   }
   {
@@ -777,8 +811,8 @@ async function build() {
     shot(s, "dlg-record-payment", M, 1.35, 5.2, 4.3);
     steps(s, 6.2, 1.45, 6.53, [
       ["Press M on the ladder, or click Record payment", null],
-      ["Amount received, in USD", "Only what actually arrived. Part payments are fine."],
-      ["Received on", "The day the money arrived."],
+      ["Amount received, in USD", "Only what arrived. Part payments are fine; more than is owed is refused."],
+      ["Received on", "The day the money arrived. Never a future day."],
       ["Method", "Payoneer, Stripe or Other."],
     ], { gap: 0.22 });
     card(s, 6.2, 4.4, 6.53, 1.85, { fill: HEX.greenTint });
@@ -805,8 +839,8 @@ async function build() {
       ["Company name first", "The duplicate check runs while you type."],
       ["The decision maker", "First and last name, title, and an email or a phone. Name and one contact are required."],
       ["Trades, city and state, type, source, campaigns", "Pick from the lists. State sets the time zone."],
-      ["Samples sent now?", "Ticked by default. Pick the sample sets you emailed."],
-      ["Next follow-up", "Filled in for you: a call in 2 days. Choose the client's time zone and check the purpose."],
+      ["Samples sent now?", "Ticked by default. Pick at least one sample set you emailed."],
+      ["Next follow-up", "Filled in: a call in 2 days, or the next working day without samples. Check the time zone and purpose."],
       ["Create prospect", "The company page opens, ready for your first log."],
     ], { gap: 0.12, size: 15, sub: 13 });
     s.addNotes("Add the prospect the moment they agree to samples, ideally while still on the call. The form is a side panel so you do not lose your place. With samples ticked, the company starts at Samples sent and the samples follow-up begins: a call in two days.");
@@ -828,7 +862,7 @@ async function build() {
   {
     const s = content("The Companies list");
     const b = shot(s, "companies", M, 1.35, 8.0, 5.0);
-    pin(s, b, 0.12, 0.25, 1); pin(s, b, 0.6, 0.25, 2); pin(s, b, 0.78, 0.25, 3); pin(s, b, 0.93, 0.25, 4); pin(s, b, 0.88, 0.17, 5);
+    pin(s, b, 0.12, 0.25, 1); pin(s, b, 0.615, 0.25, 2); pin(s, b, 0.85, 0.195, 3); pin(s, b, 1.015, 0.25, 4); pin(s, b, 1.015, 0.168, 5);
     legend(s, 8.95, 1.4, 3.78, [
       ["View", "My companies, All companies, Pool, Clients, Not a fit, Recently added, No next step."],
       ["Search", "Filter the list by name."],
@@ -842,7 +876,7 @@ async function build() {
   {
     const s = content("Pipeline");
     const b = shot(s, "pipeline", M, 1.35, 8.0, 5.0);
-    pin(s, b, 0.2, 0.2, 1); pin(s, b, 0.2, 0.33, 2); pin(s, b, 0.2, 0.47, 3); pin(s, b, 0.6, 0.47, 4); pin(s, b, 0.84, 0.15, 5);
+    pin(s, b, 0.155, 0.22, 1); pin(s, b, 0.155, 0.334, 2); pin(s, b, 0.155, 0.48, 3); pin(s, b, 0.415, 0.425, 4); pin(s, b, 0.84, 0.15, 5);
     legend(s, 8.95, 1.4, 3.78, [
       ["Leads by stage", "Count, overdue and oldest touch. Click a stage to list its companies."],
       ["The list", "Company, contact, last touch, next step."],
@@ -875,10 +909,10 @@ async function build() {
     let cx = keys(s, ["Ctrl K"], M, 3.6, { h: 0.42, size: 15 }); cx = keys(s, ["or"], cx, 3.6, { h: 0.42 }); keys(s, ["/"], cx, 3.6, { h: 0.42, size: 15 });
     T(s, "opens search from anywhere.", { x: M, y: 4.15, w: 6, h: 0.35, fontSize: 15, color: C.accent5 });
     T(s, "What you can type", { x: 7.3, y: 1.45, w: 5.4, h: 0.4, fontSize: 17, bold: true });
-    bullets(s, ["A company or contact name: Riley", "A reference: EP-0001 or D-0002", "Part of a phone number: 555 0142", "An email address", "A page: Pipeline, Templates"], { x: 7.3, y: 1.95, w: 5.43, h: 2.4, fontSize: 15 });
+    bullets(s, ["A company or contact name: Riley", "A reference: EP-0001 or D-0002", "Part of a phone number: 555 0142", "An email address, or a dialer capture", "A page: Pipeline, Dialer mode"], { x: 7.3, y: 1.95, w: 5.43, h: 2.4, fontSize: 15 });
     T(s, "Results show the owner and the stage. Use the arrow keys and Enter.", { x: 7.3, y: 4.45, w: 5.4, h: 0.6, fontSize: 14, color: C.accent5 });
     tip(s, M, 5.4, 12.13, 0.8, "A client calls back?", "Ctrl K, type the last four digits of their number, Enter. You are on their page before they finish saying hello.");
-    s.addNotes("Search is the fastest way around. A contact result opens a small card with a button to open the company; a company result opens the company page directly. The phone search is the trick worth showing: inbound calls can be found by the last digits.");
+    s.addNotes("Search is the fastest way around. Companies, contacts and jobs all open the company page; a dialer capture opens Dialer mode on that capture. The phone search is the trick worth showing: inbound calls can be found by the last digits.");
   }
   {
     const s = content("Templates, Inbox and Settings");
@@ -888,9 +922,9 @@ async function build() {
     T(s, "Inbox and the bell", { x: 7.5, y: 3.0, w: 5.2, h: 0.4, fontSize: 17, bold: true });
     T(s, "Ownership answers, redlines and alerts meant for you. The bell shows how many are new.", { x: 7.5, y: 3.45, w: 5.23, h: 0.8, fontSize: 14, color: C.accent5 });
     T(s, "Settings", { x: 7.5, y: 4.4, w: 5.2, h: 0.4, fontSize: 17, bold: true });
-    T(s, "Your calling name (the name clients hear and see), row spacing, and Sign out.", { x: 7.5, y: 4.85, w: 5.23, h: 0.8, fontSize: 14, color: C.accent5 });
+    T(s, "Your email and calling name (the name clients hear; only Ali changes it), and Sign out.", { x: 7.5, y: 4.85, w: 5.23, h: 0.8, fontSize: 14, color: C.accent5 });
     tip(s, M, 5.85, 12.13, 0.7, "Shared PC?", "Always Sign out from Settings at the end of your shift.", { tone: "blue" });
-    s.addNotes("Templates are the house wording, written to the copy standards. The Contractor opening is the call script. Check each BDE's calling name in Settings on day one, because it goes into every template and signature.");
+    s.addNotes("Templates are the house wording, written to the copy standards. The Contractor opening is the call script. Ali sets each BDE's calling name, because it goes into every template and signature; BDEs see it in Settings but cannot change it.");
   }
 
   // ---- 7 Good habits ----
@@ -931,8 +965,8 @@ async function build() {
     const s = content("Daily checklist");
     const cols = [
       ["Start of shift", ["Sign in. Enable reminders if asked.", "Fix Needs a next step.", "Check Bids due soon: any No price yet?", "Look at Overdue and plan the order.", "Check your inbox and any redlines."]],
-      ["During the shift", ["Focus mode on Callable now.", "Log every touch right after it happens.", "Add prospects with N while still on the call.", "Record plans the moment drawings arrive.", "Record payments as soon as they land."]],
-      ["End of shift", ["Overdue at zero.", "Every call, email and text logged.", "Every open company and job has a next step.", "Timed callbacks for tomorrow set in their time.", "Sign out if the PC is shared."]],
+      ["During the shift", ["Follow-up mode (U) on Callable now.", "Log every touch right after it happens.", "Dialer calls: capture in Dialer mode (F).", "Record plans the moment drawings arrive.", "Record payments as soon as they land."]],
+      ["End of shift", ["Overdue at zero.", "Every call, email and text logged.", "Dialer leads sorted: none 2 days old.", "Timed callbacks for tomorrow set in their time.", "Sign out if the PC is shared."]],
     ];
     cols.forEach(([t, list], i) => {
       const x = M + i * 4.1;
@@ -948,7 +982,7 @@ async function build() {
   {
     const s = content("When something goes wrong");
     const faq = [
-      ["My sign-in link does not work", "It expired or was already used. Ask Ali for a new one."],
+      ["My sign-in link does not work", "It expired or was already used. Ask your admin for a new sign-in link."],
       ["I cannot edit a company", "Another BDE owns it. Click Ask for it."],
       ["Log and schedule will not save", "The next step is missing or the date is red. Fix it, then Ctrl Enter."],
       ["I moved a job too far", "BDEs cannot move a job backwards. Ask your manager."],
@@ -986,37 +1020,38 @@ async function build() {
       ["Move a lead", "Open Cobalt Mechanical. Log 1 Connected, choose Awaiting project, type a job and mon.", "1 min"],
       ["Take a job to paid", "On Ridgeline: M to Mark won, M to Mark delivered, M to Record payment of 450.", "2 min"],
       ["Lose a job well", "Mark Lakeview Addition lost, pick a reason, give the company its next step.", "1 min"],
-      ["Run a focus session", "F on Today. Clear three follow-ups without the mouse.", "3 min"],
+      ["Run a follow-up session", "U on Today. Clear three follow-ups without the mouse.", "3 min"],
+      ["Capture and convert", "F, Tab twice, a phone number, Enter. Then J, Enter, pick a sample set, Create prospect.", "1 min"],
+      ["Keep the next step", "Press O on a company, write a note, Save note. The next step does not change.", "30 s"],
     ];
     drills.forEach(([t, d, time], i) => {
       const col = i % 2, row = Math.floor(i / 2);
-      const x = M + col * 6.15, y = 1.95 + row * 1.5;
-      card(s, x, y, 5.95, 1.32);
-      badge(s, x + 0.25, y + 0.25, i + 1, { d: 0.4, size: 14 });
-      T(s, t, { x: x + 0.8, y: y + 0.2, w: 4.0, h: 0.4, fontSize: 16, bold: true });
-      T(s, time, { x: x + 4.85, y: y + 0.2, w: 0.85, h: 0.4, fontSize: 14, bold: true, color: C.accent1, align: "right" });
-      T(s, d, { x: x + 0.8, y: y + 0.62, w: 4.9, h: 0.65, fontSize: 13, color: C.accent5 });
+      const x = M + col * 6.15, y = 1.9 + row * 1.15;
+      card(s, x, y, 5.95, 1.03);
+      badge(s, x + 0.25, y + 0.2, i + 1, { d: 0.4, size: 14 });
+      T(s, t, { x: x + 0.8, y: y + 0.14, w: 4.0, h: 0.4, fontSize: 16, bold: true });
+      T(s, time, { x: x + 4.85, y: y + 0.14, w: 0.85, h: 0.4, fontSize: 14, bold: true, color: C.accent1, align: "right" });
+      T(s, d, { x: x + 0.8, y: y + 0.52, w: 4.9, h: 0.46, fontSize: 12.5, color: C.accent5 });
     });
     s.addNotes("Run these with each BDE, timing the first two. The demo is on Ali's PC: double-click Open CRM in browser. Anything changed in the demo stays in that browser only, so it is safe to experiment. Repeat drill 1 until everyone is under 10 seconds.");
   }
   {
     const s = content("Keyboard quick reference");
     const groups = [
-      ["Anywhere", [[["Ctrl K"], "Search or jump to"], [["/"], "Search"], [["N"], "New prospect"], [["F"], "Focus mode"], [["G", "T"], "Today"], [["G", "P"], "Pipeline"], [["G", "C"], "Companies"], [["G", "D"], "Deals"], [["G", "I"], "Inbox"], [["?"], "All shortcuts"], [["Esc"], "Close a dialog"]]],
-      ["On Today", [[["J", "K"], "Move down and up"], [["Enter"], "Open the company"], [["L"], "Log"], [["Shift S"], "Snooze"], [["X"], "Select"]]],
-      ["On a company", [[["L"], "Call"], [["E"], "Email"], [["X"], "Text"], [["O"], "Note"], [["1", "to", "7"], "Call outcome"], [["S"], "Jump to next step"], [["Shift S"], "Snooze"], [["Ctrl Enter"], "Log and schedule"], [["D"], "Record plans"], [["M"], "Next stage"], [["["], "Fold left column"]]],
+      ["Anywhere", M, 1.35, [[["Ctrl K"], "Search or jump to"], [["/"], "Search"], [["N"], "New prospect"], [["F"], "Dialer mode"], [["U"], "Follow-up mode"], [["G", "T"], "Today"], [["G", "P"], "Pipeline"], [["G", "C"], "Companies"], [["G", "D"], "Deals"], [["G", "I"], "Inbox"], [["?"], "All shortcuts"], [["Esc"], "Close a dialog"]]],
+      ["On Today", 4.75, 1.35, [[["J", "K"], "Move down and up"], [["Enter"], "Open the company"], [["L"], "Log"], [["Shift S"], "Snooze"], [["X"], "Select"]]],
+      ["In Dialer mode", 4.75, 4.15, [[["Enter"], "Save the capture"], [["J", "K"], "Move in the list"], [["E"], "Edit"], [["Shift D"], "Drop"], [["C"], "Back to the capture bar"]]],
+      ["On a company", 8.85, 1.35, [[["L"], "Call"], [["E"], "Email"], [["X"], "Text"], [["O"], "Note"], [["1", "to", "7"], "Call outcome"], [["S"], "Jump to next step"], [["Shift S"], "Snooze"], [["Ctrl Enter"], "Log and schedule"], [["D"], "Record plans"], [["M"], "Next stage"], [["["], "Fold left column"]]],
     ];
-    const xs = [M, 4.75, 8.85], ws = [3.9, 3.9, 3.9];
-    groups.forEach(([t, list], g) => {
-      const x = xs[g];
-      T(s, t, { x, y: 1.35, w: ws[g], h: 0.4, fontSize: 17, bold: true, color: C.accent1 });
+    groups.forEach(([t, x, y0, list]) => {
+      T(s, t, { x, y: y0, w: 3.9, h: 0.4, fontSize: 17, bold: true, color: C.accent1 });
       list.forEach(([k, d], i) => {
-        const y = 1.85 + i * 0.44;
+        const y = y0 + 0.48 + i * 0.4;
         keys(s, k, x, y, { h: 0.3, size: 11 });
         T(s, d, { x: x + 1.55, y, w: 2.4, h: 0.3, fontSize: 13, valign: "middle" });
       });
     });
-    s.addNotes("Print this one too. Nobody learns all of it at once. Week one: Ctrl K, L, 1 to 7, Ctrl Enter, F. Week two: J and K on Today, D and M on a company.");
+    s.addNotes("Print this one too. Nobody learns all of it at once. Week one: Ctrl K, L, 1 to 7, Ctrl Enter, F for Dialer mode, U for Follow-up mode. Week two: J and K on Today, D and M on a company.");
   }
   {
     const s = pres.addSlide({ masterName: "Title", sectionTitle: section });

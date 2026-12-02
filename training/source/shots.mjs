@@ -56,21 +56,38 @@ const shots = {
     await wait(300);
     return page;
   },
-  async "focus"() {
+  // Follow-up mode (the old Focus mode, decision 67) opens with U.
+  async "followup"() {
     const { page } = await open("#today");
     await page.getByRole("heading", { name: /Your queue/ }).waitFor();
-    await page.keyboard.press("f");
+    await page.keyboard.press("u");
+    await page.locator(".focusRecord h2").waitFor();
     await wait(800);
     return page;
   },
-  async "focus-snooze"() {
+  // Dialer mode (decision 52): the list, and a capture being typed that matches a company in the CRM.
+  async "dialer"() {
     const { page } = await open("#today");
     await page.getByRole("heading", { name: /Your queue/ }).waitFor();
     await page.keyboard.press("f");
-    await wait(800);
-    await page.keyboard.press("Shift+s");
+    await page.getByText("Rick Alvarez").first().waitFor();
+    const bar = page.getByRole("form", { name: "New capture" });
+    await bar.getByLabel("Name", { exact: true }).fill("Steve Hale");
+    await bar.getByLabel("Company", { exact: true }).fill("Hale Roofing");
+    await bar.getByLabel("Phone", { exact: true }).fill("615 555 0142");
+    await bar.getByLabel("Note").fill("has 3 bids out, call Thu");
+    await page.locator(".capMatch").waitFor();
     await wait(500);
     return page;
+  },
+  async "dialer-convert"() {
+    const { page } = await open("#dialer-mode", { height: 1500 });
+    await page.getByText("Rick Alvarez").first().waitFor();
+    await page.getByRole("button", { name: "Create prospect from Rick Alvarez" }).click();
+    const dialog = page.getByRole("dialog", { name: "New prospect" });
+    await dialog.waitFor();
+    await wait(500);
+    return { page, el: dialog };
   },
   async "record"() {
     const { page } = await open(RIDGE);
