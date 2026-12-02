@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialer mode · Estipro CRM mockup v3</title>
+<link rel="icon" href="../reference/assets/brand/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../reference/css/drawing-set.css">
+<link rel="stylesheet" href="../reference-v2/css/v2.css">
+<link rel="stylesheet" href="css/clean.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-arrow-right" viewBox="0 0 256 256"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 256 256"><path d="M198,64V168a6,6,0,0,1-12,0V78.48L68.24,196.24a6,6,0,0,1-8.48-8.48L177.52,70H88a6,6,0,0,1,0-12H192A6,6,0,0,1,198,64Z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 256 256"><path d="M220.07,176.94C214.41,167.2,206,139.73,206,104a78,78,0,1,0-156,0c0,35.74-8.42,63.2-14.08,72.94A14,14,0,0,0,48,198H90.48a38,38,0,0,0,75,0H208a14,14,0,0,0,12.06-21.06ZM128,218a26,26,0,0,1-25.29-20h50.58A26,26,0,0,1,128,218Zm81.71-33a1.9,1.9,0,0,1-1.7,1H48a1.9,1.9,0,0,1-1.7-1,2,2,0,0,1,0-2C53.87,170,62,139.69,62,104a66,66,0,1,1,132,0c0,35.68,8.14,65.95,15.71,79A2,2,0,0,1,209.71,185Z"/></symbol>
+<symbol id="i-buildings" viewBox="0 0 256 256"><path d="M240,210H222V96a14,14,0,0,0-14-14H142V32a14,14,0,0,0-21.77-11.64l-80,53.33A14,14,0,0,0,34,85.34V210H16a6,6,0,0,0,0,12H240a6,6,0,0,0,0-12ZM208,94a2,2,0,0,1,2,2V210H142V94ZM46,85.34a2,2,0,0,1,.89-1.66l80-53.34A2,2,0,0,1,130,32V210H46ZM110,112v16a6,6,0,0,1-12,0V112a6,6,0,0,1,12,0Zm-32,0v16a6,6,0,0,1-12,0V112a6,6,0,0,1,12,0Zm0,56v16a6,6,0,0,1-12,0V168a6,6,0,0,1,12,0Zm32,0v16a6,6,0,0,1-12,0V168a6,6,0,0,1,12,0Z"/></symbol>
+<symbol id="i-calendar-blank" viewBox="0 0 256 256"><path d="M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Z"/></symbol>
+<symbol id="i-calendar-check" viewBox="0 0 256 256"><path d="M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Zm-39.76-86.24a6,6,0,0,1,0,8.48l-48,48a6,6,0,0,1-8.48,0l-24-24a6,6,0,0,1,8.48-8.48L116,167.51l43.76-43.75A6,6,0,0,1,168.24,123.76Z"/></symbol>
+<symbol id="i-caret-down" viewBox="0 0 256 256"><path d="M212.24,100.24l-80,80a6,6,0,0,1-8.48,0l-80-80a6,6,0,0,1,8.48-8.48L128,167.51l75.76-75.75a6,6,0,0,1,8.48,8.48Z"/></symbol>
+<symbol id="i-caret-right" viewBox="0 0 256 256"><path d="M180.24,132.24l-80,80a6,6,0,0,1-8.48-8.48L167.51,128,91.76,52.24a6,6,0,0,1,8.48-8.48l80,80A6,6,0,0,1,180.24,132.24Z"/></symbol>
+<symbol id="i-chart-line" viewBox="0 0 256 256"><path d="M230,208a6,6,0,0,1-6,6H32a6,6,0,0,1-6-6V48a6,6,0,0,1,12,0v98.78l54.05-47.3a6,6,0,0,1,7.55-.28l60.11,45.08,60.34-52.8a6,6,0,0,1,7.9,9l-64,56a6,6,0,0,1-7.55.28L96.29,111.72,38,162.72V202H224A6,6,0,0,1,230,208Z"/></symbol>
+<symbol id="i-chat-circle" viewBox="0 0 256 256"><path d="M128,26A102,102,0,0,0,38.35,176.69L26.73,211.56a14,14,0,0,0,17.71,17.71l34.87-11.62A102,102,0,1,0,128,26Zm0,192a90,90,0,0,1-45.06-12.08,6.09,6.09,0,0,0-3-.81,6.2,6.2,0,0,0-1.9.31L40.65,217.88a2,2,0,0,1-2.53-2.53L50.58,178a6,6,0,0,0-.5-4.91A90,90,0,1,1,128,218Z"/></symbol>
+<symbol id="i-chat-text" viewBox="0 0 256 256"><path d="M216,50H40A14,14,0,0,0,26,64V224a13.88,13.88,0,0,0,8.09,12.69A14.11,14.11,0,0,0,40,238a13.87,13.87,0,0,0,9-3.31l.06-.05L82.23,206H216a14,14,0,0,0,14-14V64A14,14,0,0,0,216,50Zm2,142a2,2,0,0,1-2,2H80a6,6,0,0,0-3.92,1.46L41.26,225.53A2,2,0,0,1,38,224V64a2,2,0,0,1,2-2H216a2,2,0,0,1,2,2Zm-52-80a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,112Zm0,32a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,144Z"/></symbol>
+<symbol id="i-check" viewBox="0 0 256 256"><path d="M228.24,76.24l-128,128a6,6,0,0,1-8.48,0l-56-56a6,6,0,0,1,8.48-8.48L96,191.51,219.76,67.76a6,6,0,0,1,8.48,8.48Z"/></symbol>
+<symbol id="i-crosshair" viewBox="0 0 256 256"><path d="M232,122H221.8A94.13,94.13,0,0,0,134,34.2V24a6,6,0,0,0-12,0V34.2A94.13,94.13,0,0,0,34.2,122H24a6,6,0,0,0,0,12H34.2A94.13,94.13,0,0,0,122,221.8V232a6,6,0,0,0,12,0V221.8A94.13,94.13,0,0,0,221.8,134H232a6,6,0,0,0,0-12Zm-98,87.76V200a6,6,0,0,0-12,0v9.76A82.09,82.09,0,0,1,46.24,134H56a6,6,0,0,0,0-12H46.24A82.09,82.09,0,0,1,122,46.24V56a6,6,0,0,0,12,0V46.24A82.09,82.09,0,0,1,209.76,122H200a6,6,0,0,0,0,12h9.76A82.09,82.09,0,0,1,134,209.76ZM128,90a38,38,0,1,0,38,38A38,38,0,0,0,128,90Zm0,64a26,26,0,1,1,26-26A26,26,0,0,1,128,154Z"/></symbol>
+<symbol id="i-dots-three" viewBox="0 0 256 256"><path d="M138,128a10,10,0,1,1-10-10A10,10,0,0,1,138,128ZM60,118a10,10,0,1,0,10,10A10,10,0,0,0,60,118Zm136,0a10,10,0,1,0,10,10A10,10,0,0,0,196,118Z"/></symbol>
+<symbol id="i-envelope-simple" viewBox="0 0 256 256"><path d="M224,50H32a6,6,0,0,0-6,6V192a14,14,0,0,0,14,14H216a14,14,0,0,0,14-14V56A6,6,0,0,0,224,50ZM208.58,62,128,135.86,47.42,62ZM216,194H40a2,2,0,0,1-2-2V69.64l86,78.78a6,6,0,0,0,8.1,0L218,69.64V192A2,2,0,0,1,216,194Z"/></symbol>
+<symbol id="i-file-text" viewBox="0 0 256 256"><path d="M212.24,83.76l-56-56A6,6,0,0,0,152,26H56A14,14,0,0,0,42,40V216a14,14,0,0,0,14,14H200a14,14,0,0,0,14-14V88A6,6,0,0,0,212.24,83.76ZM158,46.48,193.52,82H158ZM200,218H56a2,2,0,0,1-2-2V40a2,2,0,0,1,2-2h90V88a6,6,0,0,0,6,6h50V216A2,2,0,0,1,200,218Zm-34-82a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,136Zm0,32a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,168Z"/></symbol>
+<symbol id="i-gear-six" viewBox="0 0 256 256"><path d="M128,82a46,46,0,1,0,46,46A46.06,46.06,0,0,0,128,82Zm0,80a34,34,0,1,1,34-34A34,34,0,0,1,128,162Zm108-54.4a6,6,0,0,0-2.92-4L202.64,86.22l-.42-.71L202.1,51.2A6,6,0,0,0,200,46.64a110.12,110.12,0,0,0-36.07-20.31,6,6,0,0,0-4.84.45L128.46,43.86h-1L96.91,26.76a6,6,0,0,0-4.86-.44A109.92,109.92,0,0,0,56,46.68a6,6,0,0,0-2.12,4.55l-.16,34.34c-.14.23-.28.47-.41.71L22.91,103.57A6,6,0,0,0,20,107.62a104.81,104.81,0,0,0,0,40.78,6,6,0,0,0,2.92,4l30.42,17.33.42.71.12,34.31A6,6,0,0,0,56,209.36a110.12,110.12,0,0,0,36.07,20.31,6,6,0,0,0,4.84-.45l30.61-17.08h1l30.56,17.1A6.09,6.09,0,0,0,162,230a5.83,5.83,0,0,0,1.93-.32,109.92,109.92,0,0,0,36-20.36,6,6,0,0,0,2.12-4.55l.16-34.34c.14-.23.28-.47.41-.71l30.42-17.29a6,6,0,0,0,2.92-4.05A104.81,104.81,0,0,0,236,107.6Zm-11.25,35.79L195.32,160.1a6.07,6.07,0,0,0-2.28,2.3c-.59,1-1.21,2.11-1.86,3.14a6,6,0,0,0-.91,3.16l-.16,33.21a98.15,98.15,0,0,1-27.52,15.53L133,200.88a6,6,0,0,0-2.93-.77h-.14c-1.24,0-2.5,0-3.74,0a6,6,0,0,0-3.07.76L93.45,217.43a98,98,0,0,1-27.56-15.49l-.12-33.17a6,6,0,0,0-.91-3.16c-.64-1-1.27-2.08-1.86-3.14a6,6,0,0,0-2.27-2.3L31.3,143.4a93,93,0,0,1,0-30.79L60.68,95.9A6.07,6.07,0,0,0,63,93.6c.59-1,1.21-2.11,1.86-3.14a6,6,0,0,0,.91-3.16l.16-33.21A98.15,98.15,0,0,1,93.41,38.56L123,55.12a5.81,5.81,0,0,0,3.07.76c1.24,0,2.5,0,3.74,0a6,6,0,0,0,3.07-.76l29.65-16.56a98,98,0,0,1,27.56,15.49l.12,33.17a6,6,0,0,0,.91,3.16c.64,1,1.27,2.08,1.86,3.14a6,6,0,0,0,2.27,2.3L224.7,112.6A93,93,0,0,1,224.73,143.39Z"/></symbol>
+<symbol id="i-kanban" viewBox="0 0 256 256"><path d="M216,50H40a6,6,0,0,0-6,6V208a14,14,0,0,0,14,14H88a14,14,0,0,0,14-14V158h52v18a14,14,0,0,0,14,14h40a14,14,0,0,0,14-14V56A6,6,0,0,0,216,50Zm-6,64H166V62h44ZM90,62v52H46V62Zm0,146a2,2,0,0,1-2,2H48a2,2,0,0,1-2-2V126H90Zm12-62V62h52v84Zm106,32H168a2,2,0,0,1-2-2V126h44v50A2,2,0,0,1,208,178Z"/></symbol>
+<symbol id="i-magnifying-glass" viewBox="0 0 256 256"><path d="M228.24,219.76l-51.38-51.38a86.15,86.15,0,1,0-8.48,8.48l51.38,51.38a6,6,0,0,0,8.48-8.48ZM38,112a74,74,0,1,1,74,74A74.09,74.09,0,0,1,38,112Z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 256 256"><path d="M232.13,143.64a6,6,0,0,0-6-1.49A90.07,90.07,0,0,1,113.86,29.85a6,6,0,0,0-7.49-7.48A102.88,102.88,0,0,0,54.48,58.68,102,102,0,0,0,197.32,201.52a102.88,102.88,0,0,0,36.31-51.89A6,6,0,0,0,232.13,143.64Zm-42,48.29a90,90,0,0,1-126-126A90.9,90.9,0,0,1,99.65,37.66,102.06,102.06,0,0,0,218.34,156.35,90.9,90.9,0,0,1,190.1,191.93Z"/></symbol>
+<symbol id="i-note-pencil" viewBox="0 0 256 256"><path d="M228.24,59.76l-32-32a6,6,0,0,0-8.48,0l-96,96A6,6,0,0,0,90,128v32a6,6,0,0,0,6,6h32a6,6,0,0,0,4.24-1.76l96-96A6,6,0,0,0,228.24,59.76ZM125.51,154H102V130.49l66-66L191.51,88ZM200,79.51,176.49,56,192,40.49,215.51,64ZM222,128v80a14,14,0,0,1-14,14H48a14,14,0,0,1-14-14V48A14,14,0,0,1,48,34h80a6,6,0,0,1,0,12H48a2,2,0,0,0-2,2V208a2,2,0,0,0,2,2H208a2,2,0,0,0,2-2V128a6,6,0,0,1,12,0Z"/></symbol>
+<symbol id="i-paperclip" viewBox="0 0 256 256"><path d="M208.25,123.76a6,6,0,0,1,0,8.49l-82.06,82a54,54,0,0,1-76.36-76.39L149.1,37.14a38,38,0,1,1,53.77,53.72L103.59,191.54a22,22,0,1,1-31.15-31.09l83.28-84.67a6,6,0,0,1,8.56,8.42L81,168.91a10,10,0,1,0,14.11,14.18L194.35,82.4a26,26,0,1,0-36.74-36.8L58.33,146.28a42,42,0,1,0,59.37,59.44l82.06-82A6,6,0,0,1,208.25,123.76Z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 256 256"><path d="M221.59,160.3l-47.24-21.17a14,14,0,0,0-13.28,1.22,4.81,4.81,0,0,0-.56.42l-24.69,21a1.88,1.88,0,0,1-1.68.06c-15.87-7.66-32.31-24-40-39.65a1.91,1.91,0,0,1,0-1.68l21.07-25a6.13,6.13,0,0,0,.42-.58,14,14,0,0,0,1.12-13.27L95.73,34.49a14,14,0,0,0-14.56-8.38A54.24,54.24,0,0,0,34,80c0,78.3,63.7,142,142,142a54.25,54.25,0,0,0,53.89-47.17A14,14,0,0,0,221.59,160.3ZM176,210C104.32,210,46,151.68,46,80A42.23,42.23,0,0,1,82.67,38h.23a2,2,0,0,1,1.84,1.31l21.1,47.11a2,2,0,0,1,0,1.67L84.73,113.15a4.73,4.73,0,0,0-.43.57,14,14,0,0,0-.91,13.73c8.87,18.16,27.17,36.32,45.53,45.19a14,14,0,0,0,13.77-1c.19-.13.38-.27.56-.42l24.68-21a1.92,1.92,0,0,1,1.6-.1l47.25,21.17a2,2,0,0,1,1.21,2A42.24,42.24,0,0,1,176,210Z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 256 256"><path d="M222,128a6,6,0,0,1-6,6H134v82a6,6,0,0,1-12,0V134H40a6,6,0,0,1,0-12h82V40a6,6,0,0,1,12,0v82h82A6,6,0,0,1,222,128Z"/></symbol>
+<symbol id="i-target" viewBox="0 0 256 256"><path d="M220.06,84a102.06,102.06,0,1,1-24.31-32.27l24-24a6,6,0,0,1,8.48,8.49l-96,96a6,6,0,1,1-8.48-8.49l29.39-29.4a42,42,0,1,0,16.78,31.24,6,6,0,1,1,12-.68A54,54,0,1,1,161.7,85.83l25.54-25.55a89.91,89.91,0,1,0,22,28.93A6,6,0,1,1,220.06,84Z"/></symbol>
+<symbol id="i-tray" viewBox="0 0 256 256"><path d="M208,34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H208a2,2,0,0,1,2,2V154H179.31a13.94,13.94,0,0,0-9.9,4.1L150.1,177.41a2,2,0,0,1-1.41.59H107.31a2,2,0,0,1-1.41-.58L86.59,158.1a13.94,13.94,0,0,0-9.9-4.1H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V166H76.69a2,2,0,0,1,1.41.58L97.41,185.9a13.94,13.94,0,0,0,9.9,4.1h41.38a13.94,13.94,0,0,0,9.9-4.1l19.31-19.31a2,2,0,0,1,1.41-.59H210v42A2,2,0,0,1,208,210Z"/></symbol>
+<symbol id="i-users-three" viewBox="0 0 256 256"><path d="M243.6,148.8a6,6,0,0,1-8.4-1.2A53.58,53.58,0,0,0,192,126a6,6,0,0,1,0-12,26,26,0,1,0-25.18-32.5,6,6,0,0,1-11.62-3,38,38,0,1,1,59.91,39.63A65.69,65.69,0,0,1,244.8,140.4,6,6,0,0,1,243.6,148.8ZM189.19,213a6,6,0,0,1-2.19,8.2,5.9,5.9,0,0,1-3,.81,6,6,0,0,1-5.2-3,59,59,0,0,0-101.62,0,6,6,0,1,1-10.38-6A70.1,70.1,0,0,1,103,182.55a46,46,0,1,1,50.1,0A70.1,70.1,0,0,1,189.19,213ZM128,178a34,34,0,1,0-34-34A34,34,0,0,0,128,178ZM70,120a6,6,0,0,0-6-6A26,26,0,1,1,89.18,81.49a6,6,0,1,0,11.62-3,38,38,0,1,0-59.91,39.63A65.69,65.69,0,0,0,11.2,140.4a6,6,0,1,0,9.6,7.2A53.58,53.58,0,0,1,64,126,6,6,0,0,0,70,120Z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 256 256"><path d="M216,34H88a6,6,0,0,0-6,6V82H40a6,6,0,0,0-6,6V216a6,6,0,0,0,6,6H168a6,6,0,0,0,6-6V174h42a6,6,0,0,0,6-6V40A6,6,0,0,0,216,34ZM162,210H46V94H162Zm48-48H174V88a6,6,0,0,0-6-6H94V46H210Z"/></symbol>
+<symbol id="i-pencil-simple" viewBox="0 0 256 256"><path d="M225.9,74.78,181.21,30.09a14,14,0,0,0-19.8,0L38.1,153.41a13.94,13.94,0,0,0-4.1,9.9V208a14,14,0,0,0,14,14H92.69a13.94,13.94,0,0,0,9.9-4.1L225.9,94.58a14,14,0,0,0,0-19.8ZM94.1,209.41a2,2,0,0,1-1.41.59H48a2,2,0,0,1-2-2V163.31a2,2,0,0,1,.59-1.41L136,72.48,183.51,120ZM217.41,86.1,192,111.51,144.49,64,169.9,38.58a2,2,0,0,1,2.83,0l44.68,44.69a2,2,0,0,1,0,2.83Z"/></symbol>
+<symbol id="i-x" viewBox="0 0 256 256"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></symbol>
+<symbol id="i-warning-circle" viewBox="0 0 256 256"><path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218Zm-6-82V80a6,6,0,0,1,12,0v56a6,6,0,0,1-12,0Zm16,36a10,10,0,1,1-10-10A10,10,0,0,1,138,172Z"/></symbol>
+<symbol id="i-arrow-counter-clockwise" viewBox="0 0 256 256"><path d="M222,128a94,94,0,0,1-92.74,94H128a93.43,93.43,0,0,1-64.5-25.65,6,6,0,1,1,8.24-8.72A82,82,0,1,0,70,70l-.19.19L39.44,98H72a6,6,0,0,1,0,12H24a6,6,0,0,1-6-6V56a6,6,0,0,1,12,0V90.34L61.63,61.4A94,94,0,0,1,222,128Z"/></symbol>
+<symbol id="i-headset" viewBox="0 0 256 256"><path d="M200.47,56.07A101.37,101.37,0,0,0,128.77,26H128A102,102,0,0,0,26,128v56a22,22,0,0,0,22,22H64a22,22,0,0,0,22-22V144a22,22,0,0,0-22-22H38.2A90,90,0,0,1,128,38h.68a89.71,89.71,0,0,1,89.13,84H192a22,22,0,0,0-22,22v40a22,22,0,0,0,22,22h26v2a26,26,0,0,1-26,26H136a6,6,0,0,0,0,12h56a38,38,0,0,0,38-38V128A101.44,101.44,0,0,0,200.47,56.07ZM64,134a10,10,0,0,1,10,10v40a10,10,0,0,1-10,10H48a10,10,0,0,1-10-10V134Zm118,50V144a10,10,0,0,1,10-10h26v60H192A10,10,0,0,1,182,184Z"/></symbol>
+<symbol id="i-user-plus" viewBox="0 0 256 256"><path d="M254,136a6,6,0,0,1-6,6H230v18a6,6,0,0,1-12,0V142H200a6,6,0,0,1,0-12h18V112a6,6,0,0,1,12,0v18h18A6,6,0,0,1,254,136Zm-57.41,60.14a6,6,0,1,1-9.18,7.72C166.9,179.45,138.69,166,108,166s-58.89,13.45-79.41,37.86a6,6,0,0,1-9.18-7.72C35.14,177.41,55,164.48,77,158.25a66,66,0,1,1,62,0C161,164.48,180.86,177.41,196.59,196.14ZM108,154a54,54,0,1,0-54-54A54.06,54.06,0,0,0,108,154Z"/></symbol>
+</svg>
+<style>
+/* Dialer mode mockup (Stage 6D, decision 52). Page styles only; the app rebuilds them from tokens. */
+.cap { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--lift); padding: 14px 16px 12px; }
+.cap-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.cap-h h2 { font: 700 16px/22px var(--font-display); }
+.cap-h .when { margin-left: auto; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.cap-row { display: grid; grid-template-columns: 1.05fr 1.15fr 0.95fr 1.25fr 1.9fr auto; gap: 8px; align-items: end; }
+.cap-row label { display: block; font: 600 11px/14px var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 5px; }
+.cap-row label em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--ink-4); margin-left: 4px; }
+.inp { height: 34px; display: flex; align-items: center; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); font-size: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; }
+.inp .ph { color: var(--ink-4); }
+.inp.focus { outline: 2px solid var(--blue); outline-offset: -1px; border-color: var(--blue); }
+.inp .caret { display: inline-block; width: 1px; height: 17px; background: var(--ink); margin-left: 1px; vertical-align: -3px; }
+.inp .cnt { margin-left: auto; padding-left: 8px; font-size: 11.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+.cap-save { height: 34px; }
+.cap-foot { display: flex; align-items: center; gap: 14px; margin-top: 9px; font-size: 12.5px; color: var(--ink-3); }
+.cap-foot .end { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+.cap-foot .kbd { font-size: 10.5px; }
+.match { margin-top: 10px; border-radius: var(--radius-sm); background: var(--redline-tint); box-shadow: inset 2px 0 0 var(--redline); padding: 7px 12px; font-size: 13px; color: var(--ink); display: grid; gap: 3px; }
+.match div { display: flex; align-items: center; gap: 8px; }
+.match svg { color: var(--redline-ink); flex: none; }
+.match a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.match .ref { font-size: 10.5px; padding: 1px 5px; }
+
+.dl-head { display: flex; align-items: center; gap: 16px; margin-top: 26px; border-bottom: 1px solid var(--rule); }
+.dl-head h2 { font: 700 16px/22px var(--font-display); padding-bottom: 10px; }
+.tabs { display: flex; gap: 18px; margin-left: 10px; }
+.tabs a { position: relative; padding: 0 0 10px; font-weight: 500; color: var(--ink-3); }
+.tabs a b { font-weight: 500; color: var(--ink-4); margin-left: 5px; font-variant-numeric: tabular-nums; }
+.tabs a.on { color: var(--ink); font-weight: 600; }
+.tabs a.on b { color: var(--ink-2); }
+.tabs a.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--blue); }
+.dl-head .end { margin-left: auto; padding-bottom: 8px; font-size: 12.5px; color: var(--ink-3); display: flex; gap: 10px; align-items: center; }
+
+.day { display: flex; align-items: baseline; gap: 8px; padding: 14px 0 6px; font: 600 11.5px/14px var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+.day b { color: var(--ink); }
+.dl { border-top: 1px solid var(--rule); }
+.dl-row { display: grid; grid-template-columns: 66px minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.45fr) 118px 60px 246px; gap: 14px; align-items: center; min-height: 52px; padding: 6px 12px 6px 10px; border-bottom: 1px solid var(--rule); position: relative; }
+.dl-row:hover { background: var(--wash); }
+.dl-row.is-sel { background: var(--blue-tint); }
+.dl-row.is-sel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--blue); }
+.dl-row.fresh { animation: none; box-shadow: inset 0 0 0 1px var(--ledger); }
+.dl-row .t { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; }
+.dl-row .who b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-row .who span { display: block; font-size: 12.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-row .who .none { color: var(--ink-4); }
+.ct2 { min-width: 0; display: grid; gap: 1px; }
+.em-cell { font-size: 12.5px; color: var(--ink-2); }
+.ph-cell, .em-cell { display: flex; line-height: 20px; align-items: center; gap: 6px; min-width: 0; font-variant-numeric: tabular-nums; }
+.ph-cell a, .em-cell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-cell a { color: var(--blue); }
+.mini { width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--ink-3); }
+.mini:hover { background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.mini svg { width: 14px; height: 14px; }
+.dl-row .note { font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-row .lt b { display: block; font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; }
+.dl-row .lt span { display: block; font-size: 12px; color: var(--ink-3); }
+.dl-row .lt.closed b { color: var(--ink-3); }
+.dl-row .age { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.dl-row .age.old { color: var(--overdue); font-weight: 600; }
+.acts { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+.acts .btn { height: 28px; padding: 0 10px; font-size: 13px; gap: 6px; }
+.acts .btn .kbd { font-size: 10px; }
+.acts .icon-btn { width: 28px; height: 28px; border-radius: var(--radius-sm); border: 1px solid var(--rule-strong); background: var(--sheet); display: inline-flex; align-items: center; justify-content: center; color: var(--ink-2); }
+.acts .icon-btn svg { width: 15px; height: 15px; }
+.keys { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: var(--ink-3); }
+.keys .kbd { font-size: 10px; margin-right: 4px; }
+.toast { position: fixed; left: 252px; bottom: 22px; z-index: 30; display: flex; align-items: center; gap: 14px; background: var(--navy); color: #FFFFFF; border-radius: var(--radius-sm); padding: 9px 12px 9px 14px; font-size: 13.5px; box-shadow: 0 8px 24px rgba(10, 31, 51, 0.12); }
+.toast a { color: #FFFFFF; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.toast small { color: #9FB0C4; font-variant-numeric: tabular-nums; }
+.topbar .count { margin-left: 8px; font-size: 13px; color: var(--ink-3); }
+
+/* ---------- 480 px: the CRM snapped beside the dialer ---------- */
+@media (max-width: 760px) {
+  .side { display: none; }
+  .app { grid-template-columns: 1fr !important; display: block; }
+  .main { margin-left: 0 !important; }
+  .topbar { padding: 0 14px; gap: 8px; height: 52px; }
+  .topbar .search, .topbar .btn-line, .topbar .sub { display: none; }
+  .topbar .title h1 { font-size: 19px; }
+  .page { padding: 12px 12px 72px; }
+  .cap { padding: 10px 10px 9px; }
+  .cap-h { margin-bottom: 6px; }
+  .cap-h h2 { font-size: 14px; }
+  .cap-h .when { font-size: 11.5px; }
+  .cap-row { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .cap-row > div:nth-child(1), .cap-row > div:nth-child(2), .cap-row > div:nth-child(3) { grid-column: span 2; }
+  .cap-row > div:nth-child(4) { grid-column: span 2; }
+  .cap-row > div:nth-child(5) { grid-column: span 3; }
+  .cap-row > .cap-save { grid-column: span 1; padding: 0; justify-content: center; }
+  .cap-row > .cap-save .lbl-t, .cap-row > .cap-save .kbd { display: none; }
+  .cap-row label { font-size: 10px; margin-bottom: 3px; }
+  .inp { height: 32px; padding: 0 8px; font-size: 13.5px; }
+  .inp .cnt { display: none; }
+  .cap-foot { flex-wrap: wrap; gap: 4px 10px; font-size: 11.5px; }
+  .cap-foot .end { display: none; }
+  .match { font-size: 12.5px; padding: 6px 10px; }
+  .dl-head { margin-top: 16px; gap: 8px; }
+  .dl-head h2 { display: none; }
+  .tabs { margin-left: 0; gap: 14px; }
+  .dl-head .end { display: none; }
+  .day { padding: 10px 0 4px; }
+  .dl-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "who age acts" "ph ph acts"; gap: 2px 10px; padding: 8px 6px 8px 10px; }
+  .dl-row .t, .dl-row .em-cell, .dl-row .note, .dl-row .lt { display: none; }
+  .dl-row .ct2 { grid-area: ph; }
+  .dl-row .ph-cell.no-ph { display: none; }
+  .dl-row .em-cell.alt { display: flex; font-size: 13px; }
+  .dl-row .who { grid-area: who; }
+  .dl-row .ph-cell { font-size: 13px; }
+  .dl-row .age { grid-area: age; font-size: 12px; }
+  .dl-row .acts { grid-area: acts; gap: 4px; }
+  .dl-row .acts .btn { padding: 0 8px; }
+  .dl-row .acts .btn .lbl-t, .dl-row .acts .btn .kbd { display: none; }
+  .keys { display: none; }
+  .toast { left: 12px; right: 12px; bottom: 64px; }
+  .bottombar { display: flex !important; }
+}
+.bottombar { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 52px; background: var(--navy); z-index: 20; justify-content: space-around; align-items: center; }
+.bottombar a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; color: #C9D3DF; }
+.bottombar a.on { color: #FFFFFF; font-weight: 600; }
+.bottombar svg { width: 18px; height: 18px; }
+</style>
+<div class="app">
+<aside class="side"><div class="side-in">
+  <div class="brand"><img class="logo-primary" src="../reference/assets/brand/estipro-logo-primary.svg" alt="Estipro Global"><img class="logo-reverse" src="../reference/assets/brand/estipro-logo-reverse.svg" alt="Estipro Global"><span class="tag">CRM</span></div>
+  <nav class="nav">
+<a href="today.html"><svg class="i"><use href="#i-calendar-check"/></svg>Today<span class="ct hot">18</span></a>
+<a class="on"><svg class="i"><use href="#i-headset"/></svg>Dialer mode<span class="ct hot">7</span></a>
+<a href="pipeline.html"><svg class="i"><use href="#i-kanban"/></svg>Pipeline</a>
+<a href="record.html"><svg class="i"><use href="#i-buildings"/></svg>Companies</a>
+<a><svg class="i"><use href="#i-file-text"/></svg>Deals</a>
+<a><svg class="i"><use href="#i-tray"/></svg>Inbox<span class="ct">3</span></a>
+<div class="grp">Workspace</div>
+<a><svg class="i"><use href="#i-note-pencil"/></svg>Templates</a>
+<a><svg class="i"><use href="#i-gear-six"/></svg>Settings</a>
+  </nav>
+  <div class="side-foot">
+    <div class="shift"><span class="lbl">Shift</span><span class="mono muted">5 PM to 2 AM</span></div>
+    <div class="me"><span class="ini">ZA</span><div class="who"><b>Zainab Ali</b><span>BDE</span></div></div>
+  </div>
+</div></aside>
+<main class="main">
+  <header class="topbar">
+    <div class="title"><h1>Dialer mode</h1><span class="sub">Quick notes from dialer calls. Turn them into prospects later.</span></div>
+    <div class="spacer"></div>
+    <div class="search"><svg class="i"><use href="#i-magnifying-glass"/></svg><span class="ph">Search or jump to</span><span class="kbd">Ctrl K</span></div>
+    <a class="btn btn-line"><svg class="i"><use href="#i-plus"/></svg>New prospect <span class="kbd">N</span></a>
+    <a class="icon-btn"><svg class="i"><use href="#i-bell"/></svg></a>
+  </header>
+
+  <div class="page">
+    <!-- Capture bar: always ready, cursor in Name. Enter saves from any field. -->
+    <section class="cap">
+      <div class="cap-h"><h2>New capture</h2><span class="when">Saves as Mon 30 Nov, 8:44 PM PKT</span></div>
+      <div class="cap-row">
+        <div><label>Name</label><div class="inp">Steve Hale</div></div>
+        <div><label>Company</label><div class="inp">Hale Roofing</div></div>
+        <div><label>Phone</label><div class="inp">813 555 0177</div></div>
+        <div><label>Email</label><div class="inp"><span class="ph">name@company.com</span></div></div>
+        <div><label>Note <em>optional</em></label><div class="inp focus">has 3 bids out, call Thu<span class="caret"></span><span class="cnt">24 / 200</span></div></div>
+        <a class="btn btn-primary cap-save"><svg class="i"><use href="#i-plus"/></svg><span class="lbl-t">Save</span> <span class="kbd">Enter</span></a>
+      </div>
+      <div class="match">
+        <div><svg class="i"><use href="#i-warning-circle"/></svg><span>Already in the CRM: <b>Hale Roofing</b> <span class="ref">EP-0042</span>, owned by Mohammad Hassaan, next step Thu 3 Dec. <a>Open</a></span></div>
+        <div><svg class="i"><use href="#i-warning-circle"/></svg><span>Same phone captured by Mouzam Ali today at 7:40 PM.</span></div>
+      </div>
+      <div class="cap-foot">
+        <span>Phone or email is needed. Everything else can wait.</span>
+        <span class="end"><span><span class="kbd">Tab</span> next field</span><span><span class="kbd">Enter</span> save</span><span><span class="kbd">Esc</span> clear</span></span>
+      </div>
+    </section>
+
+    <!-- The list: open captures first, grouped by shift day, newest first. -->
+    <div class="dl-head">
+      <h2>Your dialer leads</h2>
+      <nav class="tabs"><a class="on">To sort<b>7</b></a><a>Converted<b>12</b></a><a>Dropped<b>3</b></a><a>All<b>22</b></a></nav>
+      <div class="end">Red after 2 shift days</div>
+    </div>
+
+    <div class="day"><b>Today</b> Mon 30 Nov &nbsp;4</div>
+    <div class="dl">
+      <div class="dl-row is-sel">
+        <span class="t">8:41 PM</span>
+        <div class="who"><b>Rick Alvarez</b><span>Sunbelt Framing LLC</span></div>
+        <div class="ct2"><div class="ph-cell"><a>(813) 555-0164</a><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="em-cell"><span>rick@sunbeltframing.com</span><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div></div>
+        <span class="note">Wants framing samples, call back after 3</span>
+        <div class="lt"><b>10:41 AM ET</b><span>Florida</span></div>
+        <span class="age">Today</span>
+        <div class="acts"><a class="btn btn-primary"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span> <span class="kbd">Enter</span></a><a class="icon-btn" title="Edit (E)"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn" title="Drop (Shift D)"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+      <div class="dl-row">
+        <span class="t">8:32 PM</span>
+        <div class="who"><b class="none">No name</b><span class="none">No company</span></div>
+        <div class="ct2"><div class="ph-cell"><a>(480) 555-0122</a><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="em-cell"><span class="muted">No email</span></div></div>
+        <span class="note">Gatekeeper. Owner in at 2 PM their time.</span>
+        <div class="lt"><b>8:32 AM MST</b><span>Arizona</span></div>
+        <span class="age">Today</span>
+        <div class="acts"><a class="btn btn-line"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span></a><a class="icon-btn"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+      <div class="dl-row">
+        <span class="t">8:20 PM</span>
+        <div class="who"><b>Denise Cole</b><span>Cole and Sons Concrete</span></div>
+        <div class="ct2"><div class="ph-cell"><a>(214) 555-0190</a><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="em-cell"><span class="muted">No email</span></div></div>
+        <span class="note">Bids on school jobs. Asked what we charge.</span>
+        <div class="lt"><b>9:20 AM CT</b><span>Texas</span></div>
+        <span class="age">Today</span>
+        <div class="acts"><a class="btn btn-line"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span></a><a class="icon-btn"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+      <div class="dl-row">
+        <span class="t">7:58 PM</span>
+        <div class="who"><b>Marco</b><span class="none">No company</span></div>
+        <div class="ct2"><div class="ph-cell no-ph"><span class="muted">No phone</span></div><div class="em-cell alt"><span>marco@pinecrestbuilds.com</span><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div></div>
+        <span class="note">Send a sample by email</span>
+        <div class="lt closed"><b>Zone unknown</b><span>No phone</span></div>
+        <span class="age">Today</span>
+        <div class="acts"><a class="btn btn-line"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span></a><a class="icon-btn"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+    </div>
+
+    <div class="day"><b>Fri 27 Nov</b> &nbsp;3</div>
+    <div class="dl">
+      <div class="dl-row">
+        <span class="t">11:52 PM</span>
+        <div class="who"><b>Tom Becker</b><span>Becker Drywall</span></div>
+        <div class="ct2"><div class="ph-cell"><a>(602) 555-0147</a><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="em-cell"><span>tom@beckerdrywall.com</span><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div></div>
+        <span class="note">Said yes to samples, send Monday</span>
+        <div class="lt"><b>8:44 AM MST</b><span>Arizona</span></div>
+        <span class="age old">3 days</span>
+        <div class="acts"><a class="btn btn-line"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span></a><a class="icon-btn"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+      <div class="dl-row">
+        <span class="t">10:15 PM</span>
+        <div class="who"><b>Jenna Ruiz</b><span>Ruiz Electric</span></div>
+        <div class="ct2"><div class="ph-cell"><a>(919) 555-0133</a><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="em-cell"><span>jenna@ruizelectric.com</span><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div></div>
+        <span class="note">Asked for pricing on panel jobs</span>
+        <div class="lt"><b>10:44 AM ET</b><span>North Carolina</span></div>
+        <span class="age old">3 days</span>
+        <div class="acts"><a class="btn btn-line"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span></a><a class="icon-btn"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+      <div class="dl-row">
+        <span class="t">9:03 PM</span>
+        <div class="who"><b>Gary</b><span>Westline Glass</span></div>
+        <div class="ct2"><div class="ph-cell"><a>(503) 555-0108</a><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="em-cell"><span class="muted">No email</span></div></div>
+        <span class="note">Call back next week</span>
+        <div class="lt closed"><b>7:44 AM PT</b><span>Oregon, opens 9 PM</span></div>
+        <span class="age old">3 days</span>
+        <div class="acts"><a class="btn btn-line"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span></a><a class="icon-btn"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+    </div>
+
+    <div class="keys"><span><span class="kbd">J</span><span class="kbd">K</span>move</span><span><span class="kbd">Enter</span>create prospect</span><span><span class="kbd">E</span>edit</span><span><span class="kbd">Shift D</span>drop</span><span><span class="kbd">/</span>back to the capture bar</span></div>
+  </div>
+</main>
+</div>
+<div class="toast"><span>Saved. Rick Alvarez, (813) 555-0164</span><a>Undo</a><small>8 s</small></div>
+<nav class="bottombar">
+  <a><svg class="i"><use href="#i-calendar-check"/></svg>Today</a>
+  <a class="on"><svg class="i"><use href="#i-headset"/></svg>Dialer</a>
+  <a><svg class="i"><use href="#i-buildings"/></svg>Companies</a>
+  <a><svg class="i"><use href="#i-magnifying-glass"/></svg>Search</a>
+  <a><svg class="i"><use href="#i-tray"/></svg>Inbox</a>
+</nav>
+
+
+</body>
+</html>

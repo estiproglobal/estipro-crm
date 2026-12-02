@@ -21,6 +21,7 @@ import {
   type Directory,
 } from "../lib/companies";
 import { outcomes } from "../lib/logging";
+import { ageLabel, shiftAge } from "../lib/dialer";
 const regions = [
   ["ET", "America/New_York"],
   ["CT", "America/Chicago"],
@@ -36,8 +37,9 @@ export function ShiftSummary({ data: d, now }: { data: Dashboard; now: Date }) {
     .sort((a, b) =>
       (a.due_at ?? a.due_shift).localeCompare(b.due_at ?? b.due_shift),
     );
-  const done = d.rows.filter((r) => r.status === "done").length,
-    due = done + d.rows.filter((r) => r.status === "open").length;
+  // Due today or overdue going into today, done or not (decision 58). The database counts it.
+  const done = d.followups?.done ?? d.rows.filter((r) => r.status === "done").length,
+    due = d.followups?.due ?? done + d.rows.filter((r) => r.status === "open").length;
   const [chart, setChart] = useState(() => {
     try {
       return localStorage.getItem("today-chart") === "open";
@@ -254,8 +256,45 @@ export function ShiftRail({
     setTag(null);
     setFault("");
   }
+  const dialer = d.dialer && d.dialer.open > 0 && (
+    <section className={"dialerBlock" + (d.dialer.old ? " railAlert" : "")} aria-label="Dialer leads to sort">
+      <h3>
+        Dialer leads to sort <small>{d.dialer.open}</small>
+        <a href="#dialer-mode">Dialer mode</a>
+      </h3>
+      <p>
+        {d.dialer.old ? (
+          <>
+            {d.dialer.old === 1 ? "1 is " : d.dialer.old + " are "}
+            <b>{d.dialer.days} or more shift days old</b>. Turn them into prospects or drop them.
+          </>
+        ) : (
+          "Oldest from " + (d.dialer.oldest ? ageLabel(shiftAge(d.dialer.oldest)).toLowerCase() : "today") + "."
+        )}
+      </p>
+      {d.dialer.items.map((x) => {
+        const age = shiftAge(x.captured_at);
+        return (
+          <a key={x.id} className="railLine" href={"#dialer-mode/" + x.id}>
+            <div>
+              <b>{x.name ?? "No name"}</b>
+              <small>{[x.company, x.note].filter(Boolean).join(" / ")}</small>
+            </div>
+            <div>
+              <b className={age >= d.dialer!.days ? "queueLate" : ""}>{ageLabel(age)}</b>
+              <small>{dateLabel(x.captured_at)}</small>
+            </div>
+          </a>
+        );
+      })}
+      <a className="railGo" href="#dialer-mode">
+        Sort them in Dialer mode <kbd>F</kbd>
+      </a>
+    </section>
+  );
   return (
     <div className="shiftRail">
+      {!!d.dialer?.old && dialer}
       {!!d.needs.length && (
         <section>
           <h3>
@@ -309,6 +348,7 @@ export function ShiftRail({
         ))}
         {!d.bids.length && <p>No bids due in the next 7 days.</p>}
       </section>
+      {!d.dialer?.old && dialer}
       <section>
         <h3>
           Calls to tag <small>{d.untagged.length}</small>

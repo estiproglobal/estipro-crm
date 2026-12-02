@@ -121,6 +121,8 @@ Each stage ends with screenshots in both themes **and a short hands-on script** 
 
 **Stage 6C: Go live for a pilot.** Build: hosted Supabase, Netlify, real sign-in and system email (`crm@`), invite users, import the real 127 rows (test project first), nightly backups and one restore test, the one-page BDE guide. One BDE uses it for a week next to the sheet, then the whole team. Done when the follow-up sheet is retired and every record has a next step. Needs from Ali: the pilot BDE, user list, Supabase and Netlify accounts, Hostinger `crm@` mailbox, go-live approval.
 
+**Stage 6D: Dialer mode and the QA fixes (decisions 52 to 56).** Plan: `docs/PLAN-6D.md`. Build: Dialer mode (quick capture during predictive-dialer calls, a list to sort, one-click Create prospect, the Today reminder), replacing Focus mode everywhere (app, tests, training manual); then the fixes from `docs/QA-REPORT-2026-12-01.md` in four batches (speed; follow-up and cadence logic; data checks and security; screen polish). Prove: the Dialer mode acceptance in PRODUCT-SPEC section 4; every QA item re-checked on the live site; tests green; design lint clean. Show: the Dialer mode mockup before building (decision 38), then Ali's hands-on script in PLAN-6D section 3. Uploads go out outside the BDE shift; every migration follows a manual `pg_dump`.
+
 ### Release 2: managers (stage 7)
 Manager home (KPI strip, pipeline by BDE by stage, overdue by BDE, Needs attention, Closest to close, Funnel by BDE), Reports v1 (funnel by BDE, time in stage, loss reasons, follow-up discipline), redlines with mentions, targets and commission estimate, Settings for stages, picklists, templates, cadences, users, and the remaining admin items from old stage 11 (deactivation wizard, export, audit log).
 
@@ -137,7 +139,7 @@ See PRODUCT-SPEC section 15a.
 
 - Unit: time module (shift day, overdue, callable now, weekend skipping, all zones, daylight saving dates), duplicate normalization, commission, close score, weighted value, pipeline movement reconciliation, template merge.
 - Database: every RLS rule in DATA-MODEL section 10, the follow-up invariants, lifecycle and payment triggers.
-- End to end (Playwright): new prospect with duplicate block; log and schedule; Focus mode run; deal from plans to won to paid; manager reassigns; deactivation; import; BCC email filing (with a test mailbox); website lead; MightyCall call (with a recorded payload).
+- End to end (Playwright): new prospect with duplicate block; log and schedule; Dialer mode capture and convert (replaced the Focus mode run, decision 52); deal from plans to won to paid; manager reassigns; deactivation; import; BCC email filing (with a test mailbox); website lead; MightyCall call (with a recorded payload).
 - Visual: screenshot set for every main screen in both themes, compared against the previous stage to catch regressions.
 
 ## 6. Backups

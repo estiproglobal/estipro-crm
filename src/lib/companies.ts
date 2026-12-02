@@ -2,7 +2,11 @@ import { areaCodes } from "./area-zones";
 import { shiftDay, type standardWindow } from "./time";
 import { dayLabelYear } from "./stages";
 export type Payload = Record<string, unknown>;
-export type CompanyCall = (action: string, p: Payload) => Promise<unknown>;
+export type CompanyCall = (
+  action: string,
+  p: Payload,
+  signal?: AbortSignal,
+) => Promise<unknown>;
 export type Choice = { id: string; name: string };
 export type Company = Choice & {
   ref: string;
@@ -28,6 +32,7 @@ export type Company = Choice & {
   samples_sent_at: string | null;
   next_step: string | null;
   due: string | null;
+  due_at?: string | null;
   late: boolean;
   open_deals: number;
   jobs: number;
@@ -81,6 +86,7 @@ export type Directory = {
   choices: Record<string, string[]>;
   views: {
     id: string;
+    user_id?: string;
     name: string;
     filters: Record<string, string>;
     columns: string[];
@@ -134,10 +140,20 @@ export const words = (s: string | null | undefined) =>
     ? s === "linkedin"
       ? "LinkedIn"
       : s.replaceAll("_", " ").replace(/^./, (s) => s.toUpperCase())
-    : "Unrecorded";
+    : "";
 /** House date style, "Tue 8 Dec", with the year only when it is not this year. */
 export const dateLabel = (s: string | null | undefined) =>
-  s ? dayLabelYear(s.slice(0, 10), shiftDay(new Date())) : "Unrecorded";
+  s ? dayLabelYear(s.slice(0, 10), shiftDay(new Date())) : "";
+/** "Tue 8 Dec", or "Tue 8 Dec, 11:30 PM PKT" for a timed next step (QA item 30). */
+export function dueLabel(day: string, at?: string | null) {
+  if (!at) return dateLabel(day);
+  const time = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Karachi",
+  }).format(new Date(at));
+  return dateLabel(day) + ", " + time + " PKT";
+}
 export const localTime = (zone: string) =>
   new Intl.DateTimeFormat("en-US", {
     hour: "numeric",
@@ -164,5 +180,17 @@ export const splitList = (s: string) =>
     .split(",")
     .map((x) => x.trim())
     .filter(Boolean);
+/** One phone style everywhere: (602) 555-0147 for US numbers, as typed for others (QA item 30). */
+export function phoneLabel(raw: string | null | undefined) {
+  if (!raw) return "";
+  const d = raw.replace(/\D/g, "");
+  const n = d.length === 11 && d[0] === "1" ? d.slice(1) : d;
+  return n.length === 10 ? "(" + n.slice(0, 3) + ") " + n.slice(3, 6) + "-" + n.slice(6) : raw.trim();
+}
+/** $1,250.00 */
+export const usd = (n: number | string | null | undefined) =>
+  n == null || n === ""
+    ? ""
+    : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(n));
 export const message = (e: unknown) =>
   e instanceof Error ? e.message : "Could not save. Try again.";

@@ -31,19 +31,22 @@ ${styles}
 </head>
 <body>`;
 
+// Stage 6D (decision 52): pages marked "<!--@side today dialer-->" show Dialer mode in place of Focus mode.
+const focusNav = ["focus", "i-crosshair", "Focus mode", ""];
+const dialerNav = ["dialer", "i-headset", "Dialer mode", '<span class="ct hot">7</span>'];
 const nav = [
   ["today", "i-calendar-check", "Today", '<span class="ct hot">18</span>'],
-  ["focus", "i-crosshair", "Focus mode", ""],
+  focusNav,
   ["pipeline", "i-kanban", "Pipeline", ""],
   ["companies", "i-buildings", "Companies", ""],
   ["deals", "i-file-text", "Deals", ""],
   ["inbox", "i-tray", "Inbox", '<span class="ct">3</span>'],
 ];
 const links = { today: "today.html", pipeline: "pipeline.html", companies: "record.html" };
-const side = (active) => `<aside class="side"><div class="side-in">
+const side = (active, dialer) => `<aside class="side"><div class="side-in">
   <div class="brand"><img class="logo-primary" src="../reference/assets/brand/estipro-logo-primary.svg" alt="Estipro Global"><img class="logo-reverse" src="../reference/assets/brand/estipro-logo-reverse.svg" alt="Estipro Global"><span class="tag">CRM</span></div>
   <nav class="nav">
-${nav
+${(dialer ? nav.map((n) => (n === focusNav ? dialerNav : n)) : nav)
   .map(
     ([key, icon, label, ct]) =>
       `<a${key === active ? ' class="on"' : ""}${links[key] ? ` href="${links[key]}"` : ""}><svg class="i"><use href="#${icon}"/></svg>${label}${ct}</a>`,
@@ -59,15 +62,19 @@ ${nav
   </div>
 </div></aside>`;
 
+// Name pages to rebuild only those: node build.mjs --clean dialer today-dialer
+const named = process.argv.slice(2).filter((a) => !a.startsWith("--")).map((a) => `${a}.html`);
 const pages = readdirSync(join(here, "src", "pages")).filter(
-  (f) => !clean || ["record.html", "pipeline.html", "today.html"].includes(f),
+  (f) =>
+    (named.length ? named.includes(f) : true) &&
+    (!clean || ["record.html", "pipeline.html", "today.html", "dialer.html", "today-dialer.html"].includes(f)),
 );
 for (const file of pages) {
   let html = read(join("pages", file));
   const title = html.match(/<!--@title (.+?)-->/)[1];
   html = html
     .replace(/<!--@title .+?-->\n?/, head(title) + "\n" + sprite)
-    .replace(/<!--@side (\w+)-->/, (_, a) => side(a))
+    .replace(/<!--@side (\w+)( dialer)?-->/, (_, a, d) => side(a, Boolean(d) || a === "dialer"))
     .replace("<!--@demo-->", demo)
     .replaceAll("<!--SPECIMEN-->", read("specimen.html"));
   writeFileSync(join(out, file), html + "\n</body>\n</html>\n");

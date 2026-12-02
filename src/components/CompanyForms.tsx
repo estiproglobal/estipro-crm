@@ -53,6 +53,7 @@ export function Field({
         </select>
       ) : (
         <input
+          aria-label={label}
           name={name}
           type={type}
           defaultValue={initial ?? ""}
@@ -91,22 +92,43 @@ export function formValues(form: HTMLFormElement) {
     campaigns: fd.getAll("campaigns"),
   };
 }
+/** What a Dialer mode capture fills in (PLAN-6D section 1.2). */
+export type ProspectStart = {
+  name?: string;
+  first?: string;
+  last?: string;
+  email?: string;
+  phone?: string;
+  zone?: string;
+  source?: string;
+  note?: string;
+  captured?: string;
+};
 export function Prospect({
   dir,
   call,
   profile,
   refresh,
   close,
+  start,
+  submit,
 }: {
   dir: Directory;
   call: CompanyCall;
   profile: Profile;
   refresh: () => void;
   close: () => void;
+  start?: ProspectStart;
+  /** Saves in place of a plain create, as Dialer mode's convert does. */
+  submit?: (p: Payload) => Promise<void>;
 }) {
-  const [identity, setIdentity] = useState({ name: "", email: "", phone: "" }),
+  const [identity, setIdentity] = useState({
+      name: start?.name ?? "",
+      email: start?.email ?? "",
+      phone: start?.phone ?? "",
+    }),
     [state, setState] = useState(""),
-    [zone, setZone] = useState(""),
+    [zone, setZone] = useState(start?.zone ?? ""),
     [date, setDate] = useState(""),
     [sent, setSent] = useState(true);
   const [matches, setMatches] = useState<Match[]>([]),
@@ -171,6 +193,11 @@ export function Prospect({
             setFault("Enter an email address or a phone number.");
             return;
           }
+          // QA item 23: samples sent needs the sets that went out.
+          if (sent && !new FormData(e.currentTarget).getAll("samples").length) {
+            setFault("Pick the sample sets you sent, or untick Samples sent now?");
+            return;
+          }
           setBusy(true);
           setFault("");
           try {
@@ -179,6 +206,10 @@ export function Prospect({
               sent,
               zone: targetZone,
             };
+            if (submit) {
+              await submit(p);
+              return;
+            }
             const id = await call("create", p);
             refresh();
             location.hash = "companies/" + id;
@@ -190,11 +221,18 @@ export function Prospect({
           }
         }}
       >
+        {start?.captured && (
+          <p className="fromDialer">
+            From Dialer mode, captured {start.captured}.
+            {start.note ? " Note: " + start.note : ""} The note goes on the new company&apos;s timeline.
+          </p>
+        )}
         <div className="formSection">
           <h3>Company and decision maker</h3>
           <label>
             Company name
             <input
+              aria-label="Company name"
               name="name"
               required
               ref={first}
@@ -256,12 +294,13 @@ export function Prospect({
             </p>
           )}
           <div className="formGrid">
-            <Field name="first" label="First name" required />
-            <Field name="last" label="Last name" required />
+            <Field name="first" label="First name" required initial={start?.first} />
+            <Field name="last" label="Last name" required initial={start?.last} />
             <Field name="title" label="Title" />
             <label>
               Email
               <input
+                aria-label="Email"
                 type="email"
                 name="email"
                 value={identity.email}
@@ -273,6 +312,7 @@ export function Prospect({
             <label>
               Phone
               <input
+                aria-label="Phone"
                 type="tel"
                 name="phone"
                 value={identity.phone}
@@ -307,6 +347,7 @@ export function Prospect({
               name="source"
               label="Source"
               items={dir.choices.source ?? []}
+              initial={start?.source}
             />
           </div>
           <Campaigns />
@@ -315,6 +356,7 @@ export function Prospect({
           <label className="checkLine">
             <input
               type="checkbox"
+              aria-label="Samples sent now?"
               checked={sent}
               onChange={(e) => setSent(e.target.checked)}
             />
@@ -354,10 +396,12 @@ export function Prospect({
             <label>
               Due date
               <input
+                aria-label="Due date"
                 required
                 name="date"
                 type="date"
-                value={date || nextDate(targetZone)}
+                // New lead: call within 1 working day; samples: check in 2 (QA item 25).
+                value={date || nextDate(targetZone, sent ? 2 : 1)}
                 onChange={(e) => setDate(e.target.value)}
               />
             </label>
@@ -365,6 +409,7 @@ export function Prospect({
           <label>
             Company time zone
             <select
+              aria-label="Company time zone"
               name="zone"
               required
               value={targetZone}

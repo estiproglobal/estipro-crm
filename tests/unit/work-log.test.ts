@@ -127,7 +127,7 @@ describe("Logging and scheduling", () => {
   it("starts the samples cadence on capture; day 5 follows seller-local dates, with weekends moved to Monday", () =>
     isolated(async () => {
       const id = await scalar<string>(
-        "select create_prospect('Sample QA','Alex','Pine','team@sampleqa.example',null,'America/New_York',true,'{}','call','Check samples',current_date+2) v",
+        "select create_prospect('Sample QA','Alex','Pine','team@sampleqa.example',null,'America/New_York',true,array[(select id from sample_sets where is_active order by name limit 1)],'call','Check samples',current_date+2) v",
       );
       const f = await task(id);
       expect(f.plan.key).toBe("samples");

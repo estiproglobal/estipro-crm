@@ -113,9 +113,7 @@ test("snooze, sample selection and editable email drafts", async ({ page }) => {
     .first()
     .click();
   await page.getByRole("button", { name: /Log and schedule/ }).click();
-  await expect(
-    page.getByText("Activity logged and next follow-up scheduled."),
-  ).toBeVisible();
+  await expect(page.getByText("Logged. Next step set.")).toBeVisible();
   await page.getByRole("button", { name: "Email", exact: true }).click();
   await page.getByRole("button", { name: /^Message template/ }).click();
   await page.getByRole("option", { name: "Price chase (day 3)" }).click();
@@ -140,10 +138,13 @@ test("phone layout keeps logging and scheduling reachable", async ({
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  // A note saves without a next step and leaves the follow-up as it is (decision 57).
   await form.getByRole("button", { name: "Note", exact: true }).click();
+  await expect(form.getByText("A note keeps the next step as it is")).toBeVisible();
   await form.getByLabel("Activity notes").fill("Scope received.");
-  await form.getByRole("button", { name: /Log and schedule/ }).click();
+  await form.getByRole("button", { name: /Save note/ }).click();
   await expect(
     page.locator(".timeline").getByText("Scope received.", { exact: true }),
   ).toBeVisible();
+  await expect(page.getByText("Note saved.")).toBeVisible();
 });

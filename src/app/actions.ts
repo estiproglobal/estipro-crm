@@ -1,6 +1,7 @@
 "use server";
 import { client, configured, session } from "../lib/session";
-import type { Hit, Preferences, Workspace } from "../lib/workspace";
+import { freshLink } from "../lib/fresh-link";
+import type { Workspace } from "../lib/workspace";
 import { redirect } from "next/navigation";
 export async function login(email: string, password: string | null) {
   if (!configured())
@@ -36,13 +37,17 @@ export async function login(email: string, password: string | null) {
         emailRedirectTo: new URL("/auth/callback", origin).href,
       },
     });
+    // Any error means no email went out (QA item 24).
     if (result.error?.status === 429)
       return {
         ok: false,
         message: "Please wait before requesting another link.",
       };
-    if (result.error && (!result.error.status || result.error.status >= 500))
-      return { ok: false, message: "Email is unavailable. Please try again." };
+    if (result.error)
+      return {
+        ok: false,
+        message: "Sign-in links are not available. Ask your admin for a new sign-in link.",
+      };
     return {
       ok: true,
       message:
@@ -53,7 +58,8 @@ export async function login(email: string, password: string | null) {
   if (result.error)
     return {
       ok: false,
-      message: "Check your email and password, or use a sign-in link.",
+      message:
+        "Check your email and password. Forgot it? Ask your admin for a new sign-in link.",
     };
   if (!(await session())) {
     await db.auth.signOut({ scope: "local" });
@@ -65,7 +71,12 @@ export async function login(email: string, password: string | null) {
   return { ok: true };
 }
 // After a one-time link signs someone in, they choose the password they use from then on.
-export async function choosePassword(password: string, again: string) {
+// Without a fresh sign-in link, the current password is needed (QA item 46).
+export async function choosePassword(
+  password: string,
+  again: string,
+  current: string | null = null,
+) {
   if (typeof password !== "string" || typeof again !== "string")
     return { ok: false, message: "Type your new password twice." };
   if (password.length < 8 || password.length > 72)
@@ -76,8 +87,18 @@ export async function choosePassword(password: string, again: string) {
   if (!s)
     return {
       ok: false,
-      message: "Your sign-in has run out. Ask your admin for a new link.",
+      message: "Your sign-in has run out. Ask your admin for a new sign-in link.",
     };
+  if (!freshLink(s.claims)) {
+    if (typeof current !== "string" || !current || current.length > 1024)
+      return { ok: false, message: "Type your current password first." };
+    const check = await s.db.auth.signInWithPassword({
+      email: s.profile.email,
+      password: current,
+    });
+    if (check.error)
+      return { ok: false, message: "That is not your current password." };
+  }
   const { error } = await s.db.auth.updateUser({ password });
   if (error?.code === "weak_password")
     return { ok: false, message: "Pick a longer or less common password." };
@@ -86,7 +107,7 @@ export async function choosePassword(password: string, again: string) {
   if (error?.code === "reauthentication_needed")
     return {
       ok: false,
-      message: "Your sign-in has run out. Ask your admin for a new link.",
+      message: "Your sign-in has run out. Ask your admin for a new sign-in link.",
     };
   if (error)
     return { ok: false, message: "Could not save. Please try again." };
@@ -100,55 +121,13 @@ export async function logout() {
   }
   redirect("/sign-in");
 }
-export async function searchRecords(term: string): Promise<Hit[]> {
-  const s = await session();
-  if (!s) throw Error("Sign in again.");
-  if (typeof term !== "string" || !term.trim()) return [];
-  const result = await s.db.rpc("workspace_search", {
-    term: term.slice(0, 160),
-  });
-  if (result.error) throw Error("Search could not load.");
-  return result.data ?? [];
-}
-export async function savePreferences(v: Preferences) {
-  const s = await session();
-  if (!s) throw Error("Sign in again.");
-  const { error } = await s.db.rpc("personal_settings", {
-    calling: v.calling ?? null,
-    appearance: v.theme ?? null,
-    spacing: v.density ?? null,
-  });
-  if (error) throw Error("Settings could not be saved.");
-}
 export async function getWorkspace(): Promise<Workspace | null> {
   const s = await session();
   if (!s) return null;
   const { db, profile } = s;
-  const queue = () =>
-    db
-      .from("today_queue")
-      .select("id,name,purpose,channel,is_overdue", { count: "exact" })
-      .eq("owner_id", profile.id);
-  const [rows, late, inbox, owned, companies, deals, jobs] = await Promise.all([
-    queue()
-      .order("is_overdue", { ascending: false })
-      .order("due_shift")
-      .limit(5),
-    queue().eq("is_overdue", true).limit(0),
-    db
-      .from("notifications")
-      .select("id", { head: true, count: "exact" })
-      .eq("user_id", profile.id)
-      .is("read_at", null),
-    db
-      .from("companies")
-      .select("id", { head: true, count: "exact" })
-      .eq("owner_id", profile.id),
-    db.from("companies").select("id", { head: true, count: "exact" }),
-    db
-      .from("deals")
-      .select("id", { head: true, count: "exact" })
-      .in("stage", ["plans_received", "price_sent"]),
+  // One overview call (Stage 6D, QA item 1); managers also get the recent open jobs.
+  const [overview, jobs] = await Promise.all([
+    db.rpc("company_overview"),
     profile.role === "bde"
       ? Promise.resolve({ data: [], error: null })
       : db
@@ -158,6 +137,7 @@ export async function getWorkspace(): Promise<Workspace | null> {
           .order("updated_at", { ascending: false })
           .limit(8),
   ]);
+  const o = (overview.data ?? {}) as Partial<Workspace>;
   return {
     profile,
     jobs: (jobs.data ?? []).map((row) => ({
@@ -166,15 +146,15 @@ export async function getWorkspace(): Promise<Workspace | null> {
         (Array.isArray(row.companies) ? row.companies[0] : row.companies)
           ?.name ?? "",
     })),
-    rows: rows.data ?? [],
-    due: rows.count ?? 0,
-    overdue: late.count ?? 0,
-    inbox: inbox.count ?? 0,
-    owned: owned.count ?? 0,
-    companies: companies.count ?? 0,
-    deals: deals.count ?? 0,
-    dataError: [rows, late, inbox, owned, companies, deals, jobs].some((r) =>
-      Boolean(r.error),
-    ),
+    rows: o.rows ?? [],
+    due: o.due ?? 0,
+    overdue: o.overdue ?? 0,
+    inbox: o.inbox ?? 0,
+    notices: o.notices ?? [],
+    owned: o.owned ?? 0,
+    companies: o.companies ?? 0,
+    deals: o.deals ?? 0,
+    dialer: o.dialer,
+    dataError: Boolean(overview.error || jobs.error),
   };
 }

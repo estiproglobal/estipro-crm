@@ -31,11 +31,13 @@ export function ShiftReminders({
   const key = "crm-callback-alerts-" + user;
   useEffect(() => {
     let alive = true,
-      working = false;
+      working = false,
+      last = 0;
     let alarm: number | undefined;
     const refresh = async () => {
       if (working) return;
       working = true;
+      last = Date.now();
       try {
         const r = await shiftCall<Result>(call, "reminders");
         if (!alive || !r || !Array.isArray(r.created)) return;
@@ -79,17 +81,24 @@ export function ShiftReminders({
         working = false;
       }
     };
+    // No fixed polling (QA items 3 and 52): the database tells this tab when follow-ups or
+    // notices change (LiveShift), the next reminder time sets its own alarm, and a slow safety
+    // check runs every 5 minutes. Coming back to the tab checks again at most once a minute.
+    const wake = () => {
+      if (document.visibilityState !== "hidden" && Date.now() - last > 60000)
+        void refresh();
+    };
     void refresh();
-    const timer = window.setInterval(refresh, 15000);
-    document.addEventListener("visibilitychange", refresh);
-    window.addEventListener("focus", refresh);
+    const timer = window.setInterval(refresh, 300000);
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("focus", wake);
     window.addEventListener("crm-live", refresh);
     return () => {
       alive = false;
       clearInterval(timer);
       window.clearTimeout(alarm);
-      document.removeEventListener("visibilitychange", refresh);
-      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("focus", wake);
       window.removeEventListener("crm-live", refresh);
     };
   }, [call, onCount, cycle, key]);

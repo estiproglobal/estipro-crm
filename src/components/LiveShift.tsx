@@ -25,6 +25,7 @@ export function LiveShift({
       ["followups", "owner_id"],
       ["notifications", "user_id"],
       ["activities", "user_id"],
+      ["dialer_leads", "owner_id"],
     ])
       stream.on(
         "postgres_changes",

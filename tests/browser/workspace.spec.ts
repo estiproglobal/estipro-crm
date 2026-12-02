@@ -7,11 +7,16 @@ test("private entry redirects to sign in, and a missing link can be retried", as
   await page.goto("/crm");
   await expect(page).toHaveURL(/\/sign-in$/);
   await page.goto("/auth/callback");
-  await expect(page.getByRole("status")).toContainText("expired");
-  await page.getByRole("button", { name: "Email link", exact: true }).click();
+  // One message everywhere, and no Email link tab until the CRM mailbox sends links (QA items 24, 48).
+  await expect(page.getByRole("status")).toContainText(
+    "Ask your admin for a new sign-in link.",
+  );
   await expect(
-    page.getByRole("button", { name: "Send sign-in link" }),
-  ).toBeVisible();
+    page.getByRole("button", { name: "Email link", exact: true }),
+  ).toHaveCount(0);
+  // The pages carry a content security policy (QA item 41).
+  const res = await page.request.get("/sign-in");
+  expect(res.headers()["content-security-policy"]).toContain("default-src 'self'");
 });
 test("record search, shortcut keys, notifications, settings and role navigation", async ({
   page,
@@ -23,11 +28,15 @@ test("record search, shortcut keys, notifications, settings and role navigation"
   await page.keyboard.press("Control+k");
   await page.getByLabel("Find a record or page").fill("Riley");
   await expect(page.getByRole("button", { name: /Riley Stone/ })).toBeVisible();
-  await page.getByLabel("Find a record or page").press("Enter");
-  await expect(page.getByRole("dialog", { name: "Riley Stone" })).toContainText(
-    "Demo Rep",
+  // A contact names its company and opens the company record (QA item 31).
+  await expect(page.getByRole("button", { name: /Riley Stone/ })).toContainText(
+    "Contact, Ridgeline Drywall & Acoustics",
   );
-  await page.keyboard.press("Escape");
+  await page.getByLabel("Find a record or page").press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Ridgeline Drywall & Acoustics" }),
+  ).toBeVisible();
+  await page.goto(preview + "#today");
   await page.keyboard.press("?");
   await expect(page.getByRole("dialog")).toHaveAccessibleName(
     "Keyboard shortcuts",
@@ -38,13 +47,12 @@ test("record search, shortcut keys, notifications, settings and role navigation"
     .click();
   await expect(page.getByRole("dialog")).toContainText("No new notifications");
   await page.keyboard.press("Escape");
+  // A BDE sees their calling name but only an admin changes it; Row spacing is gone (decision 60,
+  // QA item 43).
   await page.getByRole("link", { name: "Settings", exact: true }).click();
-  await page.getByLabel("Calling name").fill("Alex");
-  await page.getByLabel("Row spacing").selectOption("comfortable");
-  await page.getByRole("button", { name: "Save settings" }).click();
-  await page.reload();
-  await expect(page.getByLabel("Calling name")).toHaveValue("Alex");
-  await expect(page.getByLabel("Row spacing")).toHaveValue("comfortable");
+  await expect(page.getByText("The name clients see. Your admin can change it.")).toBeVisible();
+  await expect(page.getByLabel("Calling name")).toHaveCount(0);
+  await expect(page.getByLabel("Row spacing")).toHaveCount(0);
   await page.getByLabel("Preview view").selectOption("manager");
   await expect(
     page.getByRole("heading", { name: "Command center", exact: true }),
@@ -52,6 +60,9 @@ test("record search, shortcut keys, notifications, settings and role navigation"
   await expect(page.getByRole("link", { name: "Live floor" })).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Focus mode", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Dialer mode", exact: true }),
   ).toHaveCount(0);
 });
 for (const width of [1440, 1280])

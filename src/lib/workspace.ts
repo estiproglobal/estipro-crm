@@ -11,12 +11,13 @@ export type Profile = {
 };
 export type Hit = {
   id: string;
-  kind: "Company" | "Contact" | "Deal";
+  kind: "Company" | "Contact" | "Deal" | "Dialer lead";
   label: string;
   ref: string;
   owner: string;
   stage: string;
-  company_id: string;
+  company_id: string | null;
+  company?: string;
 };
 export type WorkRow = {
   id: string;
@@ -47,11 +48,14 @@ export type Workspace = {
   owned: number;
   companies: number;
   deals: number;
+  /** Open dialer captures, and how many are past the reminder age (decision 54). */
+  dialer?: { open: number; old: number };
   dataError: boolean;
 };
 export const repLinks = [
   "Today",
-  "Focus mode",
+  "Dialer mode",
+  "Follow-up mode",
   "Pipeline",
   "Companies",
   "Deals",
@@ -92,7 +96,7 @@ export type Preferences = {
   density?: Profile["density"];
 };
 export type WorkspaceAPI = {
-  search: (term: string) => Promise<Hit[]>;
+  search: (term: string, signal?: AbortSignal) => Promise<Hit[]>;
   save: (value: Preferences) => Promise<void>;
   logout: () => Promise<void>;
 };

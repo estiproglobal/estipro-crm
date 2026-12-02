@@ -2,15 +2,9 @@
 import { useEffect, useState } from "react";
 import { WorkLog } from "./WorkLog";
 import { mergeText, recordFields } from "../lib/logging";
-import { message, words, type CompanyCall } from "../lib/companies";
+import { dateLabel, message, phoneLabel, words, type CompanyCall } from "../lib/companies";
 import type { Profile } from "../lib/workspace";
-import {
-  clockText,
-  focusable,
-  shiftCall,
-  type Item,
-  type QueueRow,
-} from "../lib/shift";
+import { clockText, focusable, shiftCall, type Item, type QueueRow } from "../lib/shift";
 export function ShiftWork({
   id,
   profile,
@@ -120,7 +114,7 @@ export function ShiftWork({
                 ([prefix, v]) =>
                   v && (
                     <div key={prefix} className="contactLine">
-                      <a href={prefix + v}>{v}</a>
+                      <a href={prefix + v}>{prefix === "tel:" ? phoneLabel(v) : v}</a>
                       <Copy text={v} />
                     </div>
                   ),
@@ -158,7 +152,7 @@ export function ShiftWork({
           {touches.map((e) => (
             <div className="focusTouch" key={e.id}>
               <small>
-                {e.day} / {e.author ?? words(e.source)}
+                {dateLabel(e.day)} / {e.author ?? words(e.source)}
               </small>
               <b>{e.title}</b>
               {e.body && <p>{e.body}</p>}
@@ -213,6 +207,7 @@ function Copy({ text }: { text: string }) {
     </button>
   );
 }
+/** Follow-up mode (decision 67): Today's ready follow-ups one at a time, log, save, next. */
 export function FocusSession({
   rows,
   profile,
@@ -254,7 +249,7 @@ export function FocusSession({
   return (
     <div>
       <div className="focusToolbar">
-        <b>Focus session</b>
+        <b>Follow-up mode</b>
         <span>
           {handled.length} of {session.ids.length} completed
         </span>
@@ -262,7 +257,7 @@ export function FocusSession({
           {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
         </code>
         <button onClick={exit}>
-          Exit focus <kbd>Esc</kbd>
+          Exit follow-up mode <kbd>Esc</kbd>
         </button>
       </div>
       {notice && (
@@ -300,7 +295,7 @@ export function FocusSession({
         <div className="coEmpty">
           <h3>
             {handled.length
-              ? "Focus session complete"
+              ? "Follow-up session complete"
               : "No callable follow-ups"}
           </h3>
           <p>

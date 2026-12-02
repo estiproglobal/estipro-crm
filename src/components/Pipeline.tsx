@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { StageDialog } from "./StageLadder";
 import { message, type CompanyCall, type Detail } from "../lib/companies";
+import { shiftCall } from "../lib/shift";
 import { dayLabel, moveLabels, nextMove, type Job, type Move, type StageInfo } from "../lib/stages";
 import type { Profile } from "../lib/workspace";
 
@@ -47,6 +48,7 @@ type Row = {
   next_purpose: string | null;
   due: string | null;
   late: boolean;
+  payment_pending?: boolean;
   score: number | null;
   score_label: string | null;
 };
@@ -98,6 +100,23 @@ const stageWord = (r: Row) =>
       : r.stage === "price_sent"
         ? "Price sent"
         : "Plans received";
+/** The next step, or its date alone on another BDE's company (decision 59). */
+const nextText = (r: { next_purpose: string | null; due: string | null; late: boolean; payment_pending?: boolean }) =>
+  r.payment_pending
+    ? "Payment check pending"
+    : !r.due
+      ? "No next step"
+      : (r.late ? "Overdue" : dayLabel(r.due)) + (r.next_purpose ? ": " + r.next_purpose : ", owner only");
+const paymentWord = (r: Row) =>
+  r.stage !== "won"
+    ? ""
+    : r.payment_pending
+      ? "Check pending"
+      : r.payment_status === "paid"
+        ? "Paid"
+        : r.payment_status === "partly_paid"
+          ? "Part paid, " + usd(Math.max(0, (r.won_amount ?? 0) - (r.amount_paid ?? 0))) + " owed"
+          : "Not paid";
 const dot: Record<string, string> = {
   new_lead: "sNew",
   samples_sent: "sSamples",
@@ -130,8 +149,8 @@ export function Pipeline({
   const [moving, setMoving] = useState<{ move: Move; job: Job; info: StageInfo; company: string } | null>(null);
   useEffect(() => {
     let live = true;
-    call("pipeline", { rep: mine ? profile.id : null })
-      .then((b) => live && (setBoard(b as Board), setError("")))
+    shiftCall<Board>(call, "pipeline", { rep: mine ? profile.id : null })
+      .then((b) => live && (setBoard(b), setError("")))
       .catch((e) => live && setError(message(e)));
     return () => {
       live = false;
@@ -141,7 +160,7 @@ export function Pipeline({
   const move = useCallback(
     async (r: Row) => {
       try {
-        const d = (await call("detail", { company: r.company_id })) as Detail;
+        const d = await shiftCall<Detail>(call, "detail", { company: r.company_id });
         const job = d.stage.jobs.find((j) => j.id === r.id);
         const m = job && nextMove(d.stage, job);
         if (job && m && m !== "samples") setMoving({ move: m, job, info: d.stage, company: r.company_id });
@@ -234,8 +253,9 @@ export function Pipeline({
                 <th>Bid due</th>
                 <th>Delivery</th>
                 <th>Next step</th>
+                <th>Payment</th>
                 <th className="num">Score</th>
-                {!mine && <th>Owner</th>}
+                <th>Owner</th>
               </tr>
             </thead>
             <tbody>
@@ -261,16 +281,17 @@ export function Pipeline({
                     {dayLabel(r.bid_due_date) || (r.decision_due_date ? "Decision " + dayLabel(r.decision_due_date) : "")}
                   </td>
                   <td>{dayLabel(r.delivery_date)}</td>
-                  <td className={r.late ? "lateText" : ""}>
-                    {r.next_purpose ? (r.late ? "Overdue: " : dayLabel(r.due) + ": ") + r.next_purpose : ""}
+                  <td className={r.late && !r.payment_pending ? "lateText" : ""}>
+                    {nextText(r)}
                   </td>
+                  <td>{paymentWord(r)}</td>
                   <td className="num">{r.score ?? ""}</td>
-                  {!mine && <td>{r.owner}</td>}
+                  <td>{r.owner ?? "Pool"}</td>
                 </tr>
               ))}
               {!tableRows.length && (
-                <tr>
-                  <td colSpan={10}>No jobs here.</td>
+                <tr className="emptyRow">
+                  <td colSpan={11}>No jobs here.</td>
                 </tr>
               )}
             </tbody>
@@ -330,7 +351,7 @@ export function Pipeline({
                 {stage === "awaiting_project" && <td>{dayLabel(l.expected)}</td>}
                 <td className="num">{ago(l.last_touch_at)}</td>
                 <td className={l.late ? "lateText" : ""}>
-                  {l.next_purpose ? (l.late ? "Overdue: " : dayLabel(l.due) + ": ") + l.next_purpose : "No next step"}
+                  {nextText(l)}
                 </td>
                 {!mine && <td>{l.owner}</td>}
               </tr>
@@ -354,7 +375,7 @@ export function Pipeline({
       <div className="board">
         {lanes.map(([k, label, keep]) => {
           const rows = board.jobs.filter(keep);
-          const total = rows.reduce((s, r) => s + Number((k === "owed" ? (r.won_amount ?? 0) - (r.amount_paid ?? 0) : k === "paid" ? r.amount_paid : r.value) ?? 0), 0);
+          const total = rows.reduce((s, r) => s + Number((k === "owed" ? Math.max(0, (r.won_amount ?? 0) - (r.amount_paid ?? 0)) : k === "paid" ? r.amount_paid : r.value) ?? 0), 0);
           const weighted = rows.reduce((s, r) => s + Number(r.weighted ?? 0), 0);
           return (
             <section className="lane" key={k} aria-label={label}>
@@ -408,8 +429,8 @@ export function Pipeline({
                       </span>
                       <span className="meta">
                         <span className="initials">{initials(r.owner)}</span>
-                        <span className={r.late ? "lateText" : ""}>
-                          {r.next_purpose ? (r.late ? "Overdue" : dayLabel(r.due)) : ""}
+                        <span className={r.late && !r.payment_pending ? "lateText" : ""}>
+                          {r.payment_pending ? "Payment check pending" : r.due ? (r.late ? "Overdue" : dayLabel(r.due)) : ""}
                         </span>
                         {r.score !== null && (
                           <span className="bars" aria-label={"Close score " + r.score}>
@@ -440,6 +461,7 @@ export function Pipeline({
       )}
       {moving && moving.move !== "samples" && (
         <StageDialog
+          manager={profile.role !== "bde"}
           move={moving.move}
           job={moving.job}
           info={moving.info}

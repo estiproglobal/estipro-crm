@@ -24,15 +24,17 @@ Everything here is in scope for this build. It ships as one product, built in th
 ## 2. App shell
 
 - **Sidebar (228 px):** logo (primary logo on Paper, reverse logo on Night Shift) with a small "CRM" tag; navigation; shift line; user block; theme toggle.
-  - BDE: Today (with count of due and overdue), Focus mode, Pipeline, Companies, Deals, Inbox (unread count), then Templates, Settings (personal only).
+  - BDE: Today (with count of due and overdue), Dialer mode (count of dialer leads waiting to be sorted, decision 52), Follow-up mode (decision 67), Pipeline, Companies, Deals, Inbox (unread count), then Templates, Settings (personal only).
   - Manager and admin: Command center, Live floor, Reports, Pipeline, Companies, Deals, Inbox, then "My work" (Today, if they also carry records), then Templates, Settings.
 - **Top bar (56 px):** page title or breadcrumb; search field ("Search or jump to", `Ctrl K`); primary page action; notifications bell.
-- **Command palette (`Ctrl K` / `Cmd K`):** search companies, contacts, deals (by name, ref, phone digits, email); jump to pages; run actions (new prospect, log call on the open record, start focus mode, switch theme). Results show owner and stage.
+- **Command palette (`Ctrl K` / `Cmd K`):** search companies, contacts, deals and dialer leads (by name, ref, phone digits, email); jump to pages; run actions (new prospect, log call on the open record, open Dialer mode, start Follow-up mode, switch theme). Results show owner and stage.
 - **Keyboard shortcuts** (a `?` overlay lists them all):
-  - Global: `Ctrl K` palette, `N` new prospect, `/` search, `F` focus mode, `G T` Today, `G P` Pipeline, `G C` Companies, `G D` Deals, `G I` Inbox.
+  - Global: `Ctrl K` palette, `N` new prospect, `/` search, `F` Dialer mode, `U` Follow-up mode, `G T` Today, `G P` Pipeline, `G C` Companies, `G D` Deals, `G I` Inbox.
   - On a record: `L` log call, `E` email, `X` text, `O` note, `S` schedule next, `C` comment, `D` new deal, `M` move deal stage.
   - In the composer: `1` to `7` call outcome, `Ctrl Enter` log and schedule, `Esc` cancel.
-  - In lists and Focus mode: `J` / `K` next and previous, `Enter` open, `Shift S` snooze, `X` select.
+  - In lists: `J` / `K` next and previous, `Enter` open, `Shift S` snooze, `X` select.
+  - In Dialer mode: `Enter` saves the capture; in the list `J` / `K` move, `Enter` creates the prospect, `E` edits, `Shift D` drops, `C` back to the capture bar.
+  - In Follow-up mode: `1` to `7` call outcome, `Ctrl Enter` saves and loads the next one, `Shift S` snooze, `Esc` back to Today.
 - Toasts appear bottom left, one line, with Undo for 8 seconds where the action can be undone.
 
 ## 3. Today (BDE home)
@@ -53,23 +55,48 @@ Reference: `design/reference/today.html` and screenshots.
    - **Calls to tag:** calls captured from MightyCall that need an outcome; unmatched numbers can be filed to a company.
    - **Your month:** a small ledger: paid and checked, paid with check pending, total counting toward the commission line (double rule), won but not paid yet; then the commission line as a scale ($0, $1,000, $1,500, $2,000) with the estimate and "$X to go" to the next step.
    - **Needs a next step** appears at the top of the rail when any of the BDE's records lacks one (should only happen after import).
+   - **Dialer leads to sort** (decision 54): the count of the BDE's open dialer leads and the oldest age. When any is `dialer_reminder_days` (default 2) shift days old, the block moves to the top of the rail in amber.
 5. Below 1360 px wide, the right rail moves under the queue.
+6. **Follow-up mode** (decision 67, the old Focus mode under a new name): third in the sidebar, `U`, or "Start follow-up mode" above the queue. A session over the ready follow-ups: one at a time with the follow-up view below, "x of y completed" and a timer, anyone whose office is closed or whose callback time has not come is skipped (and the count says so), `Ctrl Enter` saves and loads the next one, `Esc` returns to Today, and the session ends with "Follow-up session complete".
+7. **Working the queue one at a time** without a session: `J`/`K` then `L` (or Enter on a row's Log) opens the follow-up view: company title block, contacts with click-to-call and copy buttons, the reason for this follow-up, the last three touches, discovery summary, open deals, the call script for the stage, and the composer focused on the follow-up's channel. `Ctrl Enter` logs and returns to the queue with the next row focused. `Esc` goes back to the queue.
 
 Acceptance:
+- A full log and schedule from Today needs no mouse: `J`, `L`, `1`, type notes, `Ctrl Enter` when the suggested next step is accepted.
 - A follow-up logged from Today leaves the queue with a short collapse animation and the counts update without a page reload.
 - "Callable now" is correct across all US zones, including Arizona and the shift crossing midnight PKT.
 - The queue never shows another BDE's follow-ups.
 
-## 4. Focus mode
+## 4. Dialer mode (replaces Focus mode, decisions 52 to 54)
 
-The power-hour tool. Opens from Today (`F`) with the current filter applied.
+A quick-capture page for BDEs working the predictive dialer (VICIdial or Dialer360). When a dialer call gets a name, a number, an email or interest but no samples yet, the BDE captures it here in seconds. Later, when the person agrees to samples or gives an email, one click turns the capture into a company. The dialer itself is not connected (dialer integration stays out of scope, decision 14). Build plan: `docs/PLAN-6D.md`.
 
-- One record at a time, full width: company title block, contacts with click-to-call (`tel:` links) and copy buttons, the reason for this follow-up, the last three touches, discovery summary, open deals, and the script snippet for the stage (from templates of type call script).
-- The composer is open and focused, set to the follow-up's channel. Pick the outcome with `1` to `7`, type notes, accept or change the suggested next step, `Ctrl Enter`. The next record loads.
-- `Shift S` snoozes (tomorrow, +3 days, next Monday, pick). `Esc` exits. A small header shows progress ("6 of 18") and a timer for the session.
-- If the record's local time is outside its calling window, Focus mode skips it and says so.
+Opens from the sidebar or `F`. Must work at 480 px wide, so the CRM can sit beside the dialer on one screen.
 
-Acceptance: a full log and schedule from Focus mode needs no mouse and at most 4 keystrokes when the suggested next step is accepted (`1`, type notes, `Ctrl Enter`).
+- **Capture bar** (top, cursor in the first field): Name (one box, as heard), Company, Phone (any format), Email, Note (one line, optional, up to 200 characters). The date and time fill in automatically ("Tue 1 Dec, 11:05 PM PKT"). **Phone or email is required; everything else is optional** (decision 53). `Tab` moves, `Enter` saves from any field and clears the bar with the cursor back in Name, `Esc` clears. The row appears at once, with a toast "Saved. Undo" for 8 seconds.
+- **Match warning while typing** (never blocks the capture): when the phone digits, email, company domain or company name already exist in the CRM, a line names the company and its owner. When another open capture has the same phone or email, it says who captured it and when.
+- **List "Your dialer leads":**
+  - Views: To sort (open, the default), Converted, Dropped, All. Newest first, grouped by shift day.
+  - Each row: captured time; name and company; phone (click to call, copy); email (copy); note; their local time (zone from the phone area code); age, red at the reminder threshold; actions Create prospect, Edit, Drop.
+- **Create prospect** opens the New prospect panel (section 5.2) already filled in:
+  - company name
+  - first and last name (split at the first space)
+  - phone, email
+  - time zone from the area code
+  - source "Cold call, predictive dialer"
+  - "Samples sent now?" ticked
+
+  The duplicate guard and New prospect rules apply. On save, the capture becomes Converted and links to the company. The company timeline starts with "Captured in Dialer mode, [date and time PKT]" and the note. `first_contacted_at` is the capture time.
+- **Drop** asks for one reason: Not interested, Wrong number, Already in the CRM (links the matching company), Other. Dropped captures stay searchable and can be reopened.
+- **Ownership:** a BDE sees only their own captures. Managers and admin see all (Release 2 adds a per-BDE filter and counts on the manager home).
+- **Reminder:** open captures older than `dialer_reminder_days` shift days (default 2) show on Today (section 3, right rail) and in the sidebar count, so captures never become a forgotten list.
+
+Acceptance:
+- A phone-only capture takes under 5 seconds by keyboard. A full capture takes under 20 seconds.
+- The phone-or-email rule holds in the screen and in the database.
+- Match warnings show within 1 second.
+- Create prospect pre-fills every captured field. After saving, the capture links to the new company and the note is on its timeline.
+- RLS keeps captures private to their owner, plus managers.
+- Works at 480 px and 1440 px.
 
 ## 5. Companies
 
@@ -197,7 +224,7 @@ All AI features are optional (hidden when no key is set) and never save anything
 
 1. **Structure my notes:** turns rough call notes into: a clean summary, call outcome, updates to discovery fields, objections, a temperature suggestion, and a suggested next step (channel, date, purpose). Shown as a diff the BDE accepts field by field.
 2. **Draft follow-up:** writes an email or text for the current step from the record's context and the chosen template, in the house style. Opens in the composer for editing.
-3. **Call prep** (Focus mode): two lines on what matters before this call, from the timeline.
+3. **Call prep** (the follow-up view opened from Today): two lines on what matters before this call, from the timeline.
 4. **Weekly pipeline brief** (managers, Monday): a short narrative of movement, risks and who needs help, written only from numbers the database computed. Also on demand per BDE.
 5. **Usage and cap:** token use logged per user and feature; features pause when the monthly cap is reached and admins are told.
 
@@ -221,7 +248,7 @@ In-app bell (real time) and, while the app is open, browser notifications (asked
 ## 15. Non-functional requirements
 
 - **Speed:** Today interactive in under 1 second on a normal connection; logging feels instant (optimistic update under 100 ms, server confirmation in the background with rollback on error).
-- **Screens:** designed at 1440 px, fully working at 1280 px, usable at 1024 px. On a phone (390 px): Today, company record (read, log, schedule), Command center and Live floor in a single-column layout.
+- **Screens:** designed at 1440 px, fully working at 1280 px, usable at 1024 px. Dialer mode also works at 480 px, beside the dialer. On a phone (390 px): Today, company record (read, log, schedule), Command center and Live floor in a single-column layout.
 - **Accessibility:** WCAG 2.2 AA contrast in both themes; everything reachable by keyboard; visible focus (2 px orange outline); `prefers-reduced-motion` respected; status is never shown by color alone (legend squares always have text).
 - **Reliability:** every write is validated on the server (zod) and protected by RLS; webhooks are idempotent (dedupe by external id); jobs are idempotent and can run twice safely.
 - **Security:** invite only; domain restricted; RLS on every table; secrets only on the server; SMTP passwords encrypted; webhook secrets checked in constant time; rate limits on auth, webhooks and exports; audit log on sensitive changes.

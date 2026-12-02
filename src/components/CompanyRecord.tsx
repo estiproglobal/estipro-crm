@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   CaretDoubleLeft,
@@ -10,6 +10,7 @@ import {
   Phone,
 } from "@phosphor-icons/react";
 import { Cadence, Timeline, WorkLog } from "./WorkLog";
+import type { Pending } from "../lib/logging";
 import { StageDialog, StageLadder } from "./StageLadder";
 import {
   activeJob,
@@ -25,7 +26,9 @@ import { Campaigns, Field, formValues } from "./CompanyForms";
 import { callableNow } from "../lib/time";
 import {
   dateLabel,
+  dueLabel,
   localTime,
+  phoneLabel,
   message,
   stateList,
   types,
@@ -55,6 +58,72 @@ const money = (n: number | null) =>
         style: "currency",
         currency: "USD",
       }).format(n);
+/** A small menu that closes on Escape, a click outside, or once something is picked (QA item 20). */
+function MoreMenu({ items }: { items: readonly (readonly [string, () => void])[] }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        box.current?.querySelector("button")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  if (!items.length) return null;
+  return (
+    <div className="moreMenu" ref={box}>
+      <button aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        More
+      </button>
+      {open && (
+        <div role="menu">
+          {items.map(([label, run]) => (
+            <button
+              role="menuitem"
+              key={label}
+              onClick={() => {
+                setOpen(false);
+                run();
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+/** "This matches Hale Roofing (EP-0042)": a button that opens EP-0042. */
+function MatchLink({ text, call }: { text: string; call: CompanyCall }) {
+  const ref = text.match(/\((EP-\d+)\)/)?.[1];
+  if (!ref) return null;
+  return (
+    <button
+      type="button"
+      className="linkButton"
+      onClick={async () => {
+        const hits = (await call("search", { term: ref })) as { kind: string; ref: string; company_id: string }[];
+        const hit = Array.isArray(hits) ? hits.find((h) => h.kind === "Company" && h.ref === ref) : null;
+        if (hit) location.hash = "companies/" + hit.company_id;
+      }}
+    >
+      Open {ref}
+    </button>
+  );
+}
 function Facts({ rows }: { rows: [string, string][] }) {
   return (
     <dl className="coFacts">
@@ -69,19 +138,23 @@ function Facts({ rows }: { rows: [string, string][] }) {
     </dl>
   );
 }
+type Page = { row: Company | null; detail: Detail };
 export function CompanyRecord({
-  company: c,
+  id,
+  initial,
   dir,
   profile,
   call,
-  refresh,
 }: {
-  company: Company;
+  id: string;
+  initial: Company | null;
   dir: Directory;
   profile: Profile;
   call: CompanyCall;
-  refresh: () => void;
 }) {
+  const [c, setC] = useState<Company | null>(initial),
+    [missing, setMissing] = useState(false),
+    [pending, setPending] = useState<Pending>(null);
   const [detail, setDetail] = useState<Detail | null>(null),
     [edit, setEdit] = useState(""),
     [person, setPerson] = useState<Person | null>(null),
@@ -122,17 +195,26 @@ export function CompanyRecord({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
+  // A paused payment chase is not the first follow-up offered (QA item 10).
   const task =
-    detail?.tasks?.find((f) => f.deal_id === workingDeal) ?? detail?.tasks?.[0];
-  const canEdit = profile.role !== "bde" || profile.id === c.owner_id;
+    detail?.tasks?.find((f) => f.deal_id === workingDeal) ??
+    detail?.tasks?.find((f) => !f.pending_payment) ??
+    detail?.tasks?.[0];
+  const canEdit = !!c && (profile.role !== "bde" || profile.id === c.owner_id);
+  // The header row and the whole record arrive in one call.
   useEffect(() => {
     let active = true;
-    call("detail", { company: c.id })
+    call("company-page", { company: id })
       .then((x) => {
-        if (active) {
-          setDetail(x as Detail);
-          setError("");
+        if (!active) return;
+        const page = x as Page | null;
+        if (!page?.row) {
+          setMissing(true);
+          return;
         }
+        setC(page.row);
+        setDetail(page.detail);
+        setError("");
       })
       .catch((e) => {
         if (active) setError(message(e));
@@ -140,7 +222,14 @@ export function CompanyRecord({
     return () => {
       active = false;
     };
-  }, [c.id, call, rev]);
+  }, [id, call, rev]);
+  async function reloadPage() {
+    const page = (await call("company-page", { company: id })) as Page | null;
+    if (page?.row) {
+      setC(page.row);
+      setDetail(page.detail);
+    }
+  }
   const info = detail?.stage;
   const job = info ? activeJob(info.jobs) : null;
   function openMove(move: Move, j: Job | null) {
@@ -174,7 +263,7 @@ export function CompanyRecord({
     setEdit(action);
   }
   async function change(action: string, p: Record<string, unknown>) {
-    if (busy) return;
+    if (busy || !c) return;
     setBusy(true);
     setFormError("");
     try {
@@ -184,7 +273,6 @@ export function CompanyRecord({
         action === "ask" ? "Ownership request sent to management." : "Saved.",
       );
       setRev((n) => n + 1);
-      refresh();
     } catch (e) {
       setFormError(message(e));
     } finally {
@@ -199,6 +287,27 @@ export function CompanyRecord({
       setNotice("Select the contact detail and copy it.");
     }
   }
+  if (missing)
+    return (
+      <div className="inlineState">
+        This company record is not available. It may have been removed.{" "}
+        <a href="#companies">Back to companies</a>
+      </div>
+    );
+  if (!c)
+    return error ? (
+      <p role="alert">
+        {error} <button onClick={() => setRev((n) => n + 1)}>Try again</button>
+      </p>
+    ) : (
+      <p role="status" className="loadingLine">
+        Loading company record...
+      </p>
+    );
+  const due = pending?.due ?? c.due,
+    nextText = pending?.next ?? c.next_step,
+    closed = c.lifecycle === "not_a_fit" || c.lifecycle === "do_not_contact",
+    wonJobs = info?.jobs.filter((j) => j.stage === "won").length ?? 0;
   return (
     <div className="coRecord">
       <a className="backLink" href="#companies">
@@ -209,7 +318,7 @@ export function CompanyRecord({
           <h2>{c.name}</h2>
           <div className="coSubtitle">
             <code>{c.ref}</code>
-            <span>{[words(c.company_type), ...c.trades].join(" / ")}</span>
+            <span>{[words(c.company_type), ...c.trades].filter(Boolean).join(" / ")}</span>
             <span>{[c.city, c.state].filter(Boolean).join(", ")}</span>
             {c.website && <span>{c.website}</span>}
           </div>
@@ -217,25 +326,22 @@ export function CompanyRecord({
         {canEdit ? (
           <div className="workButtons">
             <button onClick={() => start("facts")}>Edit company</button>
-            {info && (
+            {info && !closed && (
               <button onClick={() => openMove("plans", null)}>
                 Record plans <kbd>D</kbd>
               </button>
             )}
             {info && (
-              <details className="moreMenu">
-                <summary aria-label="More actions">More</summary>
-                <div>
-                  {job && (job.stage === "plans_received" || job.stage === "price_sent") && (
-                    <button onClick={() => openMove("lost", job)}>Mark {job.name} lost</button>
-                  )}
-                  {(["nurture", "not_a_fit", "do_not_contact"] as const).map((m) => (
-                    <button key={m} onClick={() => openMove(m, null)}>
-                      {moveLabels[m]}
-                    </button>
-                  ))}
-                </div>
-              </details>
+              <MoreMenu
+                items={[
+                  ...(job && (job.stage === "plans_received" || job.stage === "price_sent")
+                    ? [["Mark " + job.name + " lost", () => openMove("lost", job)] as const]
+                    : []),
+                  ...(["nurture", "not_a_fit", "do_not_contact"] as const)
+                    .filter((m) => m !== c.lifecycle && !(m === "nurture" && closed))
+                    .map((m) => [moveLabels[m], () => openMove(m, null)] as const),
+                ]}
+              />
             )}
             {task && (
               <button
@@ -275,7 +381,7 @@ export function CompanyRecord({
           ["Owner", c.owner],
           ["Stage", words(c.display_stage).replace(/^\w/, (x) => x.toUpperCase())],
           ["Temperature", words(c.temperature)],
-          ["Source", c.source || "Unrecorded"],
+          ["Source", c.source ?? ""],
           [
             "Their time",
             localTime(c.timezone) +
@@ -290,28 +396,35 @@ export function CompanyRecord({
           ],
           [
             "Next step",
-            c.due
-              ? dateLabel(c.due)
-              : canEdit
-                ? "None scheduled"
-                : "Restricted",
+            due ? dueLabel(due, pending || !canEdit ? null : c.due_at) : "None scheduled",
           ],
-          [
-            "Paid to date",
-            money(c.paid) +
-              (c.jobs ? ", " + c.jobs + (c.jobs === 1 ? " job" : " jobs") : ", no jobs yet"),
-          ],
+          // QA item 29: count won jobs only; a lost job is not a paid-for job.
+          ...(c.paid === null
+            ? []
+            : [
+                [
+                  "Paid to date",
+                  money(c.paid) +
+                    (wonJobs ? ", " + wonJobs + (wonJobs === 1 ? " won job" : " won jobs") : ""),
+                ],
+              ]),
         ].map(([k, v]) => (
           <div
             key={k}
             className={
-              k === "Next step" && c.due ? (c.late ? "dueCell lateCell" : "dueCell") : ""
+              k === "Next step" && due ? (c.late && !pending ? "dueCell lateCell" : "dueCell") : ""
             }
           >
             <small>{k}</small>
-            <strong title={k === "Next step" ? (c.next_step ?? "") : v}>
-              {v}
-            </strong>
+            {v ? (
+              <strong title={k === "Next step" ? (nextText ?? "") : v}>{v}</strong>
+            ) : canEdit ? (
+              <button className="addFact" onClick={() => start("facts")}>
+                Add
+              </button>
+            ) : (
+              <strong className="quiet">Not set</strong>
+            )}
           </div>
         ))}
       </div>
@@ -396,7 +509,7 @@ export function CompanyRecord({
                             ) : (
                               <EnvelopeSimple size={13} />
                             )}
-                            <a href={prefix + v}>{v}</a>
+                            <a href={prefix + v}>{prefix === "tel:" ? phoneLabel(v) : v}</a>
                             <button
                               aria-label={"Copy " + v}
                               onClick={() => void copy(v)}
@@ -504,6 +617,12 @@ export function CompanyRecord({
             )}
             <div>
               {canEdit && task && (
+                // The last "saved" line clears as soon as the next edit starts (QA item 19).
+                <div
+                  className="composerWrap"
+                  onKeyDownCapture={() => notice && setNotice("")}
+                  onPointerDownCapture={() => notice && setNotice("")}
+                >
                 <WorkLog
                   key={task.id + task.revision}
                   task={task}
@@ -518,23 +637,29 @@ export function CompanyRecord({
                     )
                   }
                   reload={() => setRev((n) => n + 1)}
+                  pending={setPending}
                   saved={async (s) => {
-                    const fresh = (await call("detail", {
-                      company: c.id,
-                    })) as Detail;
                     setWorkingDeal(task.deal_id);
-                    setDetail(fresh);
                     setNotice(s);
-                    refresh();
+                    try {
+                      await reloadPage();
+                    } finally {
+                      setPending(null);
+                      // Today, the sidebar count and the callback banner update now (QA item 50).
+                      window.dispatchEvent(new Event("crm-live"));
+                    }
                   }}
                 />
+                </div>
               )}
               {notice && (
                 <p className="workNotice" role="status">
                   {notice}
                 </p>
               )}
-              <Timeline entries={detail.history} />
+              <Timeline
+                entries={pending?.entry ? [pending.entry, ...detail.history] : detail.history}
+              />
             </div>
             <div>
               <section>
@@ -590,10 +715,10 @@ export function CompanyRecord({
                   <h3>Next follow-up</h3>
                 </div>
                 <p>
-                  {c.next_step ||
+                  {nextText ||
                     (canEdit ? "None scheduled" : "Visible to the owner")}
                 </p>
-                {c.due && <small>{dateLabel(c.due)}</small>}
+                {due && <small>{dueLabel(due, pending ? null : c.due_at)}</small>}
               </section>
               <Cadence task={task} />
               <section>
@@ -627,6 +752,7 @@ export function CompanyRecord({
       </div>
       {stageMove && info && stageMove.move !== "samples" && (
         <StageDialog
+          manager={profile.role !== "bde"}
           move={stageMove.move}
           job={stageMove.job}
           info={info}
@@ -637,7 +763,6 @@ export function CompanyRecord({
             setStageMove(null);
             setNotice(n);
             setRev((x) => x + 1);
-            refresh();
           }}
         />
       )}
@@ -754,7 +879,11 @@ export function CompanyRecord({
                 </>
               )}
             </div>
-            {formError && <p role="alert">{formError}</p>}
+            {formError && (
+              <p role="alert">
+                {formError} <MatchLink text={formError} call={call} />
+              </p>
+            )}
             <div className="coActions">
               <button type="button" onClick={() => setEdit("")}>
                 Cancel

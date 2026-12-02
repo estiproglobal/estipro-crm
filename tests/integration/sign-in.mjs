@@ -24,13 +24,22 @@ let latestCode = null;
 let passwordSet = null;
 let retryDirectory = true;
 let retryShift = true;
-function grant(user) {
+// Stage 6D: the token carries the email and how the person signed in (a link or a password),
+// which the app reads to allow "Choose your password" only right after a link (QA item 46).
+function grant(user, method = "password") {
   const now = Math.floor(Date.now() / 1000);
   const encode = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
   const token =
     encode({ alg: "HS256", typ: "JWT" }) +
     "." +
-    encode({ sub: user.id, role: "authenticated", exp: now + 3600, iat: now }) +
+    encode({
+      sub: user.id,
+      email: user.email,
+      role: "authenticated",
+      exp: now + 3600,
+      iat: now,
+      amr: [{ method, timestamp: now }],
+    }) +
     "." +
     Buffer.from(randomUUID()).toString("base64url");
   tokens.set(token, user);
@@ -55,12 +64,26 @@ const fixture = createServer(async (req, res) => {
   for await (const part of req) text += part;
   const body = text ? JSON.parse(text) : {};
   const actor = tokens.get((req.headers.authorization ?? "").slice(7));
+  if (process.env.FIXTURE_LOG) console.log("fixture", req.method, u.pathname + u.search, text.slice(0, 120));
+  // The browser now calls the database directly (Stage 6D, QA item 1), so the fixture answers
+  // cross-origin requests the way Supabase does.
+  const cors = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "*",
+    "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
+    "Access-Control-Expose-Headers": "Content-Range",
+  };
   function json(data, status = 200) {
     res.writeHead(status, {
+      ...cors,
       "Content-Type": "application/json",
       "Content-Range": "*/0",
     });
     res.end(req.method === "HEAD" ? "" : JSON.stringify(data));
+  }
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, cors);
+    return res.end();
   }
   if (u.pathname === "/rest/v1/rpc/allowed_login_email")
     return json(users.some((user) => user.email === body.address));
@@ -74,12 +97,14 @@ const fixture = createServer(async (req, res) => {
   }
   if (u.pathname === "/auth/v1/token") {
     let user;
+    let method = "password";
     if (body.auth_code && body.code_verifier) {
       user = codes.get(body.auth_code);
       codes.delete(body.auth_code);
+      method = "otp";
     } else if (body.password === "fixture-password")
       user = users.find((v) => v.email === body.email);
-    return user ? json(grant(user)) : json({ msg: "Invalid credentials" }, 400);
+    return user ? json(grant(user, method)) : json({ msg: "Invalid credentials" }, 400);
   }
   if (!actor) return json({ msg: "Sign in required" }, 401);
   if (u.pathname === "/auth/v1/user" && req.method === "PUT" && body.password)
@@ -107,6 +132,17 @@ const fixture = createServer(async (req, res) => {
     tag_shift_call: ["select tag_shift_call($1) value", [body.p]],
     company_overview: ["select company_overview() value", []],
     company_directory: ["select company_directory() value", []],
+    company_directory_meta: ["select company_directory_meta() value", []],
+    company_page: ["select company_page($1) value", [body.company]],
+    workspace_search: [
+      "select coalesce(json_agg(m),'[]') value from workspace_search($1) m",
+      [body.term],
+    ],
+    personal_settings: [
+      "select personal_settings($1,$2,$3) value",
+      [body.calling, body.appearance, body.spacing],
+    ],
+    stage_action: ["select stage_action($1) value", [body.p]],
     prospect_matches: [
       "select coalesce(json_agg(m),'[]') value from prospect_matches($1) m",
       [body.p],
@@ -173,6 +209,7 @@ const app = spawn(
       APP_URL: origin,
       NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:" + apiPort,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local-fixture",
+      MAIL_LINKS: "on",
     },
     stdio: "inherit",
     windowsHide: true,

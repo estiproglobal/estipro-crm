@@ -1,0 +1,247 @@
+<!--@title Dialer mode-->
+<style>
+/* Dialer mode mockup (Stage 6D, decision 52). Page styles only; the app rebuilds them from tokens. */
+.cap { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--lift); padding: 14px 16px 12px; }
+.cap-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.cap-h h2 { font: 700 16px/22px var(--font-display); }
+.cap-h .when { margin-left: auto; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.cap-row { display: grid; grid-template-columns: 1.05fr 1.15fr 0.95fr 1.25fr 1.9fr auto; gap: 8px; align-items: end; }
+.cap-row label { display: block; font: 600 11px/14px var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 5px; }
+.cap-row label em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--ink-4); margin-left: 4px; }
+.inp { height: 34px; display: flex; align-items: center; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); font-size: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; }
+.inp .ph { color: var(--ink-4); }
+.inp.focus { outline: 2px solid var(--blue); outline-offset: -1px; border-color: var(--blue); }
+.inp .caret { display: inline-block; width: 1px; height: 17px; background: var(--ink); margin-left: 1px; vertical-align: -3px; }
+.inp .cnt { margin-left: auto; padding-left: 8px; font-size: 11.5px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+.cap-save { height: 34px; }
+.cap-foot { display: flex; align-items: center; gap: 14px; margin-top: 9px; font-size: 12.5px; color: var(--ink-3); }
+.cap-foot .end { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+.cap-foot .kbd { font-size: 10.5px; }
+.match { margin-top: 10px; border-radius: var(--radius-sm); background: var(--redline-tint); box-shadow: inset 2px 0 0 var(--redline); padding: 7px 12px; font-size: 13px; color: var(--ink); display: grid; gap: 3px; }
+.match div { display: flex; align-items: center; gap: 8px; }
+.match svg { color: var(--redline-ink); flex: none; }
+.match a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.match .ref { font-size: 10.5px; padding: 1px 5px; }
+
+.dl-head { display: flex; align-items: center; gap: 16px; margin-top: 26px; border-bottom: 1px solid var(--rule); }
+.dl-head h2 { font: 700 16px/22px var(--font-display); padding-bottom: 10px; }
+.tabs { display: flex; gap: 18px; margin-left: 10px; }
+.tabs a { position: relative; padding: 0 0 10px; font-weight: 500; color: var(--ink-3); }
+.tabs a b { font-weight: 500; color: var(--ink-4); margin-left: 5px; font-variant-numeric: tabular-nums; }
+.tabs a.on { color: var(--ink); font-weight: 600; }
+.tabs a.on b { color: var(--ink-2); }
+.tabs a.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--blue); }
+.dl-head .end { margin-left: auto; padding-bottom: 8px; font-size: 12.5px; color: var(--ink-3); display: flex; gap: 10px; align-items: center; }
+
+.day { display: flex; align-items: baseline; gap: 8px; padding: 14px 0 6px; font: 600 11.5px/14px var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+.day b { color: var(--ink); }
+.dl { border-top: 1px solid var(--rule); }
+.dl-row { display: grid; grid-template-columns: 66px minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.45fr) 118px 60px 246px; gap: 14px; align-items: center; min-height: 52px; padding: 6px 12px 6px 10px; border-bottom: 1px solid var(--rule); position: relative; }
+.dl-row:hover { background: var(--wash); }
+.dl-row.is-sel { background: var(--blue-tint); }
+.dl-row.is-sel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--blue); }
+.dl-row.fresh { animation: none; box-shadow: inset 0 0 0 1px var(--ledger); }
+.dl-row .t { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; }
+.dl-row .who b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-row .who span { display: block; font-size: 12.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-row .who .none { color: var(--ink-4); }
+.ct2 { min-width: 0; display: grid; gap: 1px; }
+.em-cell { font-size: 12.5px; color: var(--ink-2); }
+.ph-cell, .em-cell { display: flex; line-height: 20px; align-items: center; gap: 6px; min-width: 0; font-variant-numeric: tabular-nums; }
+.ph-cell a, .em-cell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-cell a { color: var(--blue); }
+.mini { width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--ink-3); }
+.mini:hover { background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.mini svg { width: 14px; height: 14px; }
+.dl-row .note { font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-row .lt b { display: block; font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; }
+.dl-row .lt span { display: block; font-size: 12px; color: var(--ink-3); }
+.dl-row .lt.closed b { color: var(--ink-3); }
+.dl-row .age { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.dl-row .age.old { color: var(--overdue); font-weight: 600; }
+.acts { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+.acts .btn { height: 28px; padding: 0 10px; font-size: 13px; gap: 6px; }
+.acts .btn .kbd { font-size: 10px; }
+.acts .icon-btn { width: 28px; height: 28px; border-radius: var(--radius-sm); border: 1px solid var(--rule-strong); background: var(--sheet); display: inline-flex; align-items: center; justify-content: center; color: var(--ink-2); }
+.acts .icon-btn svg { width: 15px; height: 15px; }
+.keys { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: var(--ink-3); }
+.keys .kbd { font-size: 10px; margin-right: 4px; }
+.toast { position: fixed; left: 252px; bottom: 22px; z-index: 30; display: flex; align-items: center; gap: 14px; background: var(--navy); color: #FFFFFF; border-radius: var(--radius-sm); padding: 9px 12px 9px 14px; font-size: 13.5px; box-shadow: 0 8px 24px rgba(10, 31, 51, 0.12); }
+.toast a { color: #FFFFFF; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.toast small { color: #9FB0C4; font-variant-numeric: tabular-nums; }
+.topbar .count { margin-left: 8px; font-size: 13px; color: var(--ink-3); }
+
+/* ---------- 480 px: the CRM snapped beside the dialer ---------- */
+@media (max-width: 760px) {
+  .side { display: none; }
+  .app { grid-template-columns: 1fr !important; display: block; }
+  .main { margin-left: 0 !important; }
+  .topbar { padding: 0 14px; gap: 8px; height: 52px; }
+  .topbar .search, .topbar .btn-line, .topbar .sub { display: none; }
+  .topbar .title h1 { font-size: 19px; }
+  .page { padding: 12px 12px 72px; }
+  .cap { padding: 10px 10px 9px; }
+  .cap-h { margin-bottom: 6px; }
+  .cap-h h2 { font-size: 14px; }
+  .cap-h .when { font-size: 11.5px; }
+  .cap-row { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .cap-row > div:nth-child(1), .cap-row > div:nth-child(2), .cap-row > div:nth-child(3) { grid-column: span 2; }
+  .cap-row > div:nth-child(4) { grid-column: span 2; }
+  .cap-row > div:nth-child(5) { grid-column: span 3; }
+  .cap-row > .cap-save { grid-column: span 1; padding: 0; justify-content: center; }
+  .cap-row > .cap-save .lbl-t, .cap-row > .cap-save .kbd { display: none; }
+  .cap-row label { font-size: 10px; margin-bottom: 3px; }
+  .inp { height: 32px; padding: 0 8px; font-size: 13.5px; }
+  .inp .cnt { display: none; }
+  .cap-foot { flex-wrap: wrap; gap: 4px 10px; font-size: 11.5px; }
+  .cap-foot .end { display: none; }
+  .match { font-size: 12.5px; padding: 6px 10px; }
+  .dl-head { margin-top: 16px; gap: 8px; }
+  .dl-head h2 { display: none; }
+  .tabs { margin-left: 0; gap: 14px; }
+  .dl-head .end { display: none; }
+  .day { padding: 10px 0 4px; }
+  .dl-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "who age acts" "ph ph acts"; gap: 2px 10px; padding: 8px 6px 8px 10px; }
+  .dl-row .t, .dl-row .em-cell, .dl-row .note, .dl-row .lt { display: none; }
+  .dl-row .ct2 { grid-area: ph; }
+  .dl-row .ph-cell.no-ph { display: none; }
+  .dl-row .em-cell.alt { display: flex; font-size: 13px; }
+  .dl-row .who { grid-area: who; }
+  .dl-row .ph-cell { font-size: 13px; }
+  .dl-row .age { grid-area: age; font-size: 12px; }
+  .dl-row .acts { grid-area: acts; gap: 4px; }
+  .dl-row .acts .btn { padding: 0 8px; }
+  .dl-row .acts .btn .lbl-t, .dl-row .acts .btn .kbd { display: none; }
+  .keys { display: none; }
+  .toast { left: 12px; right: 12px; bottom: 64px; }
+  .bottombar { display: flex !important; }
+}
+.bottombar { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 52px; background: var(--navy); z-index: 20; justify-content: space-around; align-items: center; }
+.bottombar a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; color: #C9D3DF; }
+.bottombar a.on { color: #FFFFFF; font-weight: 600; }
+.bottombar svg { width: 18px; height: 18px; }
+</style>
+<div class="app">
+<!--@side dialer-->
+<main class="main">
+  <header class="topbar">
+    <div class="title"><h1>Dialer mode</h1><span class="sub">Quick notes from dialer calls. Turn them into prospects later.</span></div>
+    <div class="spacer"></div>
+    <div class="search"><svg class="i"><use href="#i-magnifying-glass"/></svg><span class="ph">Search or jump to</span><span class="kbd">Ctrl K</span></div>
+    <a class="btn btn-line"><svg class="i"><use href="#i-plus"/></svg>New prospect <span class="kbd">N</span></a>
+    <a class="icon-btn"><svg class="i"><use href="#i-bell"/></svg></a>
+  </header>
+
+  <div class="page">
+    <!-- Capture bar: always ready, cursor in Name. Enter saves from any field. -->
+    <section class="cap">
+      <div class="cap-h"><h2>New capture</h2><span class="when">Saves as Mon 30 Nov, 8:44 PM PKT</span></div>
+      <div class="cap-row">
+        <div><label>Name</label><div class="inp">Steve Hale</div></div>
+        <div><label>Company</label><div class="inp">Hale Roofing</div></div>
+        <div><label>Phone</label><div class="inp">813 555 0177</div></div>
+        <div><label>Email</label><div class="inp"><span class="ph">name@company.com</span></div></div>
+        <div><label>Note <em>optional</em></label><div class="inp focus">has 3 bids out, call Thu<span class="caret"></span><span class="cnt">24 / 200</span></div></div>
+        <a class="btn btn-primary cap-save"><svg class="i"><use href="#i-plus"/></svg><span class="lbl-t">Save</span> <span class="kbd">Enter</span></a>
+      </div>
+      <div class="match">
+        <div><svg class="i"><use href="#i-warning-circle"/></svg><span>Already in the CRM: <b>Hale Roofing</b> <span class="ref">EP-0042</span>, owned by Mohammad Hassaan, next step Thu 3 Dec. <a>Open</a></span></div>
+        <div><svg class="i"><use href="#i-warning-circle"/></svg><span>Same phone captured by Mouzam Ali today at 7:40 PM.</span></div>
+      </div>
+      <div class="cap-foot">
+        <span>Phone or email is needed. Everything else can wait.</span>
+        <span class="end"><span><span class="kbd">Tab</span> next field</span><span><span class="kbd">Enter</span> save</span><span><span class="kbd">Esc</span> clear</span></span>
+      </div>
+    </section>
+
+    <!-- The list: open captures first, grouped by shift day, newest first. -->
+    <div class="dl-head">
+      <h2>Your dialer leads</h2>
+      <nav class="tabs"><a class="on">To sort<b>7</b></a><a>Converted<b>12</b></a><a>Dropped<b>3</b></a><a>All<b>22</b></a></nav>
+      <div class="end">Red after 2 shift days</div>
+    </div>
+
+    <div class="day"><b>Today</b> Mon 30 Nov &nbsp;4</div>
+    <div class="dl">
+      <div class="dl-row is-sel">
+        <span class="t">8:41 PM</span>
+        <div class="who"><b>Rick Alvarez</b><span>Sunbelt Framing LLC</span></div>
+        <div class="ct2"><div class="ph-cell"><a>(813) 555-0164</a><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="em-cell"><span>rick@sunbeltframing.com</span><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div></div>
+        <span class="note">Wants framing samples, call back after 3</span>
+        <div class="lt"><b>10:41 AM ET</b><span>Florida</span></div>
+        <span class="age">Today</span>
+        <div class="acts"><a class="btn btn-primary"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span> <span class="kbd">Enter</span></a><a class="icon-btn" title="Edit (E)"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn" title="Drop (Shift D)"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+      <div class="dl-row">
+        <span class="t">8:32 PM</span>
+        <div class="who"><b class="none">No name</b><span class="none">No company</span></div>
+        <div class="ct2"><div class="ph-cell"><a>(480) 555-0122</a><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="em-cell"><span class="muted">No email</span></div></div>
+        <span class="note">Gatekeeper. Owner in at 2 PM their time.</span>
+        <div class="lt"><b>8:32 AM MST</b><span>Arizona</span></div>
+        <span class="age">Today</span>
+        <div class="acts"><a class="btn btn-line"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span></a><a class="icon-btn"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+      <div class="dl-row">
+        <span class="t">8:20 PM</span>
+        <div class="who"><b>Denise Cole</b><span>Cole and Sons Concrete</span></div>
+        <div class="ct2"><div class="ph-cell"><a>(214) 555-0190</a><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="em-cell"><span class="muted">No email</span></div></div>
+        <span class="note">Bids on school jobs. Asked what we charge.</span>
+        <div class="lt"><b>9:20 AM CT</b><span>Texas</span></div>
+        <span class="age">Today</span>
+        <div class="acts"><a class="btn btn-line"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span></a><a class="icon-btn"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+      <div class="dl-row">
+        <span class="t">7:58 PM</span>
+        <div class="who"><b>Marco</b><span class="none">No company</span></div>
+        <div class="ct2"><div class="ph-cell no-ph"><span class="muted">No phone</span></div><div class="em-cell alt"><span>marco@pinecrestbuilds.com</span><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div></div>
+        <span class="note">Send a sample by email</span>
+        <div class="lt closed"><b>Zone unknown</b><span>No phone</span></div>
+        <span class="age">Today</span>
+        <div class="acts"><a class="btn btn-line"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span></a><a class="icon-btn"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+    </div>
+
+    <div class="day"><b>Fri 27 Nov</b> &nbsp;3</div>
+    <div class="dl">
+      <div class="dl-row">
+        <span class="t">11:52 PM</span>
+        <div class="who"><b>Tom Becker</b><span>Becker Drywall</span></div>
+        <div class="ct2"><div class="ph-cell"><a>(602) 555-0147</a><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="em-cell"><span>tom@beckerdrywall.com</span><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div></div>
+        <span class="note">Said yes to samples, send Monday</span>
+        <div class="lt"><b>8:44 AM MST</b><span>Arizona</span></div>
+        <span class="age old">3 days</span>
+        <div class="acts"><a class="btn btn-line"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span></a><a class="icon-btn"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+      <div class="dl-row">
+        <span class="t">10:15 PM</span>
+        <div class="who"><b>Jenna Ruiz</b><span>Ruiz Electric</span></div>
+        <div class="ct2"><div class="ph-cell"><a>(919) 555-0133</a><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="em-cell"><span>jenna@ruizelectric.com</span><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div></div>
+        <span class="note">Asked for pricing on panel jobs</span>
+        <div class="lt"><b>10:44 AM ET</b><span>North Carolina</span></div>
+        <span class="age old">3 days</span>
+        <div class="acts"><a class="btn btn-line"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span></a><a class="icon-btn"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+      <div class="dl-row">
+        <span class="t">9:03 PM</span>
+        <div class="who"><b>Gary</b><span>Westline Glass</span></div>
+        <div class="ct2"><div class="ph-cell"><a>(503) 555-0108</a><span class="mini"><svg class="i"><use href="#i-copy"/></svg></span></div><div class="em-cell"><span class="muted">No email</span></div></div>
+        <span class="note">Call back next week</span>
+        <div class="lt closed"><b>7:44 AM PT</b><span>Oregon, opens 9 PM</span></div>
+        <span class="age old">3 days</span>
+        <div class="acts"><a class="btn btn-line"><svg class="i"><use href="#i-user-plus"/></svg><span class="lbl-t">Create prospect</span></a><a class="icon-btn"><svg class="i"><use href="#i-pencil-simple"/></svg></a><a class="icon-btn"><svg class="i"><use href="#i-x"/></svg></a></div>
+      </div>
+    </div>
+
+    <div class="keys"><span><span class="kbd">J</span><span class="kbd">K</span>move</span><span><span class="kbd">Enter</span>create prospect</span><span><span class="kbd">E</span>edit</span><span><span class="kbd">Shift D</span>drop</span><span><span class="kbd">/</span>back to the capture bar</span></div>
+  </div>
+</main>
+</div>
+<div class="toast"><span>Saved. Rick Alvarez, (813) 555-0164</span><a>Undo</a><small>8 s</small></div>
+<nav class="bottombar">
+  <a><svg class="i"><use href="#i-calendar-check"/></svg>Today</a>
+  <a class="on"><svg class="i"><use href="#i-headset"/></svg>Dialer</a>
+  <a><svg class="i"><use href="#i-buildings"/></svg>Companies</a>
+  <a><svg class="i"><use href="#i-magnifying-glass"/></svg>Search</a>
+  <a><svg class="i"><use href="#i-tray"/></svg>Inbox</a>
+</nav>
+<!--@demo-->

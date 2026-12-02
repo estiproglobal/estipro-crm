@@ -412,7 +412,7 @@ it("captures a prospect, then moves its reminder to the first set of plans", asy
   isolated(async () => {
     await as(1);
     const id = await scalar(
-      "select create_prospect('Demo builders','Sam','Pine','sam@demobuilders.example',null,'America/Chicago',true,'{}','call','Confirm samples',current_date+2)",
+      "select create_prospect('Demo builders','Sam','Pine','sam@demobuilders.example',null,'America/Chicago',true,array[(select id from sample_sets where is_active order by name limit 1)],'call','Confirm samples',current_date+2)",
     );
     expect(
       await scalar("select lifecycle from companies where id='" + id + "'"),
@@ -452,12 +452,17 @@ describe("Workspace access", () => {
   it("saves only the signed-in user's personal preferences", async () =>
     isolated(async () => {
       await as(1);
-      await db.exec("select personal_settings('Alex','paper','comfortable')");
+      await db.exec("savepoint calling");
+      await expect(
+        db.exec("select personal_settings('Alex','paper','comfortable')"),
+      ).rejects.toThrow(/Only an admin can change a calling name/);
+      await db.exec("rollback to savepoint calling");
+      await db.exec("select personal_settings(null,'paper','comfortable')");
       expect(
         await scalar(
-          "select calling_name from staff_profiles() where id=" + uid(1),
+          "select density from staff_profiles() where id=" + uid(1),
         ),
-      ).toBe("Alex");
+      ).toBe("comfortable");
       expect(
         await scalar(
           "select count(*)::int from staff_profiles() where id=" + uid(2),

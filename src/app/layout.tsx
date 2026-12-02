@@ -6,6 +6,8 @@ import "./companies.css";
 import "./work-log.css";
 import "./shift.css";
 import "./clean.css";
+import "./stage-6d.css";
+import "./dialer.css";
 
 // Fonts (decision 41): Barlow for text, headings and numbers; JetBrains Mono for codes and keys.
 // next/font downloads them at build time and serves them from the app itself.

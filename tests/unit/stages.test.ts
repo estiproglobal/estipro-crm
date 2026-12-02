@@ -81,6 +81,22 @@ describe("Typed dates", () => {
   it.each(["", "soon", "31 feb", "+"])("refuses %s", (text) =>
     expect(parseDay(text, monday)).toBeNull(),
   );
+  // Stage 6D, QA item 11: years, US dates, "next week", and flags for the date box.
+  it("reads years, US dates and next week, and flags past days and far dates", async () => {
+    const { readDay } = await import("../../src/lib/stages");
+    expect(readDay("2 jan", monday)).toEqual({ day: "2031-01-02", rolled: true, far: false });
+    expect(readDay("9 jan", monday)?.rolled).toBe(false);
+    expect(readDay("1 nov 2030", monday)).toEqual({ day: "2030-11-01", rolled: false, far: false });
+    expect(readDay("nov 1 2030", monday)?.day).toBe("2030-11-01");
+    expect(readDay("1/9", monday)).toEqual({ day: "2030-01-09", rolled: false, far: false });
+    expect(readDay("1/2", monday)?.rolled).toBe(true);
+    expect(readDay("12/9/30", monday)?.day).toBe("2030-12-09");
+    expect(readDay("13/9", monday)).toBeNull();
+    expect(readDay("next week", monday)?.day).toBe("2030-01-14");
+    expect(readDay("next thu", monday)?.day).toBe("2030-01-17");
+    expect(readDay("+400", monday)?.far).toBe(true);
+    expect(readDay("+365", monday)?.far).toBe(false);
+  });
   it("moves weekends to Monday and writes the house date style", () => {
     expect(weekday("2030-01-12")).toBe("2030-01-14");
     expect(dayLabel("2030-01-08")).toBe("Tue 8 Jan");

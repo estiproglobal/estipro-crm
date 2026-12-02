@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import {
   CalendarCheck,
   Crosshair,
+  Headset,
   Kanban,
   Buildings,
   FileText,
@@ -21,6 +22,7 @@ import {
 } from "@phosphor-icons/react";
 import { shiftDay } from "../lib/time";
 import { Today } from "./Today";
+import { DialerMode } from "./DialerMode";
 import { ShiftReminders } from "./ShiftReminders";
 import { Templates } from "./Templates";
 import { Companies } from "./Companies";
@@ -34,12 +36,12 @@ import {
   initials,
   type Workspace,
   type WorkspaceAPI,
-  type Hit,
   type Preferences,
 } from "../lib/workspace";
 const icons = {
   Today: CalendarCheck,
-  "Focus mode": Crosshair,
+  "Dialer mode": Headset,
+  "Follow-up mode": Crosshair,
   Pipeline: Kanban,
   Companies: Buildings,
   Deals: FileText,
@@ -51,13 +53,79 @@ const icons = {
   Reports: Table,
 };
 const stageFor: Record<string, number> = {
-  "Focus mode": 5,
   Pipeline: 6,
   Deals: 6,
   Templates: 4,
   "Live floor": 7,
   Reports: 7,
 };
+type KeyList = [string, string][];
+/** The shortcut overlay: the keys for the screen you are on first, then the ones that work everywhere. */
+function keyGroups(page: string, route: string, pages: string[]): [string, KeyList][] {
+  const everywhere: KeyList = [
+    ["Search or jump to", "Ctrl K"],
+    ["Search", "/"],
+    ["New prospect", "N"],
+    ...pages
+      .filter((p) => ["Today", "Pipeline", "Companies", "Deals", "Inbox"].includes(p))
+      .map((p): [string, string] => [p, "G " + p[0]]),
+    ...(pages.includes("Dialer mode") ? [["Dialer mode", "F"] as [string, string]] : []),
+    ...(pages.includes("Follow-up mode") ? [["Follow-up mode", "U"] as [string, string]] : []),
+    ["Close a dialog or menu", "Esc"],
+    ["This list", "?"],
+  ];
+  const record: KeyList = [
+    ["Log a call", "L"],
+    ["Email", "E"],
+    ["Text", "X"],
+    ["Note", "O"],
+    ["Set the next step", "S"],
+    ["Snooze", "Shift S"],
+    ["Record plans", "D"],
+    ["Move to the next stage", "M"],
+    ["Hide or show the left column", "["],
+  ];
+  const composer: KeyList = [
+    ["Call outcome", "1 to 7"],
+    ["Log and schedule", "Ctrl Enter"],
+    ["Clear the log", "Esc"],
+  ];
+  const list: KeyList = [
+    ["Next or previous row", "J / K"],
+    ["Open", "Enter"],
+    ["Log the follow-up", "L"],
+    ["Snooze", "Shift S"],
+    ["Select", "X"],
+  ];
+  const dialer: KeyList = [
+    ["Save the capture", "Enter"],
+    ["Clear the capture bar", "Esc"],
+    ["Next or previous capture", "J / K"],
+    ["Create prospect", "Enter"],
+    ["Edit", "E"],
+    ["Drop", "Shift D"],
+    ["Back to the capture bar", "/"],
+  ];
+  const onRecord = (page === "Companies" && route && route !== "new") || (page === "Today" && !!route);
+  const session: KeyList = [
+    ["Call outcome", "1 to 7"],
+    ["Save and load the next one", "Ctrl Enter"],
+    ["Snooze", "Shift S"],
+    ["Back to Today", "Esc"],
+  ];
+  const here: [string, KeyList][] = page === "Follow-up mode"
+    ? [["In Follow-up mode", session]]
+    : onRecord
+    ? [["On this record", record], ["In the call log", composer]]
+    : page === "Today"
+      ? [["In your queue", list], ["In the call log", composer]]
+      : page === "Dialer mode"
+        ? [["In Dialer mode", dialer]]
+        : page === "Pipeline"
+          ? [["On the board", [["Next or previous card", "J / K"], ["Open", "Enter"], ["Move the stage", "M"]]]]
+          : [];
+  return [...here, ["Everywhere", everywhere]];
+}
 export function Shell({
   data: initial,
   save,
@@ -72,7 +140,6 @@ export function Shell({
       data.profile.role === "bde" ? "Today" : "Command center",
     ),
     [modal, setModal] = useState(""),
-    [record, setRecord] = useState<Hit | null>(null),
     [status, setStatus] = useState(""),
     [busy, setBusy] = useState(false);
   const [companyRoute, setCompanyRoute] = useState("");
@@ -85,8 +152,7 @@ export function Shell({
     [],
   );
   const lock = useRef(false);
-  const [calling, setCalling] = useState(profile.calling_name ?? ""),
-    [spacing, setSpacing] = useState(profile.density);
+  const [calling, setCalling] = useState(profile.calling_name ?? "");
   const pages = pagesFor(profile.role, data.owned > 0);
   useEffect(() => {
     let active = true;
@@ -98,7 +164,7 @@ export function Shell({
         })
         .catch(() => {});
     };
-    if (["Today", "Command center", "Inbox"].includes(page) || modal === "bell")
+    if (["Today", "Dialer mode", "Command center", "Inbox"].includes(page) || modal === "bell")
       refresh();
     window.addEventListener("crm-live", refresh);
     return () => {
@@ -132,9 +198,9 @@ export function Shell({
       setModal("");
       return;
     }
+    if (p === "New capture") p = "Dialer mode";
     location.hash = slug(p);
     setPage(p);
-    setRecord(null);
     setModal("");
     setStatus("");
   }
@@ -197,9 +263,17 @@ export function Shell({
           p: "Pipeline",
           i: "Inbox",
         };
-        if (validPages.split("|").includes(target[k])) navigate(target[k]);
-      } else if (k === "f" && validPages.split("|").includes("Focus mode"))
-        navigate("Focus mode");
+        if (validPages.split("|").includes(target[k])) {
+          e.preventDefault();
+          navigate(target[k]);
+        }
+      } else if (k === "f" && validPages.split("|").includes("Dialer mode")) {
+        e.preventDefault();
+        navigate("Dialer mode");
+      } else if (k === "u" && validPages.split("|").includes("Follow-up mode")) {
+        e.preventDefault();
+        navigate("Follow-up mode");
+      }
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -207,7 +281,15 @@ export function Shell({
   function nav(label: string) {
     const Icon = icons[label as keyof typeof icons];
     const count =
-      label === "Today" ? data.due : label === "Inbox" ? data.inbox : 0;
+      label === "Today"
+        ? data.due
+        : label === "Inbox"
+          ? data.inbox
+          : label === "Dialer mode"
+            ? (data.dialer?.open ?? 0)
+            : 0;
+    // Amber once any capture is past the reminder age (decision 54).
+    const hot = label === "Dialer mode" && (data.dialer?.old ?? 0) > 0;
     return (
       <a
         key={label}
@@ -219,7 +301,11 @@ export function Shell({
       >
         <Icon size={16} weight="light" />
         <span>{label}</span>
-        {count > 0 && <small>{count}</small>}
+        {count > 0 && (
+          <small className={hot ? "hot" : undefined} title={hot ? data.dialer?.old + " waiting 2 days or more" : undefined}>
+            {count}
+          </small>
+        )}
       </a>
     );
   }
@@ -283,11 +369,14 @@ export function Shell({
               , shift day
             </small>
           )}
+          {page === "Dialer mode" && (
+            <small className="shiftHeaderDate">Quick notes from dialer calls. Turn them into prospects later.</small>
+          )}
           <button className="jump" onClick={() => setModal("search")}>
             <MagnifyingGlass weight="light" /> Search or jump to{" "}
             <kbd>Ctrl K</kbd>
           </button>
-          {page === "Today" && (
+          {(page === "Today" || page === "Dialer mode") && (
             <button onClick={() => navigate("New prospect")}>
               New prospect <kbd>N</kbd>
             </button>
@@ -302,14 +391,16 @@ export function Shell({
           onCount={countInbox}
         />
         <article>
-          {page === "Today" || page === "Focus mode" ? (
+          {page === "Today" || page === "Follow-up mode" ? (
             <Today
-              focus={page === "Focus mode"}
+              focus={page === "Follow-up mode"}
               profile={profile}
               route={companyRoute}
               call={companyAction}
               count={countDue}
             />
+          ) : page === "Dialer mode" ? (
+            <DialerMode profile={profile} call={companyAction} route={companyRoute} />
           ) : home && data.dataError ? (
             <div className="inlineState">
               Workspace could not load.{" "}
@@ -453,37 +544,40 @@ export function Shell({
                 className="personalForm"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void persist({ calling, density: spacing });
+                  void persist({ calling });
                 }}
               >
-                <label>
-                  Company email
-                  <input readOnly value={profile.email} />
-                </label>
-                <label>
-                  Calling name
-                  <input
-                    value={calling}
-                    onChange={(e) => setCalling(e.target.value)}
-                    required
-                    maxLength={80}
-                  />
-                </label>
-                <label>
-                  Row spacing
-                  <select
-                    value={spacing}
-                    onChange={(e) =>
-                      setSpacing(e.target.value as typeof spacing)
-                    }
-                  >
-                    <option value="compact">Compact</option>
-                    <option value="comfortable">Comfortable</option>
-                  </select>
-                </label>
-                <button className="primaryBtn" disabled={busy}>
-                  Save settings
-                </button>
+                <dl className="readFacts">
+                  <div>
+                    <dt>Company email</dt>
+                    <dd>{profile.email}</dd>
+                  </div>
+                  {profile.role !== "admin" && (
+                    <div>
+                      <dt>Calling name</dt>
+                      <dd>
+                        {profile.calling_name || profile.full_name}
+                        <small>The name clients see. Your admin can change it.</small>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+                {profile.role === "admin" && (
+                  <>
+                    <label>
+                      Calling name
+                      <input
+                        value={calling}
+                        onChange={(e) => setCalling(e.target.value)}
+                        required
+                        maxLength={80}
+                      />
+                    </label>
+                    <button className="primaryBtn" disabled={busy}>
+                      Save settings
+                    </button>
+                  </>
+                )}
               </form>
               <h2>Mailbox</h2>
               <p>Mailbox connection is scheduled for the email stage.</p>
@@ -551,47 +645,20 @@ export function Shell({
       </nav>
       {modal === "search" && (
         <Command
-          pages={[...pages, "New prospect"]}
+          pages={[...pages, "New prospect", ...(pages.includes("Dialer mode") ? ["New capture"] : [])]}
           search={search}
           openPage={navigate}
           openRecord={(r) => {
-            if (r.kind === "Company") {
-              location.hash = "companies/" + r.company_id;
-              setModal("");
-              return;
-            }
-            setRecord(r);
-            setModal("record");
+            // Companies, contacts and jobs all open their company record (QA item 31); a
+            // capture opens in Dialer mode, or its company once converted.
+            location.hash =
+              r.kind === "Dialer lead" && !r.company_id
+                ? "dialer-mode/" + r.id
+                : "companies/" + r.company_id;
+            setModal("");
           }}
           close={() => setModal("")}
         />
-      )}
-      {modal === "record" && record && (
-        <Modal title={record.label} close={() => setModal("")}>
-          <dl className="recordDetails">
-            {[
-              ["Record", record.ref],
-              ["Type", record.kind],
-              ["Owner", record.owner],
-              ["Stage", record.stage],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="modalBody">
-            <button
-              onClick={() => {
-                location.hash = "companies/" + record.company_id;
-                setModal("");
-              }}
-            >
-              Open company record
-            </button>
-          </div>
-        </Modal>
       )}
       {modal === "bell" && (
         <Modal title="Notifications" close={() => setModal("")}>
@@ -605,30 +672,23 @@ export function Shell({
       )}
       {modal === "keys" && (
         <Modal title="Keyboard shortcuts" close={() => setModal("")}>
-          <dl className="recordDetails">
-            {[
-              ["Search or jump to", "Ctrl K / Cmd K"],
-              ["Search", "/"],
-              ["New prospect", "N"],
-              ...pages
-                .filter((p) =>
-                  ["Today", "Pipeline", "Companies", "Deals", "Inbox"].includes(
-                    p,
-                  ),
-                )
-                .map((p) => [p, "G " + p[0]]),
-              ...(pages.includes("Focus mode") ? [["Focus mode", "F"]] : []),
-              ["Close dialog", "Esc"],
-              ["Keyboard shortcuts", "?"],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>
-                  <kbd>{v}</kbd>
-                </dd>
-              </div>
+          <div className="keyGroups">
+            {keyGroups(page, companyRoute, pages).map(([title, keys]) => (
+              <section key={title}>
+                <h3>{title}</h3>
+                <dl className="recordDetails">
+                  {keys.map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd>
+                        <kbd>{v}</kbd>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
             ))}
-          </dl>
+          </div>
         </Modal>
       )}
     </div>

@@ -48,12 +48,30 @@ Claude then loads the CRM's tables and rules into the test project, runs the tes
 
 ### Open items, in order
 
-1. **Rotate two secrets (urgent).** The Supabase secret key and the database password were pasted into the chat on 1 Dec and still work. In Supabase: new secret key then delete the old one; reset the database password; update `.env.local`. Claude then checks both connect.
+1. ~~Rotate two secrets~~ **Done 3 Dec, 2:40 AM PKT.** New secret key `crm-server-3-dec`, the old one deleted; new database password; both in `.env.local` and checked by Claude. The live site never used the secret key.
 2. **Hear back from the BDEs:** who signed in, anything slow or confusing. Claude can see sign-ins from its side.
 3. **`crm@estiproglobal.com` mailbox** (step 6), then Claude connects it to Supabase so the CRM emails its own sign-in links. Until then, every new sign-in needs a link from Claude.
 4. **Backup key** (step 7) and the first backup run, then the restore test (`docs/BACKUP-RESTORE.md`).
 5. **Two hand fixes after the import:** My Roofing Crew (proposal sent: add the job at Price sent if still open) and Industrial Facilities Solutions (closed: add the won job and payment); four phone numbers that are not 10-digit US numbers; Seve or Steve at FCF Drywall.
 6. **Go-live approval** (step 9): production Supabase project or keep the current one, the real import, invites, retire the sheet. The address `crm.estiproglobal.com` is already done.
+
+### Next step (2 Dec 2026): Stage 6D
+
+The live site was tested as the BDE test account on 1 and 2 Dec: `docs/QA-REPORT-2026-12-01.md` (52 items). Ali then chose to replace Focus mode with Dialer mode (decisions 52 to 56). Both are planned in **`docs/PLAN-6D.md`**, and were built on Ali's PC on 2 Dec (see "Stage 6D upload" below). Items 1 (secrets) and 4 (backups) above matter for it: PLAN-6D section 0 checks the secrets first and takes a manual `pg_dump` before every migration. The QA run left three fake companies on `adrianm@` (EP-0120, EP-0121, EP-0122) to delete first; EP-0120 carries a fake $99,999 pending payment.
+
+### Stage 6D upload (built 2 Dec, waiting)
+
+Stage 6D is built and tested on Ali's PC (`docs/PLAN-6D.md`, "Where 6D stands"). The order, each step only with Ali's OK:
+1. Ali rotates the secret key and the database password (open item 1 above) and Claude checks both connect from `.env.local`.
+2. Backup, kept on Ali's PC outside the project: `"C:\Program Files\PostgreSQL\17\bin\pg_dump.exe" --format=custom --no-owner --file "D:\Business\CRM backups\estipro-crm-test-<date>.dump" "<database address from .env.local>"`. Check the file is not empty.
+3. Remove the QA run's fake records: `psql ... -f scripts/qa-cleanup.sql` (it refuses to change anything unless it finds exactly EP-0120 to EP-0122 on `adrianm@`).
+4. Migrations 22 to 26: `npx supabase db push --db-url <address>`, then the security advisor (must stay clean).
+
+**Done on 3 Dec, 2:40 to 3:00 AM PKT:** steps 1 to 4. Backup `D:\Business\CRM backups\estipro-crm-test-2026-12-03-before-6d.dump` (934 KB, every table, checked with `pg_restore --list`). QA clean-up removed EP-0120 to EP-0122, 2 jobs, the $99,999 payment, 4 contacts and the saved view (119 companies left). Migrations 22 to 27 applied (27 pins one function's search path, which the advisor asked for); security advisor: no issues. A rolled-back check as `adrianm@` ran Today, the overview, Companies, Pipeline, search, a company page and a Dialer capture on the real data. The old live code works with the new database until the upload.
+5. Upload the code outside the shift (5 PM to 2 AM PKT). Do **not** set `MAIL_LINKS` on Netlify until the `crm@` mailbox sends sign-in links; until then the sign-in page shows only the Password tab.
+6. Ali's hands-on script, PLAN-6D section 3.
+
+Since 6D the browser talks to the Supabase project directly (decision 64), so the Supabase address must stay in the page's security policy; it is read from `NEXT_PUBLIC_SUPABASE_URL` on every request.
 
 ### How Claude works with the test project
 

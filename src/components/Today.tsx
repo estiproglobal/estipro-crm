@@ -1,11 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Phone,
-  EnvelopeSimple,
-  ChatText,
-  Crosshair,
-} from "@phosphor-icons/react";
+import { Phone, EnvelopeSimple, ChatText, Crosshair } from "@phosphor-icons/react";
 import { ShiftRail, ShiftSummary } from "./ShiftSummary";
 import { FocusSession, ShiftWork } from "./ShiftWork";
 import {
@@ -21,17 +16,19 @@ import {
   type Filters,
   type QueueRow,
 } from "../lib/shift";
-import { message, words, type CompanyCall } from "../lib/companies";
+import { message, usd, words, type CompanyCall } from "../lib/companies";
+import { dueState } from "../lib/time";
 import { callGoal, stageDotClass } from "../lib/stages";
 import type { Profile } from "../lib/workspace";
 export function Today({
-  focus,
+  focus = false,
   route,
   profile,
   call,
   count,
 }: {
-  focus: boolean;
+  /** Follow-up mode: one ready follow-up at a time (decision 67). */
+  focus?: boolean;
   route: string;
   profile: Profile;
   call: CompanyCall;
@@ -48,9 +45,12 @@ export function Today({
     [notice, setNotice] = useState(""),
     [leaving, setLeaving] = useState("");
   const sequence = useRef(0),
-    live = useRef(false);
+    live = useRef(false),
+    fetched = useRef(0),
+    [tick, setTick] = useState(0);
   const refresh = useCallback(async () => {
     const seq = ++sequence.current;
+    fetched.current = Date.now();
     try {
       const d = await shiftCall<Dashboard>(call, "shift");
       if (!Array.isArray(d?.rows)) throw Error("Your shift could not load.");
@@ -65,18 +65,30 @@ export function Today({
   }, [call, count]);
   useEffect(() => {
     live.current = true;
+    // The clock moves rows between groups every 30 seconds without asking the server. Fresh data
+    // comes from the live channel (LiveShift), a 5-minute safety check, and a return to the tab
+    // (at most once a minute). QA items 3 and 52.
+    const wake = () => {
+      if (document.visibilityState !== "hidden" && Date.now() - fetched.current > 60000)
+        void refresh();
+    };
     const initial = setTimeout(refresh, 0);
-    const clock = setInterval(refresh, 30000);
+    const clock = setInterval(() => setTick((n) => n + 1), 30000);
+    const safety = setInterval(refresh, 300000);
     window.addEventListener("crm-live", refresh);
-    window.addEventListener("focus", refresh);
+    window.addEventListener("focus", wake);
+    document.addEventListener("visibilitychange", wake);
     return () => {
       live.current = false;
       clearTimeout(initial);
       clearInterval(clock);
+      clearInterval(safety);
       window.removeEventListener("crm-live", refresh);
-      window.removeEventListener("focus", refresh);
+      window.removeEventListener("focus", wake);
+      document.removeEventListener("visibilitychange", wake);
     };
   }, [refresh]);
+  void tick;
   const now = new Date(),
     rows = ordered(data?.rows ?? [], f),
     sorted = groups.flatMap((g) =>
@@ -87,6 +99,8 @@ export function Today({
           (g !== "Done today" || done),
       ),
     );
+  const late = (r: QueueRow) =>
+    r.status === "open" && !!r.due_at && dueState(now, null, new Date(r.due_at)) === "late";
   const active = editing || (!focus ? route : "");
   const exit = useCallback(() => {
     setEditing("");
@@ -121,11 +135,7 @@ export function Today({
         exit();
         return;
       }
-      if (
-        active ||
-        focus ||
-        el.closest("input,textarea,select,[contenteditable=true]")
-      )
+      if (active || focus || el.closest("input,textarea,select,[contenteditable=true]"))
         return;
       const k = e.key.toLowerCase();
       if (!["j", "k", "x", "enter", "s", "l"].includes(k) || !sorted.length)
@@ -178,9 +188,7 @@ export function Today({
       <>
         {flag}
         <FocusSession
-          rows={groups.flatMap((g) =>
-            rows.filter((r) => group(r, now, data.cutoff) === g),
-          )}
+          rows={groups.flatMap((g) => rows.filter((r) => group(r, now, data.cutoff) === g))}
           profile={profile}
           call={call}
           refresh={refresh}
@@ -277,9 +285,9 @@ export function Today({
             </select>
             <button
               className="primaryBtn"
-              onClick={() => (location.hash = "focus-mode")}
+              onClick={() => (location.hash = "follow-up-mode")}
             >
-              <Crosshair size={15} /> Start focus mode <kbd>F</kbd>
+              <Crosshair size={15} /> Start follow-up mode <kbd>U</kbd>
             </button>
           </div>
           {notice && (
@@ -386,7 +394,7 @@ export function Today({
                           )}
                           <small>
                             {r.price_amount
-                              ? "$" + Number(r.price_amount).toFixed(2)
+                              ? usd(r.price_amount)
                               : r.bid_due_date
                                 ? "Bid " + shortDate(r.bid_due_date)
                                 : (r.cadence ?? r.job)}
@@ -401,14 +409,25 @@ export function Today({
                           </small>
                         </div>
                         <div className="rowDue">
-                          <b className={g === "Overdue" ? "queueLate" : ""}>
+                          {/* 15 to 60 minutes past a set time shows as late, in amber (QA item 47). */}
+                          <b
+                            className={
+                              g === "Overdue"
+                                ? "queueLate"
+                                : late(r)
+                                  ? "queueLateSoft"
+                                  : ""
+                            }
+                          >
                             {g === "Done today"
                               ? "Done"
                               : g === "Overdue"
                                 ? lateAge(r, now, data.cutoff) + " overdue"
-                                : r.due_at
-                                  ? clockText(r.due_at, "Asia/Karachi") + " PKT"
-                                  : "Today"}
+                                : late(r)
+                                  ? lateAge(r, now, data.cutoff) + " late"
+                                  : r.due_at
+                                    ? clockText(r.due_at, "Asia/Karachi") + " PKT"
+                                    : "Today"}
                           </b>
                           <small>
                             {r.due_at

@@ -73,7 +73,7 @@ describe("Stage actions", () => {
 
   it("sends a price, wins, delivers and takes payment, keeping exactly one next step throughout", () =>
     isolated(async () => {
-      await fails({ company: ridgeline, deal: lakeview, kind: "price" }, /Add the price/);
+      await fails({ company: ridgeline, deal: lakeview, kind: "price" }, /Price must be more than \$0/);
       await act({ company: ridgeline, deal: lakeview, kind: "price", price: 300, delivery: "2030-01-10" });
       await rule();
       await act({ company: ridgeline, deal: lakeview, kind: "won", terms: "pay_after_preview" });

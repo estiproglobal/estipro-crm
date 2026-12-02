@@ -7,6 +7,8 @@ The approved Stage 6A screens (`../reference-v2/`) restyled in a clean, light, H
 | `record.html` | Company record with the stage ladder (now a progress track with round stops) |
 | `pipeline.html` | Pipeline: lead stage table and the job board in grey lanes |
 | `today.html` | Today v2 |
+| `dialer.html` | Dialer mode (Stage 6D, approved 2 Dec, decision 63); screenshots `design/qa/design-v3/dialer-1440.png` and `dialer-480.png` |
+| `today-dialer.html` | Today with the "Dialer leads to sort" block and without Start focus mode |
 
 How it is made: the same page sources as v2, plus `css/clean.css` on top. Rebuild with `node design/reference-v2/build.mjs --clean`; screenshots with `node design/reference-v2/shots.mjs --clean` (saved to `design/qa/design-v3/`).
 

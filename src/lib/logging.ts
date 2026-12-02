@@ -8,6 +8,7 @@ export type Step = {
   offset_days?: number;
   also_channel?: string;
   template_key?: string;
+  bid_eve?: boolean;
 };
 export type Reminder = {
   id: string;
@@ -56,6 +57,8 @@ export type Entry = {
   day: string;
   pinned: boolean;
 };
+/** A log shown at once on the record while the database confirms it (QA item 2, spec 15). */
+export type Pending = { entry: Entry | null; next: string; due: string } | null;
 export const outcomes = [
   "connected",
   "gatekeeper",

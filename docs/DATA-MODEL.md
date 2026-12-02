@@ -42,6 +42,7 @@ activity_direction: outbound | inbound | internal
 activity_source:    manual | bcc | sent_from_crm | mightycall | website | import | system | ai
 call_outcome:       connected | gatekeeper | voicemail | no_answer | callback_requested | not_interested | wrong_number
 followup_status:    open | done | skipped | cancelled
+dialer_lead_status: open | converted | dropped                                   (decision 52)
 ```
 
 Picklists that managers can edit (sources, trades, objections, lost reasons, not-a-fit reasons) are rows in a `picklist_items` table, not enums. Seed them from SALES-PROCESS sections 6 and 8.
@@ -217,6 +218,32 @@ Linked one-to-one to `auth.users`.
 - **mail_accounts**: `user_id, smtp_username, smtp_password_encrypted, append_to_sent boolean, verified_at`. Passwords encrypted with Supabase Vault or AES-256-GCM using a server-only key. Never returned to the browser.
 - **call_events**: raw MightyCall webhook payloads: `id, received_at, event_type, call_id, payload jsonb, processed_at, activity_id, error`.
 - **inbound_leads**: raw website form posts: `id, received_at, payload jsonb, company_id, deal_id, assigned_to, status`.
+- **dialer_leads** (Dialer mode, decisions 52 to 54; PRODUCT-SPEC section 4): quick captures taken during predictive-dialer calls, before a company exists.
+  - **Columns:**
+    - `id`
+    - `owner_id` (the BDE who captured it, default `auth.uid()`)
+    - `contact_name` (one box, as heard)
+    - `company_name`
+    - `phone` (as typed)
+    - `phone_digits` (generated, digits only, indexed)
+    - `email` (lower case, indexed)
+    - `note` (up to 200 characters)
+    - `captured_at timestamptz default now()`
+    - `status dialer_lead_status default 'open'`
+    - `company_id` (null until converted)
+    - `converted_at`, `dropped_at`
+    - `drop_reason` (Not interested, Wrong number, Already in the CRM, Other)
+    - `created_at`, `updated_at`
+  - **Checks:**
+    - phone or email present (`coalesce(phone_digits,'') <> '' or coalesce(email,'') <> ''`)
+    - `drop_reason` required when dropped
+    - `company_id` required when converted
+  - **Matching** against other BDEs' captures goes through a `security definer` function that returns only who captured it and when, never the details.
+  - **Converting** creates the company through the normal New prospect path. It then:
+    - sets `first_contacted_at` to `captured_at`
+    - sets the source to "Cold call, predictive dialer"
+    - writes a system activity "Captured in Dialer mode" with the note.
+  - Captures are not companies, so the follow-up rule (section 5) does not apply. The reminder is the Today block (PRODUCT-SPEC section 3), driven by `settings.dialer_reminder_days`.
 - **ai_usage**: `id, user_id, feature, model, input_tokens, output_tokens, cost_usd, at`.
 - **imports**: `id, file_name, mapping jsonb, status, counts jsonb, created_by`; **import_rows**: `import_id, row_number, raw jsonb, result, company_id, message`.
 - **audit_log**: `id, at, actor_id, action, entity, entity_id, before jsonb, after jsonb`. Written by triggers on companies, contacts, deals, payments, followups (status changes only), users, settings, commission_rules, picklist_items, and by the export endpoint.
@@ -340,6 +367,7 @@ default_deal_value: {estimating: 300, design: 300}      (update design once ther
 team_daily_targets: {followups: 20, calls: 40, samples: 5} (placeholders; the manager sets real numbers on day one)
 pool_flag_days: 14     pool_return_days: 30     pool_auto_return: true     pool_claims_per_day: 10
 snooze_warning_count: 3
+dialer_reminder_days: 2              (shift days before an open dialer lead shows on Today, decision 54)
 send_cap_per_user_per_day: 100
 digests: {bde_time: "16:45", manager_time: "15:00", weekly_brief: "Mon 15:00"}
 extra_allowed_emails: []             free_email_domains: [...]
@@ -359,6 +387,7 @@ Helper functions: `auth_user()` returns the `users` row for `auth.uid()` and req
 | followups | read own (and all for the floor view via a manager-only view); write own | all | all |
 | payments | read own deals; insert on own deals; cannot verify | all, verify | all |
 | comments | read on records they can read; insert | all | all |
+| dialer_leads | read, insert and update own; no delete | read and update all | all, including delete |
 | templates, cadences, sample_sets, picklists | read; personal templates own | write | write |
 | users | read basic fields of active users | read all; invite BDEs | all |
 | settings, commission_rules, mail_accounts (others), audit_log, imports | none | read settings, targets | all |

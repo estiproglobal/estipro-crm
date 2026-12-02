@@ -82,14 +82,17 @@ describe("Lead stages", () => {
       await rule();
     }));
 
-  it("moves to Project asked with a timeline entry, keeps the chosen date, and repeats weekly", () =>
+  // Stage 6D (QA item 4): a move on the ladder makes the open follow-up the new cadence's first step.
+  it("moves to Project asked with a timeline entry, starts its first step, and repeats weekly", () =>
     isolated(async () => {
-      const before = await openStep(cobalt);
       await db.query("select move_lead_stage($1,'project_asked')", [cobalt]);
       expect(await stage(cobalt)).toBe("project_asked");
       expect(await shown(cobalt)).toBe("project_asked");
       expect(await cadence(cobalt)).toBe("asked");
-      expect((await openStep(cobalt))[0].due_date).toBe(before[0].due_date);
+      expect((await openStep(cobalt))[0].purpose).toBe("Ask what they are bidding next");
+      expect((await openStep(cobalt))[0].due_date).toBe(
+        await v<string>("select next_weekday((now() at time zone 'America/Phoenix')::date+7)::text v"),
+      );
       expect(
         await v<string>(
           "select meta->>'to_stage' v from activities where company_id=$1 and type='stage_change' and meta->>'scope'='lead'",

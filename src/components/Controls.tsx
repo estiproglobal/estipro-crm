@@ -3,7 +3,7 @@
 // in place of the browser's own select, date and time boxes.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { CaretDown } from "@phosphor-icons/react";
-import { addDays, clockLabel, dayLabel, parseClock, parseDay, parseWhen, weekday } from "../lib/stages";
+import { addDays, clockLabel, dayLabelYear, parseClock, readDay, readWhen, weekday } from "../lib/stages";
 
 /**
  * A date box that reads typed dates ("thu", "+3", "9 jan") and offers quick picks.
@@ -18,6 +18,7 @@ export function DayField({
   picks = true,
   onTime,
   min,
+  max,
 }: {
   label: string;
   value: string;
@@ -27,25 +28,60 @@ export function DayField({
   picks?: boolean;
   onTime?: (time: string) => void;
   min?: string;
+  /** The latest day allowed, for things that already happened (payments, deliveries). */
+  max?: string;
 }) {
   const id = useId();
-  const [text, setText] = useState(value ? dayLabel(value) : "");
+  const show = (d: string) => (d ? dayLabelYear(d, today) : "");
+  const [text, setText] = useState(show(value));
   const [seen, setSeen] = useState(value);
-  const read = (t: string) => (onTime ? parseWhen(t, today) : null)?.day ?? parseDay(t, today);
+  // A day and month already past this year is read as next year only once the BDE says yes
+  // (QA item 11). This holds the text they confirmed.
+  const [confirmed, setConfirmed] = useState("");
+  const read = (t: string) => {
+    if (onTime) return readWhen(t, today);
+    const r = readDay(t, today);
+    // A box for something that already happened reads "1 nov" as this year's 1 Nov.
+    if (r?.rolled && max)
+      return { ...r, day: Number(r.day.slice(0, 4)) - 1 + r.day.slice(4), rolled: false, far: false, time: "" };
+    return r && { ...r, time: "" };
+  };
   // A quick pick or the parent changed the day: show it, unless the typed text already says it.
   if (value !== seen) {
     setSeen(value);
-    if (read(text) !== value) setText(value ? dayLabel(value) : "");
+    if (read(text)?.day !== value) setText(show(value));
   }
   const parsed = read(text);
-  const early = !!(parsed && min && parsed < min);
-  const bad = (text.trim() !== "" && !parsed) || early;
+  const asking = !!parsed?.rolled && confirmed !== text;
+  const early = !!(parsed && min && parsed.day < min);
+  const late = !!(parsed && max && parsed.day > max);
+  const far = !!parsed?.far && !max;
+  const bad = (text.trim() !== "" && !parsed) || early || late || far || asking;
   const box = useRef<HTMLInputElement>(null);
+  const why = early
+    ? "Choose " + show(min!) + " or later."
+    : late
+      ? max === today
+        ? "Pick today or an earlier day."
+        : "Choose " + show(max!) + " or earlier."
+      : far
+      ? "Choose a date within a year."
+      : asking
+        ? "Is " + show(parsed!.day) + " right? Confirm the year."
+        : bad
+          ? "Type a day like thu, +3 or 9 dec."
+          : "";
   useEffect(() => {
-    box.current?.setCustomValidity(
-      early ? "Choose " + dayLabel(min!) + " or later." : bad ? "Type a day like thu, +3 or 9 jan." : "",
-    );
-  }, [bad, early, min]);
+    box.current?.setCustomValidity(why);
+  }, [why]);
+  function take(t: string, ok = confirmed) {
+    const r = read(t);
+    if (r && !r.far && (!r.rolled || ok === t)) {
+      setSeen(r.day);
+      onChange(r.day);
+      if (r.time) onTime?.(r.time);
+    }
+  }
   return (
     <div className="dayField">
       <label htmlFor={id}>{label}</label>
@@ -56,24 +92,35 @@ export function DayField({
           value={text}
           required={required}
           autoComplete="off"
-          placeholder={onTime ? "thu, +3, mon 9pm" : "thu, +3 or 9 jan"}
+          placeholder={onTime ? "thu, +3, mon 9pm" : "thu, +3 or 9 dec"}
           aria-invalid={bad}
+          aria-describedby={bad && text.trim() ? id + "-why" : undefined}
           onChange={(e) => {
             setText(e.target.value);
-            const w = onTime ? parseWhen(e.target.value, today) : null;
-            const d = w?.day ?? parseDay(e.target.value, today);
-            if (d) {
-              setSeen(d);
-              onChange(d);
-            }
-            if (w?.time) onTime?.(w.time);
+            take(e.target.value);
           }}
-          onBlur={() => value && !bad && setText(dayLabel(value))}
+          onBlur={() => value && !bad && setText(show(value))}
         />
-        {parsed && text.trim().toLowerCase() !== dayLabel(parsed).toLowerCase() && (
-          <small className="echo">{dayLabel(parsed)}</small>
+        {parsed && !bad && text.trim().toLowerCase() !== show(parsed.day).toLowerCase() && (
+          <small className="echo">{show(parsed.day)}</small>
         )}
       </div>
+      {bad && text.trim() && (
+        <small className="dayWhy" id={id + "-why"} role="status">
+          {why}{" "}
+          {asking && (
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmed(text);
+                take(text, text);
+              }}
+            >
+              Yes, {parsed!.day.slice(0, 4)}
+            </button>
+          )}
+        </small>
+      )}
       {picks && (
         <div className="dayPicks">
           {[
@@ -88,7 +135,7 @@ export function DayField({
               onClick={() => {
                 setSeen(d);
                 onChange(d);
-                setText(dayLabel(d));
+                setText(show(d));
               }}
             >
               {l}
@@ -106,11 +153,13 @@ export function TimeField({
   value,
   onChange,
   hint,
+  inputRef,
 }: {
   label: string;
   value: string;
   onChange: (clock: string) => void;
   hint?: string;
+  inputRef?: RefObject<HTMLInputElement | null>;
 }) {
   const id = useId();
   const [text, setText] = useState(clockLabel(value));
@@ -120,7 +169,8 @@ export function TimeField({
     if (parseClock(text) !== value) setText(clockLabel(value));
   }
   const bad = text.trim() !== "" && !parseClock(text);
-  const box = useRef<HTMLInputElement>(null);
+  const own = useRef<HTMLInputElement>(null);
+  const box = inputRef ?? own;
   useEffect(() => {
     box.current?.setCustomValidity(bad ? "Type a time like 2pm or 9:30." : "");
   }, [bad]);

@@ -5,10 +5,13 @@ import type { LoginAPI } from "../lib/workspace";
 export function Login({
   authenticate,
   expired = false,
+  links = false,
   onSuccess,
 }: {
   authenticate: LoginAPI;
   expired?: boolean;
+  /** The Email link tab shows only once the CRM mailbox sends links (QA item 24). */
+  links?: boolean;
   onSuccess?: () => void;
 }) {
   const [method, setMethod] = useState("password"),
@@ -17,7 +20,7 @@ export function Login({
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(
       expired
-        ? "This link has expired or was already used. Request another link."
+        ? "This link has expired or was already used. Ask your admin for a new sign-in link."
         : "",
     );
   async function submit(e: React.FormEvent) {
@@ -49,6 +52,7 @@ export function Login({
         <Brand large />
         <h1>Sign in</h1>
         <p>Use the company email on your invitation.</p>
+        {links && (
         <div className="authTabs" aria-label="Sign-in method">
           {["password", "link"].map((m) => (
             <button
@@ -65,6 +69,7 @@ export function Login({
             </button>
           ))}
         </div>
+        )}
         <form onSubmit={submit}>
           <label>
             Company email

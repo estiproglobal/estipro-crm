@@ -12,6 +12,10 @@ const security = [
   { key: "X-Robots-Tag", value: "noindex, nofollow" },
 ];
 
+// The Content-Security-Policy is set per request in src/proxy.ts, so it names the database
+// address the running site uses (QA item 41).
+
+
 const config: NextConfig = {
   poweredByHeader: false,
   async headers() {

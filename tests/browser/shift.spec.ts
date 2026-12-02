@@ -30,7 +30,7 @@ async function shot(page: Page, screen: string, theme: string, width: number) {
 for (const width of [1440, 1280])
   for (const theme of ["light"]) {
     test(
-      "Queue, focus and callback in " + theme + " at " + width,
+      "Queue, follow-up view and callback in " + theme + " at " + width,
       async ({ page }) => {
         test.setTimeout(90000);
         await page.setViewportSize({ width, height: 900 });
@@ -46,7 +46,9 @@ for (const width of [1440, 1280])
         });
         await go(page);
         await shot(page, "today", theme, width);
-        await page.keyboard.press("f");
+        // Stage 6D (decision 52): J then L opens the one-at-a-time follow-up view from the queue.
+        await page.keyboard.press("j");
+        await page.keyboard.press("l");
         await expect(page.locator(".focusRecord")).toBeVisible();
         await shot(page, "focus", theme, width);
         await page.keyboard.press("Escape");
@@ -145,11 +147,38 @@ test("Small screen fits and filters can show an empty queue", async ({
   await page.getByLabel("Queue stage").selectOption("samples_sent");
   await expect(page.locator(".queueRow")).toHaveCount(0);
 });
-test("Focus saves the next step and advances from the keyboard", async ({
+test("Today logs a follow-up from the queue with the keyboard and returns to the queue", async ({
   page,
 }) => {
   await go(page);
-  await page.keyboard.press("f");
+  // The queue's own one-at-a-time view: J, L, 1, notes, Ctrl Enter.
+  await expect(page.getByRole("button", { name: /Start focus mode/ })).toHaveCount(0);
+  await page.keyboard.press("j");
+  await page.keyboard.press("l");
+  const title = page.locator(".focusRecord h2");
+  await expect(title).toBeVisible();
+  const first = await title.innerText();
+  const start = Date.now();
+  await page.locator('[data-work-tab="call"]').focus();
+  await page.keyboard.press("1");
+  await page.keyboard.type("Confirmed the review date.");
+  await page.keyboard.press("Control+Enter");
+  await expect(queue(page)).toBeVisible();
+  const elapsed = Date.now() - start;
+  expect(elapsed).toBeLessThan(10000);
+  console.log("Keyboard log from Today: " + (elapsed / 1000).toFixed(2) + " seconds.");
+  await expect(
+    page.locator(".queueRow").filter({ hasText: first }).filter({ hasText: "Log" }),
+  ).toHaveCount(0);
+});
+// Change 6D-1 (decision 67): Focus mode is back as Follow-up mode, third in the sidebar, key U.
+test("Follow-up mode saves the next step and advances from the keyboard", async ({ page }) => {
+  await go(page);
+  const links = page.getByRole("navigation", { name: "Workspace navigation" }).getByRole("link");
+  await expect(links.nth(2)).toHaveAccessibleName("Follow-up mode");
+  await expect(page.getByRole("button", { name: /Start follow-up mode/ })).toBeVisible();
+  await page.keyboard.press("u");
+  await expect(page.getByRole("heading", { name: "Follow-up mode", exact: true })).toBeVisible();
   const title = page.locator(".focusRecord h2");
   await expect(title).toBeVisible();
   const first = await title.innerText();
@@ -162,9 +191,8 @@ test("Focus saves the next step and advances from the keyboard", async ({
   await expect(title.filter({ hasText: first })).toHaveCount(0);
   const elapsed = Date.now() - start;
   expect(elapsed).toBeLessThan(10000);
-  console.log(
-    "Keyboard log and advance: " + (elapsed / 1000).toFixed(2) + " seconds.",
-  );
+  console.log("Follow-up mode log and advance: " + (elapsed / 1000).toFixed(2) + " seconds.");
   await page.keyboard.press("Escape");
   await expect(queue(page)).toBeVisible();
+  await expect(page.getByText(/focus mode/i)).toHaveCount(0);
 });

@@ -29,6 +29,8 @@ export function Modal({
     </dialog>
   );
 }
+const actions = ["New prospect", "New capture"];
+const sentence = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 export function Command({
   pages,
   search,
@@ -51,47 +53,47 @@ export function Command({
   useEffect(() => {
     input.current?.focus();
   }, []);
+  // One search per pause in typing; a newer search cancels the older one (QA item 31).
   useEffect(() => {
-    let current = true;
+    if (!term.trim()) return;
+    const stop = new AbortController();
     const timer = setTimeout(async () => {
-      if (!term.trim()) return;
       try {
-        const result = await search(term);
-        if (current) {
+        const result = await search(term, stop.signal);
+        if (!stop.signal.aborted) {
           setHits(result);
           setState("ready");
         }
       } catch {
-        if (current) setState("error");
+        if (!stop.signal.aborted) setState("error");
       }
-    }, 150);
+    }, 220);
     return () => {
-      current = false;
+      stop.abort();
       clearTimeout(timer);
     };
   }, [term, search, retry]);
   const items = [
     ...pages.map((label) => ({
       label,
-      sub: "Page",
+      sub: actions.includes(label) ? "Action" : "Page",
       action: () => openPage(label),
     })),
   ].filter((i) => i.label.toLowerCase().includes(term.trim().toLowerCase()));
-  if (
-    pages.includes("Focus mode") &&
-    "start focus mode".includes(term.trim().toLowerCase()) &&
-    term.trim()
-  )
-    items.push({
-      label: "Start focus mode",
-      sub: "Action",
-      action: () => openPage("Focus mode"),
-    });
+  if (pages.includes("Follow-up mode") && term.trim() && "start follow-up mode".includes(term.trim().toLowerCase()))
+    items.push({ label: "Start follow-up mode", sub: "Action", action: () => openPage("Follow-up mode") });
   const results = [
     ...items,
     ...hits.map((h) => ({
       label: h.label,
-      sub: [h.kind, h.ref, h.owner, h.stage].join(" · "),
+      sub: [
+        h.kind === "Company" ? "Company" : h.company ? h.kind + ", " + h.company : h.kind,
+        h.ref,
+        h.owner,
+        sentence(h.stage),
+      ]
+        .filter(Boolean)
+        .join(" · "),
       action: () => openRecord(h),
     })),
   ];
@@ -110,7 +112,7 @@ export function Command({
         <input
           ref={input}
           aria-label="Find a record or page"
-          placeholder="Company, contact, deal or page"
+          placeholder="Company, contact, phone, email or page"
           value={term}
           onChange={(e) => {
             setTerm(e.target.value);

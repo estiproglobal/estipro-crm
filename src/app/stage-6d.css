@@ -1,0 +1,235 @@
+/* Stage 6D: the QA fixes (docs/QA-REPORT-2026-12-01.md) and Dialer mode. Tokens only. */
+
+/* ---------- Loading and saving ---------- */
+.loadingLine {
+  color: var(--ink-3);
+  padding: 18px 0;
+}
+.timeline .entry.savingEntry {
+  opacity: 0.7;
+}
+.timeline .entry.savingEntry small {
+  color: var(--blue);
+}
+
+/* ---------- Call log hints and warnings (QA items 5, 10, 13, 18) ---------- */
+.noteHint,
+.stepHint {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--ink-3);
+}
+.noteHint b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.timeWarnings {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--redline-tint);
+  box-shadow: inset 2px 0 0 var(--redline);
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--redline-ink);
+}
+.dayWhy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--overdue);
+}
+.dayWhy button {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.queueLateSoft {
+  color: var(--redline-ink);
+}
+
+/* ---------- Record header and summary (QA items 20, 26, 38) ---------- */
+.moreMenu > button {
+  height: 32px;
+  padding: 0 12px;
+  font-weight: 600;
+}
+.moreMenu > div[role="menu"] {
+  position: absolute;
+  right: 0;
+  top: 38px;
+  z-index: 5;
+  min-width: 220px;
+  display: grid;
+  padding: 4px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--pop);
+}
+.moreMenu > div[role="menu"] button {
+  border: 0;
+  text-align: left;
+  font-weight: 500;
+}
+.moreMenu > div[role="menu"] button:hover,
+.moreMenu > div[role="menu"] button:focus-visible {
+  background: var(--wash);
+}
+.addFact {
+  justify-self: start;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--blue);
+}
+.quiet {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+.quiet svg {
+  vertical-align: -1px;
+}
+.linkButton {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Stage dialogs ---------- */
+.formPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px;
+  gap: 10px;
+}
+
+/* ---------- Lists (QA items 33, 34) ---------- */
+.companyTable td.mono,
+.dealTable code,
+.companyTable code {
+  white-space: nowrap;
+}
+.dealTable tr.emptyRow td {
+  text-align: left;
+  color: var(--ink-3);
+}
+
+/* ---------- Settings (decision 60) and the shortcut list (QA item 32) ---------- */
+.readFacts {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.readFacts dt {
+  font: 600 11px/14px var(--plex);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.readFacts dd {
+  margin: 2px 0 0;
+  display: grid;
+  gap: 2px;
+}
+.readFacts dd small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.keyGroups {
+  display: grid;
+  gap: 14px;
+  padding: 0 18px 18px;
+}
+.keyGroups h3 {
+  font: 600 11px/14px var(--plex);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 4px;
+}
+
+/* ---------- Stage ladder at narrow widths (QA item 27) ---------- */
+/* The next-stage button wraps inside its own column instead of covering the next label. */
+.ladder .moveBtn {
+  max-width: 100%;
+  height: auto;
+  min-height: 30px;
+  padding: 5px 9px;
+  line-height: 15px;
+  white-space: normal;
+  text-align: left;
+}
+@media (max-width: 1100px) {
+  .ladder .moveBtn kbd {
+    display: none;
+  }
+}
+/* On a phone the ladder scrolls sideways, one readable stop at a time. */
+@media (max-width: 760px) {
+  .ladderGroups {
+    display: none;
+  }
+  .ladder {
+    padding: 10px 12px 12px;
+  }
+  .ladder ol {
+    grid-template-columns: repeat(9, 112px);
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x proximity;
+  }
+  .ladder li {
+    scroll-snap-align: start;
+  }
+}
+
+/* ---------- Today's top band (QA item 28) ---------- */
+@media (max-width: 1280px) {
+  .todayBand {
+    grid-template-columns: 116px minmax(214px, 1.6fr) repeat(5, minmax(0, 1fr));
+  }
+  .bandZones > div {
+    gap: 2px 10px;
+  }
+}
+@media (max-width: 1000px) {
+  .todayBand {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .todayBand > div {
+    border-bottom: 1px solid var(--rule);
+  }
+  .todayBand > .bandZones {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 760px) {
+  .todayBand {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .todayBand > div {
+    border-right: 0;
+  }
+  .todayBand > div:nth-child(odd) {
+    border-right: 1px solid var(--rule);
+  }
+  .todayBand > .bandNow,
+  .todayBand > .bandZones {
+    grid-column: 1 / -1;
+    border-right: 0;
+  }
+}

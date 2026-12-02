@@ -104,7 +104,7 @@ A deal is lost with a reason (see section 8). The company then goes back to "fol
 
 ## 5. The cold call
 
-Calls start in the predictive dialer (VICIdial / Dialer360) or MightyCall manual dialing. Cold calls that go nowhere never enter the CRM. The CRM starts at the moment someone agrees to receive samples.
+Calls start in the predictive dialer (VICIdial / Dialer360) or MightyCall manual dialing. Cold calls that go nowhere never enter the CRM. A dialer call that gets a name, a number, an email or some interest, but no yes to samples yet, is captured in **Dialer mode** in a few seconds (decision 55). The full company record starts at the moment someone agrees to receive samples; the BDE then turns the capture into a company with one click.
 
 Opening (from the 2026 script):
 

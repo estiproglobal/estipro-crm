@@ -155,11 +155,12 @@ it("keeps the PKT shift across midnight and honors each US zone's calling window
       "06:00",
     ),
   ).toBe("Later today");
+  // A company with no calling days is never callable now, and Follow-up mode skips it.
   expect(
-    focusable(
-      { ...base, calling_window: { ...standardWindow, days: [] } },
-      now,
-    ),
+    group({ ...base, calling_window: { ...standardWindow, days: [] } }, now, "06:00"),
+  ).toBe("Later today");
+  expect(
+    focusable({ ...base, calling_window: { ...standardWindow, days: [] } }, now),
   ).toBe(false);
   expect(group(base, new Date("2026-11-25T06:00:00+05:00"), "06:00")).toBe(
     "Overdue",

@@ -27,20 +27,22 @@ export async function client() {
 export async function session() {
   if (!configured()) return null;
   const db = await client();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
-  if (!user?.email) return null;
+  // getClaims checks the sign-in token's signature on the server without a round trip to the
+  // auth service when the project signs tokens with its own key (Stage 6D, QA item 1).
+  const { data: auth } = await db.auth.getClaims();
+  const claims = auth?.claims;
+  const email = typeof claims?.email === "string" ? claims.email : "";
+  if (!claims?.sub || !email) return null;
   const { data, error } = await db
     .rpc("staff_profiles")
     .select("id,email,full_name,calling_name,role,theme,density,is_active")
-    .eq("id", user.id)
+    .eq("id", claims.sub)
     .maybeSingle();
   if (
     error ||
     !data?.is_active ||
-    data.email.toLowerCase() !== user.email.toLowerCase()
+    data.email.toLowerCase() !== email.toLowerCase()
   )
     return null;
-  return { db, profile: data as Profile };
+  return { db, profile: data as Profile, claims };
 }

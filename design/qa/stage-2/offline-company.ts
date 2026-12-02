@@ -1,4 +1,4 @@
-import { shiftRPC } from "../../../src/lib/shift-rpc";
+import { failureText, rpcRoute } from "../../../src/lib/rpc";
 import { PGlite } from "@electric-sql/pglite";
 import type { Payload } from "../../../src/lib/companies";
 let engine: Promise<PGlite> | undefined;
@@ -10,7 +10,8 @@ async function init() {
     new Response(
       blob(name).stream().pipeThrough(new DecompressionStream("gzip")),
     );
-  const key = "estipro-s6b-review-v3";
+  // A new name per stage, so a demo opened before loads the new database rules (Stage 6D).
+  const key = "estipro-s6d-review-v1";
   const db = new PGlite("idb://" + key, {
     loadDataDir: localStorage.getItem(key) ? undefined : blob("seed"),
     pgliteWasmModule: await WebAssembly.compile(
@@ -40,49 +41,22 @@ export async function offlineCompany(user: string, action: string, p: Payload) {
     engine = undefined;
     throw e;
   }));
-  return db.transaction(async (t) => {
-    await t.exec("set local role authenticated");
-    await t.query("select set_config('request.jwt.claim.sub',$1,true)", [user]);
-    const route = shiftRPC(action, p);
-    if (route) {
-      const args = Object.values(route.args);
-      const sql =
-        "select " +
-        route.name +
-        "(" +
-        args.map((_, i) => "$" + (i + 1)).join(",") +
-        ") value";
-      return (await t.query<{ value: unknown }>(sql, args)).rows[0].value;
-    }
-    if (action === "cadence")
-      return await t
-        .query("select start_selected_cadence($1)", [p])
-        .then(() => null);
-    if (action === "templates")
-      return (await t.query<{ value: unknown }>("select log_templates() value"))
-        .rows[0].value;
-    if (action === "work-log" || action === "work-snooze")
+  // Same routing table as the live CRM (src/lib/rpc.ts), run in the in-browser database.
+  const route = rpcRoute(action, p);
+  const args = Object.values(route.args);
+  const list = args.map((_, i) => "$" + (i + 1)).join(",");
+  try {
+    return await db.transaction(async (t) => {
+      await t.exec("set local role authenticated");
+      await t.query("select set_config('request.jwt.claim.sub',$1,true)", [user]);
+      if (route.rows)
+        return (await t.query("select * from " + route.name + "(" + list + ")", args)).rows;
       return (
-        await t.query<{ value: unknown }>("select submit_work($1,$2) value", [
-          action.slice(5),
-          p,
-        ])
+        await t.query<{ value: unknown }>("select " + route.name + "(" + list + ") value", args)
       ).rows[0].value;
-    if (action === "search")
-      return (await t.query("select * from workspace_search($1)", [p.term]))
-        .rows;
-    if (action === "overview")
-      return (
-        await t.query<{ data: unknown }>("select company_overview() data")
-      ).rows[0].data;
-    if (action === "matches")
-      return (await t.query("select * from prospect_matches($1)", [p])).rows;
-    const [sql, args] =
-      action === "directory"
-        ? (["select company_directory() result", []] as const)
-        : action === "detail"
-          ? (["select company_detail($1) result", [p.company]] as const)
-          : (["select company_change($1,$2) result", [action, p]] as const);
-    return (await t.query<{ result: unknown }>(sql, [...args])).rows[0].result;
-  });
+    });
+  } catch (e) {
+    const err = e as { code?: string; message?: string };
+    return { failure: failureText({ code: err.code, message: err.message }, route.read) };
+  }
 }

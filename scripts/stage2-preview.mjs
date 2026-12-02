@@ -60,6 +60,8 @@ insert into companies(name,timezone,city,state,company_type,trades,source,owner_
 insert into followups(company_id,channel,purpose,due_date) select id,'call','Introduce estimating services',current_date+1 from companies where name='Fieldstone Concrete';
 commit;`);
 await db.exec(fs.readFileSync("design/qa/stage-5/shift-demo.sql","utf8"));
+// Stage 6D: fictional Dialer mode captures for the demo and the training screenshots.
+await db.exec(fs.readFileSync("design/qa/stage-6d/dialer-demo.sql","utf8"));
 const archive = await db.dumpDataDir("gzip");
 const dbFiles = {
   seed: Buffer.from(await archive.arrayBuffer()).toString("base64"),

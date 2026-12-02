@@ -5,6 +5,9 @@ import { zoneFor } from "../../src/lib/companies";
 let db: PGlite;
 beforeAll(async () => {
   db = await database();
+  prospect.samples = [
+    (await db.query<{ id: string }>("select id from sample_sets where is_active order by name limit 1")).rows[0].id,
+  ];
 }, 60000);
 afterAll(async () => {
   await db?.close();
@@ -17,7 +20,8 @@ const prospect = {
   phone: "(212) 555-0101",
   zone: "America/New_York",
   sent: true,
-  samples: [],
+  // Filled with a real sample set once the database loads: samples sent needs a set (QA item 23).
+  samples: [] as string[],
   channel: "call",
   purpose: "Confirm receipt",
   date: "2027-05-03",
@@ -99,7 +103,7 @@ it("commits company, contact, sample activity and exactly one reminder together"
         email: "second@orchard.example",
         phone: "",
       }),
-    ).rejects.toThrow(/existing company/i);
+    ).rejects.toThrow(/already in the CRM/i);
   }));
 it("blocks a duplicate through a direct company write", () =>
   tx(async () => {
@@ -107,7 +111,7 @@ it("blocks a duplicate through a direct company write", () =>
       db.query(
         "insert into companies(name,timezone,owner_id) values('Northgate Glazing LLC','America/New_York',auth.uid())",
       ),
-    ).rejects.toThrow(/existing company/i);
+    ).rejects.toThrow(/already in the CRM/i);
   }));
 it("rejects edits to a different rep's contact", () =>
   tx(async () => {

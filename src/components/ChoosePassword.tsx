@@ -3,9 +3,19 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Brand } from "./Brand";
 import { choosePassword } from "../app/actions";
-export function ChoosePassword({ name, email }: { name: string; email: string }) {
+export function ChoosePassword({
+  name,
+  email,
+  fresh,
+}: {
+  name: string;
+  email: string;
+  /** Opened right after a sign-in link; otherwise the current password is needed. */
+  fresh: boolean;
+}) {
   const router = useRouter();
-  const [password, setPassword] = useState(""),
+  const [current, setCurrent] = useState(""),
+    [password, setPassword] = useState(""),
     [again, setAgain] = useState(""),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
@@ -15,8 +25,9 @@ export function ChoosePassword({ name, email }: { name: string; email: string })
     setBusy(true);
     setMessage("");
     try {
-      const result = await choosePassword(password, again);
+      const result = await choosePassword(password, again, fresh ? null : current);
       if (result.ok) {
+        setCurrent("");
         setPassword("");
         setAgain("");
         router.replace("/crm");
@@ -35,9 +46,11 @@ export function ChoosePassword({ name, email }: { name: string; email: string })
       </header>
       <div className="loginArea">
         <Brand large />
-        <h1>Choose your password</h1>
+        <h1>{fresh ? "Choose your password" : "Change your password"}</h1>
         <p>
-          Welcome, {name}. From now on, sign in with {email} and this password.
+          {fresh
+            ? "Welcome, " + name + ". From now on, sign in with " + email + " and this password."
+            : "Type your current password, then the new one twice."}
         </p>
         <form className="soloForm" onSubmit={submit}>
           <input
@@ -47,6 +60,18 @@ export function ChoosePassword({ name, email }: { name: string; email: string })
             readOnly
             hidden
           />
+          {!fresh && (
+            <label>
+              Current password
+              <input
+                type="password"
+                autoComplete="current-password"
+                required
+                value={current}
+                onChange={(e) => setCurrent(e.target.value)}
+              />
+            </label>
+          )}
           <label>
             New password
             <input

@@ -190,40 +190,66 @@ export function weekday(day: string) {
 }
 /**
  * Reads what a BDE types into a date box, relative to `today` (YYYY-MM-DD):
- * "today", "tomorrow", "+3" (days), "thu" (next Thursday), "3 dec" or "dec 3",
- * "2030-01-08". Returns YYYY-MM-DD, or null when it cannot tell.
+ * "today", "tomorrow", "+3" (days), "thu" (next Thursday), "next week", "next thu",
+ * "3 dec" or "dec 3", "3 dec 2027", US "12/9" or "12/9/27", "2030-01-08".
+ * `rolled` says a day and month already past this year was read as next year, which the date
+ * box asks the BDE to confirm (QA item 11). `far` says it is more than a year out.
  */
-export function parseDay(text: string, today: string): string | null {
+export function readDay(
+  text: string,
+  today: string,
+): { day: string; rolled: boolean; far: boolean } | null {
   const t = text.trim().toLowerCase().replace(/[.,]/g, " ").replace(/\s+/g, " ");
   if (!t) return null;
-  if (t === "today" || t === "tod") return today;
-  if (t === "tomorrow" || t === "tom" || t === "tmr") return addDays(today, 1);
+  const done =(day: string | null, rolled = false) =>
+    day ? { day, rolled, far: day > addDays(today, 365) } : null;
+  if (t === "today" || t === "tod") return done(today);
+  if (t === "tomorrow" || t === "tom" || t === "tmr") return done(addDays(today, 1));
+  if (t === "next week" || t === "nw") return done(weekday(addDays(today, 7)));
   const plus = t.match(/^\+\s*(\d{1,3})$/);
-  if (plus) return addDays(today, Number(plus[1]));
-  const dow = dayNames.findIndex((d) => t.startsWith(d) && t.length <= 9);
-  if (dow >= 0 && /^[a-z]+$/.test(t)) {
+  if (plus) return done(addDays(today, Number(plus[1])));
+  const next = t.match(/^next ([a-z]+)$/);
+  const name = next ? next[1] : t;
+  const dow = dayNames.findIndex((d) => name.startsWith(d) && name.length <= 9);
+  if (dow >= 0 && /^[a-z]+$/.test(name)) {
     const gap = (dow - at(today).getUTCDay() + 7) % 7 || 7;
-    return addDays(today, gap);
+    // "next thu" on a Monday means the Thursday of next week.
+    return done(addDays(today, gap + (next && gap < 7 && dow > at(today).getUTCDay() ? 7 : 0)));
   }
-  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return isNaN(at(t).getTime()) ? null : t;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return done(isNaN(at(t).getTime()) ? null : t);
+  const build = (year: number, month: number, day: number) => {
+    const c = new Date(Date.UTC(year, month, day));
+    return c.getUTCMonth() === month && day >= 1 ? iso(c) : null;
+  };
+  const yearOf = (y: string) => (y.length === 2 ? 2000 + Number(y) : Number(y));
+  // US style month/day, as clients write it: "12/9", "12/9/27".
+  const us = t.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/);
+  if (us) {
+    const month = Number(us[1]) - 1, day = Number(us[2]);
+    if (us[3]) return done(build(yearOf(us[3]), month, day));
+    const here = build(at(today).getUTCFullYear(), month, day);
+    if (!here) return null;
+    return here < today ? done(build(at(today).getUTCFullYear() + 1, month, day), true) : done(here);
+  }
   // "Tue 8 Dec", the way dates are shown, reads back as the same day.
   const s = t.replace(/^(sun|mon|tue|wed|thu|fri|sat)[a-z]* (?=\d+ [a-z])/, "");
-  const dayFirst = s.match(/^(\d{1,2}) ([a-z]{3})[a-z]*$/);
-  const monthFirst = s.match(/^([a-z]{3})[a-z]* (\d{1,2})$/);
+  const dayFirst = s.match(/^(\d{1,2}) ([a-z]{3})[a-z]*(?: (\d{4}))?$/);
+  const monthFirst = s.match(/^([a-z]{3})[a-z]* (\d{1,2})(?: (\d{4}))?$/);
   if (dayFirst || monthFirst) {
     const day = Number(dayFirst ? dayFirst[1] : monthFirst![2]);
     const month = monthNames.indexOf(dayFirst ? dayFirst[2] : monthFirst![1]);
+    const typedYear = dayFirst ? dayFirst[3] : monthFirst![3];
     if (month < 0 || day < 1 || day > 31) return null;
-    let year = at(today).getUTCFullYear();
-    let candidate = new Date(Date.UTC(year, month, day));
-    if (candidate.getUTCMonth() !== month) return null;
-    if (iso(candidate) < today) {
-      year += 1;
-      candidate = new Date(Date.UTC(year, month, day));
-    }
-    return iso(candidate);
+    if (typedYear) return done(build(Number(typedYear), month, day));
+    const here = build(at(today).getUTCFullYear(), month, day);
+    if (!here) return null;
+    return here < today ? done(build(at(today).getUTCFullYear() + 1, month, day), true) : done(here);
   }
   return null;
+}
+/** The day a typed date means, or null. See readDay. */
+export function parseDay(text: string, today: string): string | null {
+  return readDay(text, today)?.day ?? null;
 }
 /** "Tue 8 Dec", the house date style. */
 export function dayLabel(day: string | null) {
@@ -277,16 +303,24 @@ export function clockLabel(clock: string) {
 }
 /** A day with an optional time after it: "mon 9pm", "thu 2:30 pm", "+3 10am". */
 export function parseWhen(text: string, today: string): { day: string; time: string } | null {
-  const day = parseDay(text, today);
-  if (day) return { day, time: "" };
+  const w = readWhen(text, today);
+  return w && { day: w.day, time: w.time };
+}
+/** parseWhen with readDay's flags: a past day read as next year, or more than a year out. */
+export function readWhen(
+  text: string,
+  today: string,
+): { day: string; time: string; rolled: boolean; far: boolean } | null {
+  const plain = readDay(text, today);
+  if (plain) return { ...plain, time: "" };
   const m = text
     .trim()
     .toLowerCase()
     .match(/^(.+?)\s+(?:at\s+)?(noon|\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm|a|p)?)$/);
   if (!m) return null;
-  const d = parseDay(m[1], today),
+  const d = readDay(m[1], today),
     c = parseClock(m[2]);
-  return d && c ? { day: d, time: c } : null;
+  return d && c ? { ...d, time: c } : null;
 }
 /** Whole days between two dates or timestamps, for the counts above the ladder. */
 export function daysBetween(from: string | null, to: string | null) {

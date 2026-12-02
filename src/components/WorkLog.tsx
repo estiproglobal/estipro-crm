@@ -13,15 +13,18 @@ import {
   callbackTime,
   weekdayOnOrAfter,
   localDate,
+  mergeFields,
   mergeText,
   outcomes,
   recordFields,
   type Entry,
+  type Pending,
   type Reminder,
   type Template,
 } from "../lib/logging";
 import {
   dateLabel,
+  dueLabel,
   message,
   words,
   type Company,
@@ -31,7 +34,8 @@ import {
 } from "../lib/companies";
 import type { Profile } from "../lib/workspace";
 import { DayField, Select, TimeField, Toggles } from "./Controls";
-import { dayLabel } from "../lib/stages";
+import { clockLabel, dayLabel, dayLabelYear } from "../lib/stages";
+import { shiftDay, standardWindow } from "../lib/time";
 const icons = {
   call: Phone,
   email: EnvelopeSimple,
@@ -94,7 +98,11 @@ export function Timeline({ entries }: { entries: Entry[] }) {
       {filtered.map((e, i) => (
         <div key={e.id}>
           {filtered[i - 1]?.day !== e.day && <h4>{dateLabel(e.day)}</h4>}
-          <div className={"entry " + (e.pinned ? "redline" : "")}>
+          <div
+            className={
+              "entry " + (e.pinned ? "redline" : "") + (e.id === "pending" ? " savingEntry" : "")
+            }
+          >
             <div>
               <strong>
                 {e.kind === "call"
@@ -103,11 +111,13 @@ export function Timeline({ entries }: { entries: Entry[] }) {
                   : e.title}
               </strong>
               <small>
-                {new Intl.DateTimeFormat("en-US", {
-                  hour: "numeric",
-                  minute: "2-digit",
-                  timeZone: "Asia/Karachi",
-                }).format(new Date(e.at))}
+                {e.id === "pending"
+                  ? "Saving"
+                  : new Intl.DateTimeFormat("en-US", {
+                      hour: "numeric",
+                      minute: "2-digit",
+                      timeZone: "Asia/Karachi",
+                    }).format(new Date(e.at))}
               </small>
             </div>
             <small>
@@ -136,31 +146,34 @@ export function Timeline({ entries }: { entries: Entry[] }) {
 }
 export function Cadence({ task }: { task?: Reminder }) {
   if (!task?.plan?.steps) return null;
+  // The step that is due shows the real open follow-up, which a snooze, an early log or a
+  // stage move may have moved off the plan (QA item 21).
   return (
     <section className="cadenceSteps">
       <div className="sectionHead">
         <h3>Cadence</h3>
         <small>{task.plan.name}</small>
       </div>
-      {task.plan.steps.map((s) => (
-        <div
-          key={s.index}
-          className={s.index === task.plan.index ? "current" : ""}
-        >
-          <span>
-            {s.index < (task.plan.index ?? 0)
-              ? "Done"
-              : s.index === task.plan.index
-                ? "Due"
-                : "Next"}
-          </span>
-          <b>
-            {s.offset_days ? "Day " + s.offset_days : "Before bid"}, {s.channel}
-            {s.also_channel ? " + " + s.also_channel : ""}
-          </b>
-          <small>{dateLabel(s.date)}</small>
-        </div>
-      ))}
+      {task.plan.steps.map((s) => {
+        const due = s.index === task.plan.index;
+        return (
+          <div key={s.index} className={due ? "current" : ""}>
+            <span>{s.index < (task.plan.index ?? 0) ? "Done" : due ? "Due" : "Next"}</span>
+            <b>
+              {s.bid_eve
+                ? "Before bid"
+                : s.offset_days
+                  ? "Day " + s.offset_days
+                  : task.plan.key === "delivery"
+                    ? "Delivery day"
+                    : "Day 0"}
+              , {due ? task.channel : s.channel}
+              {s.also_channel && !due ? " + " + s.also_channel : ""}
+            </b>
+            <small>{dueLabel(due ? task.due : s.date, due ? task.due_at : null)}</small>
+          </div>
+        );
+      })}
     </section>
   );
 }
@@ -175,6 +188,8 @@ type Props = {
   choose: (id: string) => void;
   saved: (s: string) => Promise<void>;
   reload: () => void;
+  /** Shows the log on the record at once; null rolls it back if the save fails. */
+  pending?: (p: Pending) => void;
 };
 export function WorkLog({
   c,
@@ -187,16 +202,22 @@ export function WorkLog({
   shiftMode,
   saved,
   reload,
+  pending,
 }: Props) {
   const today = localDate(new Date(), c.timezone),
     raw = task.plan.suggestion;
   const suggested = raw.date < today ? weekdayOnOrAfter(today) : raw.date;
+  // Snooze starts at Tomorrow and never earlier than the follow-up was due (QA item 14).
+  const snoozeFloor = task.due > today ? task.due : today,
+    snoozeStart = weekdayOnOrAfter(addDays(snoozeFloor, 1));
   const [kind, setKind] = useState<Kind>(
-      shiftMode
-        ? tabs.includes(task.channel as Kind)
-          ? (task.channel as Kind)
-          : "note"
-        : "call",
+      task.pending_payment
+        ? "note"
+        : shiftMode
+          ? tabs.includes(task.channel as Kind)
+            ? (task.channel as Kind)
+            : "note"
+          : "call",
     ),
     [outcome, setOutcome] = useState(""),
     [body, setBody] = useState(""),
@@ -205,7 +226,7 @@ export function WorkLog({
     [tpl, setTpl] = useState(""),
     [sets, setSets] = useState<string[]>([]);
   const [channel, setChannel] = useState(raw.channel),
-    [day, setDay] = useState(suggested),
+    [day, setDay] = useState(shiftMode === "snooze" ? snoozeStart : suggested),
     [clock, setClock] = useState(""),
     [purpose, setPurpose] = useState(raw.purpose),
     [snooze, setSnooze] = useState(shiftMode === "snooze"),
@@ -222,7 +243,45 @@ export function WorkLog({
     taskLock = useRef(false),
     token = useRef(""),
     callTab = useRef<HTMLButtonElement>(null),
-    schedule = useRef<HTMLButtonElement>(null);
+    schedule = useRef<HTMLButtonElement>(null),
+    timeBox = useRef<HTMLInputElement>(null);
+  const isNote = kind === "note" && !snooze;
+  // A second no-answer, voicemail or gatekeeper on this follow-up today keeps the cadence step
+  // (decision 57); the next step starts from the one already set.
+  const unanswered = ["no_answer", "voicemail", "gatekeeper"];
+  const triedToday = detail.history.some(
+    (e) =>
+      e.kind === "call" &&
+      unanswered.includes(e.outcome ?? "") &&
+      e.day === shiftDay(new Date()) &&
+      (e.job ?? null) === (task.deal_id ? task.name : null),
+  );
+  const retry = !snooze && kind === "call" && unanswered.includes(outcome) && triedToday;
+  function chooseOutcome(x: string) {
+    setOutcome(x);
+    if (!snooze && unanswered.includes(x) && triedToday) {
+      setDay(task.due > today ? task.due : weekdayOnOrAfter(today));
+      setChannel(task.channel);
+      setPurpose(task.purpose);
+    } else if (x === "callback_requested") {
+      // A callback is a near call at a set time, not the next cadence date (decision 61).
+      setDay(weekdayOnOrAfter(addDays(today, 1)));
+      setChannel("call");
+      setTimeout(() => timeBox.current?.focus(), 0);
+      return;
+    }
+    notes.current?.focus();
+  }
+  function setSnoozing(on: boolean) {
+    setSnooze(on);
+    setError("");
+    setDay(on ? snoozeStart : suggested);
+  }
+  // The key handler below reads the newest versions of these.
+  const latest = useRef({ chooseOutcome, setSnoozing });
+  useEffect(() => {
+    latest.current = { chooseOutcome, setSnoozing };
+  });
   useEffect(() => {
     if (shiftMode) {
       const tab = form.current?.querySelector<HTMLButtonElement>(
@@ -244,6 +303,28 @@ export function WorkLog({
       .formatToParts(new Date((day || today) + "T12:00:00Z"))
       .find((p) => p.type === "timeZoneName")?.value ?? "local";
   const person = detail.people.find((p) => p.id === contact);
+  // Warnings, never blocks (QA item 13): a weekend for the client, a time outside their calling
+  // hours, or a time when the shift in Lahore is over.
+  const warnings: string[] = [];
+  if (day && kind !== "note") {
+    const w = c.calling_window ?? standardWindow;
+    const dow = new Date(day + "T12:00:00Z").getUTCDay();
+    if (dow === 0 || dow === 6) warnings.push(dayLabel(day).slice(0, 3) + " is a weekend for them.");
+    if (clock && localInstant) {
+      if (clock < w.start || clock >= w.end)
+        warnings.push(
+          clockLabel(clock) + " " + zoneShort + " is outside their calling hours (" +
+            clockLabel(w.start) + " to " + clockLabel(w.end) + ").",
+        );
+      const pkt = Number(
+        new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Karachi" }).format(
+          localInstant,
+        ),
+      );
+      if (pkt >= 2 && pkt < 17)
+        warnings.push("That is " + pktLabel(localInstant) + ", outside the shift (5 PM to 2 AM PKT).");
+    }
+  }
   function tab(k: Kind) {
     setKind(k);
     setError("");
@@ -263,15 +344,27 @@ export function WorkLog({
   function applyTemplate(t: Template | undefined) {
     if (!t) return;
     const fields = recordFields(c, person, task, profile);
-    setSubject(mergeText(t.subject ?? "", fields));
-    setBody(mergeText(t.body, fields));
+    const missing = mergeFields(t).filter((k) => !fields[k]?.trim());
+    const fill = (text: string) => mergeText(text, fields).replace(/\{[a-z_]+\}/g, "");
+    setSubject(fill(t.subject ?? ""));
+    setBody(fill(t.body));
+    setError(
+      missing.length
+        ? "Check the draft: this record has no " + missing.map((k) => words(k).toLowerCase()).join(", ") + "."
+        : "",
+    );
   }
+  const jobFields = ["deal_name", "price", "delivery_date", "bid_due_date"];
+  const usable = detail.templates.filter(
+    (t) => t.channel === kind && (!!task.deal_id || !mergeFields(t).some((k) => jobFields.includes(k))),
+  );
+  const hiddenJobTemplates =
+    !task.deal_id && detail.templates.some((t) => t.channel === kind && mergeFields(t).some((k) => jobFields.includes(k)));
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
         e.defaultPrevented ||
         e.isComposing ||
-        task.pending_payment ||
         document.querySelector("dialog[open]")
       )
         return;
@@ -311,27 +404,29 @@ export function WorkLog({
       }
       if (k === "s") {
         e.preventDefault();
-        setSnooze(e.shiftKey);
+        latest.current.setSnoozing(e.shiftKey);
         schedule.current?.focus();
         return;
       }
       if (inside && kind === "call" && /^[1-7]$/.test(k)) {
         e.preventDefault();
-        setOutcome(outcomes[Number(k) - 1]);
-        notes.current?.focus();
+        latest.current.chooseOutcome(outcomes[Number(k) - 1]);
       }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [kind, task.pending_payment, shiftMode]);
+  }, [kind, shiftMode]);
   const leadStage = detail.stage?.lead_stage;
+  // On a New lead the stage row offers Samples sent, which opens the sample chips (QA item 15).
   const stageOptions =
     !shiftMode || shiftMode === "log"
       ? leadStage === "project_asked"
         ? ["awaiting_project"]
-        : leadStage === "samples_sent" || leadStage === "new_lead"
-          ? ["project_asked", "awaiting_project"]
-          : []
+        : leadStage === "new_lead"
+          ? ["samples_sent", "project_asked", "awaiting_project"]
+          : leadStage === "samples_sent"
+            ? ["project_asked", "awaiting_project"]
+            : []
       : [];
   const showStage =
     !snooze &&
@@ -344,22 +439,36 @@ export function WorkLog({
   const submit = async () => {
     if (taskLock.current) return;
     setError("");
+    const sampling = showStage && leadMove === "samples_sent";
+    if (isNote && !body.trim()) {
+      setError("Write the note first.");
+      notes.current?.focus();
+      return;
+    }
     if (showStage && leadMove === "awaiting_project" && (!awaitJob.trim() || !awaitDate)) {
       setError("Say which job they will send and when.");
       return;
     }
-    if (!day || (!snooze && (!purpose.trim() || !channel))) {
-      setError("Choose a next step, date and purpose.");
+    if (!isNote && (!day || (!snooze && (!purpose.trim() || !channel)))) {
+      setError(
+        !day
+          ? "Type a day like thu, +3 or 9 dec, or pick one."
+          : "Choose a next step, date and purpose.",
+      );
       return;
     }
-    if (clock && !localInstant) {
+    if (snooze && day < snoozeFloor) {
+      setError("Snooze moves a follow-up later. Pick " + dayLabelYear(snoozeFloor, today) + " or after.");
+      return;
+    }
+    if (!isNote && clock && !localInstant) {
       setError("That local time falls in a clock change. Choose another time.");
       return;
     }
     if (
       !snooze &&
       ((kind === "call" && !outcome) ||
-        (kind === "samples_sent" && !sets.length))
+        ((kind === "samples_sent" || sampling) && !sets.length))
     ) {
       setError(
         kind === "call"
@@ -379,9 +488,34 @@ export function WorkLog({
     taskLock.current = true;
     setBusy(true);
     token.current ||= crypto.randomUUID();
+    pending?.({
+      entry: snooze
+        ? null
+        : {
+            id: "pending",
+            at: new Date().toISOString(),
+            kind,
+            title: kind === "samples_sent" ? "Samples sent" : words(kind),
+            body: body.trim() || null,
+            outcome: kind === "call" ? outcome : null,
+            duration_sec: kind === "call" && duration ? Number(duration) * 60 : null,
+            source: "manual",
+            author: profile.full_name,
+            job: task.deal_id ? task.name : null,
+            day: shiftDay(new Date()),
+            pinned: false,
+          },
+      next:
+        snooze || isNote
+          ? words(task.channel) + " / " + task.purpose
+          : words(channel) + " / " + purpose,
+      due: isNote ? task.due : day,
+    });
     try {
-      const moving = showStage && !!leadMove;
-      await call(snooze ? "work-snooze" : moving ? "work-log-move" : "work-log", {
+      const moving = showStage && !!leadMove && !sampling;
+      await call(
+        isNote ? "work-note" : snooze ? "work-snooze" : moving ? "work-log-move" : "work-log",
+        {
         ...(moving
           ? {
               lead_stage: leadMove,
@@ -398,36 +532,36 @@ export function WorkLog({
         outcome: kind === "call" ? outcome || null : null,
         body,
         subject: kind === "email" ? subject : "",
-        samples: sets,
+        samples: kind === "samples_sent" || sampling ? sets : [],
         channel,
         date: day,
         time: clock,
         purpose,
         decision: decision || null,
         duration: kind === "call" && duration ? Number(duration) * 60 : null,
-      });
+        },
+      );
       await saved(
-        snooze
-          ? "Follow-up snoozed."
-          : moving
-            ? "Logged, moved to " +
-              (leadMove === "project_asked" ? "Project asked" : "Awaiting project") +
-              " and scheduled."
-            : "Activity logged and next follow-up scheduled.",
+        isNote
+          ? "Note saved."
+          : snooze
+            ? "Follow-up snoozed."
+            : sampling
+              ? "Logged, samples sent, next step set."
+              : moving
+                ? "Logged and moved to " +
+                  (leadMove === "project_asked" ? "Project asked." : "Awaiting project.")
+                : retry
+                  ? "Logged. Second try today, so the cadence stays at this step."
+                  : "Logged. Next step set.",
       );
     } catch (e) {
+      pending?.(null);
       setError(message(e));
       taskLock.current = false;
       setBusy(false);
     }
   };
-  if (task.pending_payment)
-    return (
-      <div className="workComposer">
-        <h3>Awaiting payment verification</h3>
-        <p>Follow-up resumes after the payment is reviewed.</p>
-      </div>
-    );
   return (
     <form
       inert={busy}
@@ -468,6 +602,12 @@ export function WorkLog({
           </div>
         )}
       </div>
+      {task.pending_payment && (
+        <p className="stepHint">
+          A payment on this job is waiting for a manager&apos;s check, so the payment chase is paused.
+          You can still log calls and notes.
+        </p>
+      )}
       <div className="workTabs">
         {tabs
           .filter(
@@ -502,10 +642,7 @@ export function WorkLog({
                     type="button"
                     key={x}
                     aria-pressed={outcome === x}
-                    onClick={() => {
-                      setOutcome(x);
-                      notes.current?.focus();
-                    }}
+                    onClick={() => chooseOutcome(x)}
                   >
                     <kbd>{i + 1}</kbd>
                     {words(x)}
@@ -539,9 +676,7 @@ export function WorkLog({
                   value={tpl}
                   options={[
                     ["", "Write your own"] as const,
-                    ...detail.templates
-                      .filter((t) => t.channel === kind)
-                      .map((t) => [t.id, t.name] as const),
+                    ...usable.map((t) => [t.id, t.name] as const),
                   ]}
                   onChange={(v) => {
                     setTpl(v);
@@ -549,6 +684,11 @@ export function WorkLog({
                   }}
                 />
               </div>
+              {hiddenJobTemplates && (
+                <small className="stepHint">
+                  Job templates (price, job name) show on a job&apos;s follow-up.
+                </small>
+              )}
               {kind === "email" && (
                 <label>
                   Subject
@@ -608,19 +748,43 @@ export function WorkLog({
           <span className="label">Stage</span>
           <div className="stageChoices">
             <button type="button" aria-pressed={!leadMove} onClick={() => setLeadMove("")}>
-              Stay at {leadStage === "project_asked" ? "Project asked" : "Samples sent"}
+              Stay at{" "}
+              {leadStage === "project_asked"
+                ? "Project asked"
+                : leadStage === "new_lead"
+                  ? "New lead"
+                  : "Samples sent"}
             </button>
             {stageOptions.map((k) => (
               <button
                 type="button"
                 key={k}
                 aria-pressed={leadMove === k}
-                onClick={() => setLeadMove(k)}
+                onClick={() => {
+                  setLeadMove(k);
+                  if (k === "samples_sent") {
+                    setChannel("call");
+                    setPurpose("Check the samples arrived");
+                    setDay(weekdayOnOrAfter(addDays(today, 2)));
+                  }
+                }}
               >
-                {k === "project_asked" ? "Project asked" : "Awaiting project"}
+                {k === "samples_sent"
+                  ? "Samples sent"
+                  : k === "project_asked"
+                    ? "Project asked"
+                    : "Awaiting project"}
               </button>
             ))}
           </div>
+          {leadMove === "samples_sent" && (
+            <Toggles
+              label="Sample sets sent"
+              options={dir.samples.map((s) => [s.id, s.name] as const)}
+              value={sets}
+              onChange={setSets}
+            />
+          )}
           {leadMove === "awaiting_project" && (
             <div className="stageAwait">
               <label>
@@ -642,6 +806,15 @@ export function WorkLog({
           )}
         </div>
       )}
+      {isNote ? (
+        <p className="noteHint">
+          A note keeps the next step as it is:{" "}
+          <b>
+            {words(task.channel)}, {dayLabelYear(task.due, today)}
+          </b>
+          .
+        </p>
+      ) : (
       <div className="nextStep">
         <div className="nextLine">
           <span className="label">{snooze ? "Snooze until" : "Next step"}</span>
@@ -654,26 +827,42 @@ export function WorkLog({
               onChange={setChannel}
             />
           )}
-          <button
-            type="button"
-            className="suggested"
-            aria-pressed={day === suggested}
-            onClick={() => {
-              setDay(suggested);
-              setChannel(raw.channel);
-              setPurpose(raw.purpose);
-            }}
-          >
-            {dayLabel(suggested)}
-          </button>
-          <button
-            type="button"
-            aria-pressed={day === task.plan.tomorrow && day !== suggested}
-            onClick={() => setDay(task.plan.tomorrow)}
-          >
-            Tomorrow
-          </button>
-          {task.bid_eve && (
+          {!snooze && (
+            <button
+              type="button"
+              className="suggested"
+              aria-pressed={day === suggested}
+              onClick={() => {
+                setDay(suggested);
+                setChannel(raw.channel);
+                setPurpose(raw.purpose);
+              }}
+            >
+              {dayLabelYear(suggested, today)}
+            </button>
+          )}
+          {[
+            ["Tomorrow", snooze ? snoozeStart : weekdayOnOrAfter(addDays(today, 1))],
+            ...(snooze
+              ? [
+                  ["In 3 days", addDays(today, 3)],
+                  ["Next Monday", addDays(today, (8 - new Date(today + "T12:00:00Z").getUTCDay()) % 7 || 7)],
+                ]
+              : []),
+          ].map(([label, d]) => (
+            <button
+              type="button"
+              key={label}
+              aria-pressed={day === d && (snooze || day !== suggested)}
+              disabled={snooze && d < snoozeFloor}
+              onClick={() => setDay(d)}
+            >
+              {label === "Tomorrow" && snooze && d !== addDays(today, 1)
+                ? dayLabelYear(d, today)
+                : label}
+            </button>
+          ))}
+          {task.bid_eve && !snooze && (
             <button
               type="button"
               aria-pressed={day === task.bid_eve && day !== suggested}
@@ -683,24 +872,11 @@ export function WorkLog({
             </button>
           )}
         </div>
-        {snooze && (
-          <div className="workButtons">
-            {[
-              ["In 3 days", 3],
-              [
-                "Next Monday",
-                (8 - new Date(today + "T12:00:00Z").getUTCDay()) % 7 || 7,
-              ],
-            ].map(([label, n]) => (
-              <button
-                type="button"
-                key={label}
-                onClick={() => setDay(addDays(today, Number(n)))}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+        {retry && (
+          <p className="stepHint">
+            Second try today, so the cadence stays at this step. The next step starts
+            from the one already set.
+          </p>
         )}
         <div className="whenLine">
           <DayField
@@ -711,14 +887,23 @@ export function WorkLog({
             today={today}
             required
             picks={false}
+            min={snooze ? snoozeFloor : undefined}
           />
           <TimeField
             label={"Their time, " + zoneShort}
             value={clock}
             onChange={setClock}
+            inputRef={timeBox}
             hint={localInstant ? pktLabel(localInstant) : undefined}
           />
         </div>
+        {warnings.length > 0 && (
+          <ul className="timeWarnings" aria-label="Check the time">
+            {warnings.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        )}
         {!snooze && (
           <label>
             Purpose
@@ -742,11 +927,13 @@ export function WorkLog({
           />
         )}
       </div>
+      )}
       <div className="workButtons">
         <button className="primaryBtn" disabled={busy}>
-          {snooze ? "Save snooze" : "Log and schedule"} <kbd>Ctrl Enter</kbd>
+          {isNote ? "Save note" : snooze ? "Save snooze" : "Log and schedule"}{" "}
+          <kbd>Ctrl Enter</kbd>
         </button>
-        <button type="button" onClick={() => setSnooze(!snooze)}>
+        <button type="button" onClick={() => setSnoozing(!snooze)}>
           {snooze ? "Back to activity" : "Snooze"}
         </button>
       </div>

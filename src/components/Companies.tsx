@@ -13,6 +13,7 @@ import { Modal } from "./Command";
 import type { Profile } from "../lib/workspace";
 import {
   dateLabel,
+  dueLabel,
   localTime,
   message,
   words,
@@ -56,6 +57,8 @@ const defaults = [
   "state",
   "next_step",
 ];
+const usd = (n: number) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
 function value(c: Company, k: string) {
   switch (k) {
     case "trades":
@@ -63,10 +66,10 @@ function value(c: Company, k: string) {
     case "timezone":
       return localTime(c.timezone);
     case "paid":
-      return c.paid === null ? "Restricted" : "$" + Number(c.paid).toFixed(2);
+      return c.paid === null ? "" : usd(c.paid);
     case "samples_sent_at":
     case "last_touch_at":
-      return c[k] ? dateLabel(c[k]) : "Unrecorded";
+      return c[k] ? dateLabel(c[k]) : "";
     case "temperature":
     case "display_stage":
       return words(c[k]);
@@ -77,8 +80,7 @@ function value(c: Company, k: string) {
   }
 }
 function filterRows(c: Company, f: Record<string, string>, profile: Profile) {
-  const own = c.owner_id === profile.id,
-    canSee = profile.role !== "bde" || own;
+  const own = c.owner_id === profile.id;
   const day = 86400000;
   if (
     (f.base === "My companies" && !own) ||
@@ -89,9 +91,7 @@ function filterRows(c: Company, f: Record<string, string>, profile: Profile) {
     (f.base === "Recently added" &&
       Date.now() - Date.parse(c.created_at) > 7 * day) ||
     (f.base === "No next step" &&
-      (!canSee ||
-        c.next_step ||
-        ["do_not_contact", "not_a_fit"].includes(c.lifecycle)))
+      (c.due || ["do_not_contact", "not_a_fit"].includes(c.lifecycle)))
   )
     return false;
   if (
@@ -114,7 +114,7 @@ function filterRows(c: Company, f: Record<string, string>, profile: Profile) {
     (!f.trade || c.trades.includes(f.trade)) &&
     (!f.campaign || c.campaigns.includes(f.campaign)) &&
     (!f.deal || c.open_deals > 0 === (f.deal === "Yes")) &&
-    (!f.overdue || (canSee && !!c.late === (f.overdue === "Yes"))) &&
+    (!f.overdue || !!c.late === (f.overdue === "Yes")) &&
     (!f.days ||
       !c.last_touch_at ||
       Date.now() - Date.parse(c.last_touch_at) > Number(f.days) * day)
@@ -153,13 +153,19 @@ export function Companies({
     [action, setAction] = useState("temperature"),
     [fault, setFault] = useState(""),
     [busy, setBusy] = useState(false);
+  const [meta, setMeta] = useState<Directory | null>(null);
   const refresh = () => setRev((n) => n + 1);
+  // A record opens by fetching that one company (QA items 1 and 22); the list loads only when
+  // it is shown. The list's choices (samples, sources, views) are kept for the whole visit.
+  const isRecord = !!route && route !== "new";
   useEffect(() => {
+    if (isRecord) return;
     let alive = true;
     call("directory", {})
       .then((d) => {
         if (alive) {
           setDir(d as Directory);
+          setMeta(d as Directory);
           setError("");
         }
       })
@@ -169,40 +175,61 @@ export function Companies({
     return () => {
       alive = false;
     };
-  }, [call, rev]);
+  }, [call, rev, isRecord]);
+  useEffect(() => {
+    if (!isRecord || meta) return;
+    let alive = true;
+    call("directory-meta", {})
+      .then((d) => {
+        if (alive) setMeta(d as Directory);
+      })
+      .catch((e) => {
+        if (alive) setError(message(e));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [call, isRecord, meta]);
   if (error)
     return (
       <p role="alert">
-        {error} <button onClick={refresh}>Try again</button>
+        {error}{" "}
+        <button
+          onClick={() => {
+            setError("");
+            setMeta(null);
+            refresh();
+          }}
+        >
+          Try again
+        </button>
       </p>
     );
-  if (!dir) return <p role="status">Loading companies...</p>;
-  const current = dir.rows.find((c) => c.id === route);
-  if (current)
-    return (
+  if (isRecord)
+    return meta ? (
       <CompanyRecord
-        key={current.id}
-        company={current}
-        dir={dir}
+        key={route}
+        id={route}
+        initial={dir?.rows.find((c) => c.id === route) ?? null}
+        dir={meta}
         call={call}
         profile={profile}
-        refresh={refresh}
       />
+    ) : (
+      <p role="status" className="loadingLine">
+        Loading company record...
+      </p>
     );
-  if (route && route !== "new")
-    return (
-      <div>
-        <p>Company record is unavailable.</p>
-        <a href="#companies">Back to companies</a>
-      </div>
-    );
+  if (!dir) return <p role="status" className="loadingLine">Loading companies...</p>;
+  const newest = f.base === "Recently added" && !view && sort.key === "name" && sort.asc;
   const rows = dir.rows
     .filter((c) => filterRows(c, f, profile))
-    .sort(
-      (a, b) =>
-        value(a, sort.key).localeCompare(value(b, sort.key), undefined, {
-          numeric: true,
-        }) * (sort.asc ? 1 : -1),
+    .sort((a, b) =>
+      newest
+        ? b.created_at.localeCompare(a.created_at)
+        : value(a, sort.key).localeCompare(value(b, sort.key), undefined, {
+            numeric: true,
+          }) * (sort.asc ? 1 : -1),
     );
   function setFilter(k: string, v: string) {
     setF((p) => ({ ...p, [k]: v }));
@@ -226,6 +253,7 @@ export function Companies({
     overdue: ["Overdue", ["Yes", "No"]],
   };
   const chosen = rows.filter((c) => selected.includes(c.id));
+  const mineView = dir.views.find((v) => v.id === view && v.user_id === profile.id);
   const visibleCols = cols.filter((k) => k in headers);
   function openPanel(k: string) {
     setFault("");
@@ -291,6 +319,12 @@ export function Companies({
           Columns
         </button>
         <button onClick={() => openPanel("Save view")}>Save view</button>
+        {mineView && (
+          <>
+            <button onClick={() => openPanel("Rename view")}>Rename view</button>
+            <button onClick={() => openPanel("Delete view")}>Delete view</button>
+          </>
+        )}
       </div>
       {open === "Filters" && (
         <div className="coFilters coForm">
@@ -477,16 +511,22 @@ export function Companies({
                         <>
                           <span>
                             {c.next_step ||
-                              (owned ? "None scheduled" : "Restricted")}
+                              (c.due ? (
+                                <span className="quiet">
+                                  <LockSimple size={12} aria-label="Owner only" /> Owner only
+                                </span>
+                              ) : (
+                                "None scheduled"
+                              ))}
                           </span>
                           {c.due && (
                             <small className={c.late ? "lateText" : ""}>
-                              {dateLabel(c.due)}
+                              {dueLabel(c.due, owned ? c.due_at : null)}
                             </small>
                           )}
                         </>
                       ) : (
-                        value(c, k) || "Unrecorded"
+                        value(c, k)
                       )}
                     </td>
                   ))}
@@ -513,6 +553,44 @@ export function Companies({
           refresh={refresh}
           close={() => (location.hash = "companies")}
         />
+      )}
+      {(open === "Rename view" || open === "Delete view") && mineView && (
+        <Modal title={open} close={() => setOpen("")}>
+          <form
+            className="coForm editForm"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (busy) return;
+              const name = String(new FormData(e.currentTarget).get("name") ?? "");
+              setBusy(true);
+              try {
+                await call(open === "Rename view" ? "view-rename" : "view-delete", { id: mineView.id, name });
+                if (open === "Delete view") {
+                  setView("");
+                  setF({ base: profile.role === "bde" ? "My companies" : "All companies" });
+                }
+                setOpen("");
+                refresh();
+              } catch (e) {
+                setFault(message(e));
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {open === "Rename view" ? (
+              <Field label="View name" name="name" required initial={mineView.name} />
+            ) : (
+              <p>
+                Delete the view <b>{mineView.name}</b>? The companies in it stay as they are.
+              </p>
+            )}
+            {fault && <p role="alert">{fault}</p>}
+            <button className="primaryBtn" disabled={busy}>
+              {open === "Rename view" ? "Rename" : "Delete view"}
+            </button>
+          </form>
+        </Modal>
       )}
       {(open === "Save view" || open === "Update selected") && (
         <Modal title={open} close={() => setOpen("")}>

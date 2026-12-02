@@ -81,6 +81,10 @@ export type Dashboard = {
     paid: number;
   }[];
   outstanding: number;
+  /** "Follow-ups today": done and due, counted by due date (decision 58). */
+  followups?: { done: number; due: number };
+  /** Dialer leads to sort (decision 54). */
+  dialer?: import("./dialer").DialerTally;
 };
 export type Item = {
   company: Company;
@@ -119,6 +123,7 @@ export function group(r: QueueRow, now: Date, cutoff: string) {
     return groups[2];
   return groups[1];
 }
+/** Ready to call in a Follow-up mode session: open, not triage, due, and their office is open. */
 export function focusable(r: QueueRow, now: Date) {
   return (
     r.status === "open" &&

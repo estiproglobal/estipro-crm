@@ -29,6 +29,38 @@ const usd = (n: number | null | undefined) =>
   n == null
     ? ""
     : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
+/** Reads "$1,250", "1250.50" or "1,250" (QA item 19). NaN when it is not a number. */
+export const money = (s: string | undefined) => {
+  const t = (s ?? "").replace(/[$,\s]/g, "");
+  return t && /^-?\d*\.?\d+$/.test(t) ? Number(t) : NaN;
+};
+/** "www.example.com/plans" becomes "https://www.example.com/plans" (QA item 35). */
+export const link = (s: string | undefined) => {
+  const t = (s ?? "").trim();
+  return !t || /^[a-z][a-z0-9+.-]*:\/\//i.test(t) ? t : "https://" + t;
+};
+const saved: Record<Move, string> = {
+  samples: "Samples logged.",
+  asked: "Moved to Project asked.",
+  awaiting: "Moved to Awaiting project.",
+  plans: "Plans recorded.",
+  price: "Price sent.",
+  won: "Job won.",
+  delivered: "Marked delivered.",
+  payment: "Payment recorded. A manager checks it before it counts.",
+  lost: "Job lost.",
+  nurture: "Moved to Nurture.",
+  not_a_fit: "Closed as not a fit.",
+  do_not_contact: "Marked do not contact.",
+  back_samples: "Moved back to Samples sent.",
+};
+const qualifiers = [
+  ["building", "Building", [["home", "Home"], ["commercial", "Commercial"]]],
+  ["work", "Work", [["new", "New"], ["addition", "Addition"], ["remodel", "Remodel"], ["repair", "Repair"]]],
+  ["has", "They have", [["plans", "Plans"], ["sketch", "A sketch"], ["photos", "Photos"], ["none", "Nothing yet"]]],
+  ["purpose", "Drawings for", [["permit", "Permit"], ["bid", "Bidding"], ["fabrication", "Fabrication"]]],
+  ["city_comments", "City comments to answer?", [["yes", "Yes"], ["no", "No"]]],
+] as const;
 
 /** The stage ladder: nine stops, the current one ringed, the next one an amber button. */
 export function StageLadder({
@@ -166,6 +198,7 @@ export function StageDialog({
   call,
   close,
   done,
+  manager = false,
 }: {
   move: Exclude<Move, "samples">;
   job: Job | null;
@@ -174,6 +207,8 @@ export function StageDialog({
   call: CompanyCall;
   close: () => void;
   done: (notice: string) => void;
+  /** Managers may record a payment above the open balance (QA item 7). */
+  manager?: boolean;
 }) {
   const today = shiftDay(new Date());
   const lastJob = !!job && openJobs(info.jobs).length === 1;
@@ -193,7 +228,14 @@ export function StageDialog({
     terms: "pay_after_preview",
     job: info.awaiting_job ?? "",
     expected: info.awaiting_expected_date ?? "",
+    // The job they said they would send is usually the one that arrived (QA item 35).
+    name: move === "plans" ? (info.awaiting_job ?? "") : "",
+    paidMethod: "Payoneer",
+    paidDate: today,
   }));
+  const [paidNow, setPaidNow] = useState(false);
+  const [override, setOverride] = useState(false);
+  const owed = Math.max(0, (job?.won_amount ?? job?.price_amount ?? 0) - (job?.amount_paid ?? 0));
   const [noBid, setNoBid] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -203,7 +245,17 @@ export function StageDialog({
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(k)(e.target.value),
   });
   const needsNext = move === "plans" || (move === "lost" && lastJob);
+  const design = move === "plans" && f.campaign === "design";
   const warnings: string[] = [];
+  if (move === "plans" && !design && !noBid && f.bid && f.nextDate && f.nextDate > f.bid)
+    warnings.push("The next step is after the bid date. Follow up before the bid.");
+  if (design && qualifiers.some(([k]) => !f["q_" + k]))
+    warnings.push("Some design questions are still open. They are needed before the price.");
+  if (move === "payment" && money(f.amount) > owed)
+    warnings.push(
+      "That is more than the " + usd(owed) + " still owed on this job." +
+        (manager ? " Tick the box below to record it anyway." : " A manager can record it."),
+    );
   if (move === "price") {
     if (!f.priced_by?.trim()) warnings.push("No scope team member named.");
     if (job?.campaign === "estimating" && f.package_confirmed !== "yes")
@@ -214,8 +266,33 @@ export function StageDialog({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
-    setBusy(true);
     setError("");
+    const amount = money(f.amount);
+    if ((move === "price" || move === "payment" || move === "won") && !(amount > 0)) {
+      setError(
+        move === "price"
+          ? "Price must be more than $0. Type it like 1250 or $1,250."
+          : "The amount must be more than $0. Type it like 1250 or $1,250.",
+      );
+      return;
+    }
+    if (move === "won" && paidNow && !(money(f.paidAmount) > 0)) {
+      setError("Type the amount already received, like 300 or $300.");
+      return;
+    }
+    if (move === "payment" && amount > owed && !(manager && override)) {
+      setError("That is more than the " + usd(owed) + " still owed. Check the amount.");
+      return;
+    }
+    if ((move === "not_a_fit" || move === "lost") && f.reason === "Other" && !f.note?.trim()) {
+      setError("Say why in the note.");
+      return;
+    }
+    if (design && (!f.city?.trim() || !f.state?.trim())) {
+      setError("Add the project city and state.");
+      return;
+    }
+    setBusy(true);
     const next = needsNext ? { channel: f.nextChannel, purpose: f.nextPurpose, date: f.nextDate } : undefined;
     const base = { company, deal: job?.id, next };
     const p: Record<string, unknown> =
@@ -231,15 +308,26 @@ export function StageDialog({
                   kind: "plans",
                   name: f.name,
                   campaign: f.campaign,
-                  drawings: f.drawings,
-                  bid_date: noBid ? null : f.bid,
-                  decision_date: noBid ? f.decision : null,
+                  drawings: link(f.drawings),
+                  bid_date: noBid || design ? null : f.bid,
+                  decision_date: noBid && !design ? f.decision : null,
+                  ...(design
+                    ? {
+                        project_city: f.city,
+                        project_state: f.state,
+                        qualifiers: Object.fromEntries(
+                          [...qualifiers.map(([k]) => k as string), "needed_by"]
+                            .filter((k) => f["q_" + k])
+                            .map((k) => [k, f["q_" + k]]),
+                        ),
+                      }
+                    : {}),
                 }
               : move === "price"
                 ? {
                     ...base,
                     kind: "price",
-                    price: f.amount,
+                    price: amount,
                     delivery: f.delivery,
                     priced_by: f.priced_by,
                     package_confirmed: f.package_confirmed === "yes",
@@ -248,17 +336,25 @@ export function StageDialog({
                     scope_notes: f.scope,
                   }
                 : move === "won"
-                  ? { ...base, kind: "won", terms: f.terms, amount: f.amount }
+                  ? {
+                      ...base,
+                      kind: "won",
+                      terms: f.terms,
+                      amount,
+                      ...(paidNow
+                        ? { paid_amount: money(f.paidAmount), paid_date: f.paidDate, paid_method: f.paidMethod }
+                        : {}),
+                    }
                   : move === "delivered"
                     ? { ...base, kind: "delivered", date: f.date }
                     : move === "payment"
-                      ? { ...base, kind: "payment", amount: f.amount, date: f.date, method: f.method, note: f.note }
+                      ? { ...base, kind: "payment", amount, date: f.date, method: f.method, note: f.note, override: manager && override }
                       : move === "lost"
                         ? { ...base, kind: "lost", reason: f.reason, note: f.note }
-                        : { ...base, kind: move, reason: f.reason };
+                        : { ...base, kind: move, reason: f.reason, note: f.note };
     try {
       await call("stage", p);
-      done(titles[move].replace(/^(Mark|Move to|Record|Send) /, "") + ": saved.");
+      done(saved[move]);
     } catch (err) {
       setError(message(err));
       setBusy(false);
@@ -287,16 +383,37 @@ export function StageDialog({
             <Choice label="Campaign" options={[["estimating", "Estimating"], ["design", "Design"]] as const} value={f.campaign as "estimating"} onChange={set("campaign")} />
             <label>
               Drawings link
-              <input required type="url" placeholder="https://" {...input("drawings")} />
+              <input required placeholder="www.dropbox.com/... or https://" {...input("drawings")} />
             </label>
-            {noBid ? (
-              <DayField label="Decision expected" value={f.decision ?? ""} onChange={set("decision")} today={today} required />
+            {design ? (
+              <>
+                <div className="formPair">
+                  <label>
+                    Project city
+                    <input required {...input("city")} />
+                  </label>
+                  <label>
+                    Project state
+                    <input required maxLength={2} value={f.state ?? ""} onChange={(e) => set("state")(e.target.value.toUpperCase())} />
+                  </label>
+                </div>
+                {qualifiers.map(([k, label, opts]) => (
+                  <Choice key={k} label={label} options={opts} value={(f["q_" + k] ?? "") as string} onChange={set("q_" + k)} />
+                ))}
+                <DayField label="Needed by" value={f.q_needed_by ?? ""} onChange={set("q_needed_by")} today={today} picks={false} />
+              </>
             ) : (
-              <DayField label="Bid due" value={f.bid ?? ""} onChange={set("bid")} today={today} required picks={false} />
+              <>
+                {noBid ? (
+                  <DayField label="Decision expected" value={f.decision ?? ""} onChange={set("decision")} today={today} required />
+                ) : (
+                  <DayField label="Bid due" value={f.bid ?? ""} onChange={set("bid")} today={today} required picks={false} />
+                )}
+                <label className="checkLine">
+                  <input type="checkbox" checked={noBid} onChange={(e) => setNoBid(e.target.checked)} /> No bid date
+                </label>
+              </>
             )}
-            <label className="checkLine">
-              <input type="checkbox" checked={noBid} onChange={(e) => setNoBid(e.target.checked)} /> No bid date
-            </label>
           </>
         )}
         {move === "price" && job && (
@@ -340,19 +457,38 @@ export function StageDialog({
               <input required autoFocus inputMode="decimal" {...input("amount")} />
             </label>
             <Choice label="Payment terms" options={paymentTerms} value={f.terms as "upfront"} onChange={set("terms")} />
+            <label className="checkLine">
+              <input type="checkbox" checked={paidNow} onChange={(e) => setPaidNow(e.target.checked)} /> Payment already received
+            </label>
+            {paidNow && (
+              <>
+                <label>
+                  Amount received, USD
+                  <input required inputMode="decimal" {...input("paidAmount")} />
+                </label>
+                <DayField label="Received on" value={f.paidDate} onChange={set("paidDate")} today={today} required picks={false} max={today} />
+                <Choice label="Method" options={[["Payoneer", "Payoneer"], ["Stripe", "Stripe"], ["Other", "Other"]] as const} value={f.paidMethod as "Other"} onChange={set("paidMethod")} />
+              </>
+            )}
           </>
         )}
-        {move === "delivered" && <DayField label="Delivered on" value={f.date} onChange={set("date")} today={today} required picks={false} />}
+        {move === "delivered" && <DayField label="Delivered on" value={f.date} onChange={set("date")} today={today} required picks={false} max={today} />}
         {move === "payment" && (
           <>
             <p>
-              Won {usd(job?.won_amount)}, received so far {usd(job?.amount_paid ?? 0)}. A manager checks the payment before it counts.
+              Won {usd(job?.won_amount)}, received so far {usd(job?.amount_paid ?? 0)}, still owed {usd(owed)}. A manager
+              checks the payment before it counts.
             </p>
             <label>
               Amount received, USD
               <input required autoFocus inputMode="decimal" {...input("amount")} />
             </label>
-            <DayField label="Received on" value={f.date} onChange={set("date")} today={today} required picks={false} />
+            <DayField label="Received on" value={f.date} onChange={set("date")} today={today} required picks={false} max={today} />
+            {manager && money(f.amount) > owed && (
+              <label className="checkLine">
+                <input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} /> Record it anyway
+              </label>
+            )}
             <Choice label="Method" options={[["Payoneer", "Payoneer"], ["Stripe", "Stripe"], ["Other", "Other"]] as const} value={f.method as "Other"} onChange={set("method")} />
           </>
         )}
@@ -371,7 +507,7 @@ export function StageDialog({
                 onChange={set("reason")}
               />
             )}
-            {move === "lost" && (
+            {(move === "lost" || move === "not_a_fit") && (
               <label>
                 Note {f.reason === "Other" ? "(required)" : "(optional)"}
                 <input required={f.reason === "Other"} {...input("note")} />
