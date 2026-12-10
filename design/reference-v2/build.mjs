@@ -42,11 +42,20 @@ const nav = [
   ["deals", "i-file-text", "Deals", ""],
   ["inbox", "i-tray", "Inbox", '<span class="ct">3</span>'],
 ];
-const links = { today: "today.html", pipeline: "pipeline.html", companies: "record.html" };
-const side = (active, dialer) => `<aside class="side"><div class="side-in">
+// Stage 7 (decision 92): pages marked "<!--@side command admin-->" show the admin portal sidebar.
+const adminNav = [
+  ["command", "i-chart-line", "Command center", ""],
+  ["reports", "i-target", "Reports", ""],
+  ["pipeline", "i-kanban", "Pipeline", ""],
+  ["companies", "i-buildings", "Companies", ""],
+  ["deals", "i-file-text", "Deals", ""],
+  ["inbox", "i-tray", "Inbox", '<span class="ct hot">1</span>'],
+];
+const links = { command: "command.html", settings: "settings.html", today: "today.html", pipeline: "pipeline.html", companies: "record.html" };
+const side = (active, dialer, admin) => `<aside class="side"><div class="side-in">
   <div class="brand"><img class="logo-primary" src="../reference/assets/brand/estipro-logo-primary.svg" alt="Estipro Global"><img class="logo-reverse" src="../reference/assets/brand/estipro-logo-reverse.svg" alt="Estipro Global"><span class="tag">CRM</span></div>
   <nav class="nav">
-${(dialer ? nav.map((n) => (n === focusNav ? dialerNav : n)) : nav)
+${(admin ? adminNav : dialer ? nav.map((n) => (n === focusNav ? dialerNav : n)) : nav)
   .map(
     ([key, icon, label, ct]) =>
       `<a${key === active ? ' class="on"' : ""}${links[key] ? ` href="${links[key]}"` : ""}><svg class="i"><use href="#${icon}"/></svg>${label}${ct}</a>`,
@@ -54,11 +63,11 @@ ${(dialer ? nav.map((n) => (n === focusNav ? dialerNav : n)) : nav)
   .join("\n")}
 <div class="grp">Workspace</div>
 <a><svg class="i"><use href="#i-note-pencil"/></svg>Templates</a>
-<a><svg class="i"><use href="#i-gear-six"/></svg>Settings</a>
+<a${active === "settings" ? ' class="on"' : ""} href="settings.html"><svg class="i"><use href="#i-gear-six"/></svg>Settings</a>
   </nav>
   <div class="side-foot">
     <div class="shift"><span class="lbl">Shift</span><span class="mono muted">5 PM to 2 AM</span></div>
-    <div class="me"><span class="ini">ZA</span><div class="who"><b>Zainab Ali</b><span>BDE</span></div>${clean ? "" : '<a class="icon-btn" style="margin-left:auto"><svg class="i"><use href="#i-moon"/></svg></a>'}</div>
+    <div class="me"><span class="ini">${admin ? "AC" : "ZA"}</span><div class="who"><b>${admin ? "Ali Cheema" : "Zainab Ali"}</b><span>${admin ? "Admin" : "BDE"}</span></div>${clean ? "" : '<a class="icon-btn" style="margin-left:auto"><svg class="i"><use href="#i-moon"/></svg></a>'}</div>
   </div>
 </div></aside>`;
 
@@ -67,14 +76,14 @@ const named = process.argv.slice(2).filter((a) => !a.startsWith("--")).map((a) =
 const pages = readdirSync(join(here, "src", "pages")).filter(
   (f) =>
     (named.length ? named.includes(f) : true) &&
-    (!clean || ["record.html", "pipeline.html", "today.html", "dialer.html", "today-dialer.html"].includes(f)),
+    (!clean || ["record.html", "pipeline.html", "today.html", "dialer.html", "today-dialer.html", "command.html", "settings.html", "record-redline.html"].includes(f)),
 );
 for (const file of pages) {
   let html = read(join("pages", file));
   const title = html.match(/<!--@title (.+?)-->/)[1];
   html = html
     .replace(/<!--@title .+?-->\n?/, head(title) + "\n" + sprite)
-    .replace(/<!--@side (\w+)( dialer)?-->/, (_, a, d) => side(a, Boolean(d) || a === "dialer"))
+    .replace(/<!--@side (\w+)( dialer)?( admin)?-->/, (_, a, d, ad) => side(a, Boolean(d) || a === "dialer", Boolean(ad)))
     .replace("<!--@demo-->", demo)
     .replaceAll("<!--SPECIMEN-->", read("specimen.html"));
   writeFileSync(join(out, file), html + "\n</body>\n</html>\n");

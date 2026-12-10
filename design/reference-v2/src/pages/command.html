@@ -1,0 +1,146 @@
+<!--@title Command center-->
+<div class="app">
+<!--@side command admin-->
+<main class="main">
+  <header class="topbar">
+    <div class="title"><h1>Command center</h1><span class="sub">December 2026, day 11 of 31</span></div>
+    <div class="spacer"></div>
+    <div class="filters-bar">
+      <span class="sel">Campaign <b>All</b><svg class="i i-s"><use href="#i-caret-down"/></svg></span>
+      <span class="sel">BDE <b>All 6</b><svg class="i i-s"><use href="#i-caret-down"/></svg></span>
+      <span class="sel">Period <b>This month</b><svg class="i i-s"><use href="#i-caret-down"/></svg></span>
+    </div>
+    <a class="icon-btn"><svg class="i"><use href="#i-magnifying-glass"/></svg></a>
+    <a class="icon-btn"><svg class="i"><use href="#i-bell"/></svg><span class="dot"></span></a>
+  </header>
+
+  <div class="page">
+    <!-- 1. Number strip -->
+    <section class="tb" style="grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1.1fr">
+      <div class="c">
+        <div class="lbl">Paid this month</div>
+        <div class="big">$1,840<small>of $6,000 target</small></div>
+        <div class="meter pace"><i class="ledger" style="width:30.7%"></i><b style="left:35.5%"></b></div>
+        <div class="note" style="margin-top:7px">Estimating $1,290, Design $550. Pace mark: day 11</div>
+      </div>
+      <div class="c">
+        <div class="lbl">Won, not paid yet</div>
+        <div class="big">$1,350</div>
+        <div class="note">4 jobs, <span class="t-over">2 past 7 days</span></div>
+      </div>
+      <div class="c">
+        <div class="lbl">Weighted pipeline</div>
+        <div class="big">$5,870</div>
+        <div class="note">21 open jobs</div>
+      </div>
+      <div class="c">
+        <div class="lbl">Plans received</div>
+        <div class="big">9</div>
+        <div class="note">Nov to day 11: 6</div>
+      </div>
+      <div class="c">
+        <div class="lbl">Plans to won</div>
+        <div class="big">44%</div>
+        <div class="note">4 of 9 plans</div>
+      </div>
+      <div class="c flag">
+        <div class="lbl">Follow-ups on time</div>
+        <div class="big">86%</div>
+        <div class="note"><span class="t-over">13 overdue</span> right now</div>
+      </div>
+    </section>
+
+    <div>
+      <!-- 2. This shift by BDE -->
+      <section class="sec">
+        <div class="sec-h"><h2>This shift by BDE</h2><span class="desc">Fri 11 Dec, as of 9:14 PM PKT</span><div class="end"><a class="btn btn-sm btn-line"><svg class="i i-s"><use href="#i-arrow-counter-clockwise"/></svg>Refresh</a></div></div>
+        <table class="t">
+          <thead><tr><th>BDE</th><th class="r">Follow-ups</th><th class="r">Overdue</th><th class="r">Calls</th><th class="r">Connected</th><th class="r">Samples</th><th class="r">Dialer leads</th><th class="r">Last log</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mk"><span class="ini sm">ZA</span>Zainab Ali</span></td><td class="r"><div class="cell-bar"><div class="meter"><i style="width:39%"></i></div>7 / 18</div></td><td class="r t-over">3</td><td class="r">23</td><td class="r">6</td><td class="r">2</td><td class="r">5</td><td class="r">1 min</td></tr>
+            <tr><td><span class="mk"><span class="ini sm">MA</span>Mouzam Ali</span></td><td class="r"><div class="cell-bar"><div class="meter"><i style="width:80%"></i></div>12 / 15</div></td><td class="r">0</td><td class="r">31</td><td class="r">9</td><td class="r">4</td><td class="r">7</td><td class="r">3 min</td></tr>
+            <tr><td><span class="mk"><span class="ini sm">MH</span>Mohammad Hassaan</span></td><td class="r"><div class="cell-bar"><div class="meter"><i style="width:38%"></i></div>6 / 16</div></td><td class="r t-over">4</td><td class="r">15</td><td class="r">3</td><td class="r">1</td><td class="r">2</td><td class="r t-over">44 min</td></tr>
+            <tr><td><span class="mk"><span class="ini sm">MS</span>Mursaleen Saleem</span></td><td class="r"><div class="cell-bar"><div class="meter"><i style="width:53%"></i></div>9 / 17</div></td><td class="r t-over">5</td><td class="r">26</td><td class="r">7</td><td class="r">3</td><td class="r">4</td><td class="r">now</td></tr>
+            <tr><td><span class="mk"><span class="ini sm">BH</span>Bakht Hussain</span></td><td class="r"><div class="cell-bar"><div class="meter"><i style="width:44%"></i></div>4 / 9</div></td><td class="r t-over">1</td><td class="r">19</td><td class="r">4</td><td class="r">1</td><td class="r">6</td><td class="r">6 min</td></tr>
+            <tr><td><span class="mk"><span class="ini sm">MQ</span>Muqeet Ahmed</span></td><td class="r"><div class="cell-bar"><div class="meter"><i style="width:45%"></i></div>5 / 11</div></td><td class="r">0</td><td class="r">22</td><td class="r">5</td><td class="r">2</td><td class="r">3</td><td class="r">2 min</td></tr>
+            <tr class="total"><td>Team</td><td class="r">43 / 86</td><td class="r t-over">13</td><td class="r">136</td><td class="r">34</td><td class="r">13</td><td class="r">27</td><td class="r"></td></tr>
+          </tbody>
+        </table>
+        <p class="foot-note">Daily target per BDE: 20 follow-ups, 40 calls, 5 samples. Click a name to open that BDE's queue.</p>
+      </section>
+
+      <!-- 4. Needs attention -->
+      <section class="sec">
+        <div class="sec-h"><h2>Needs attention</h2><span class="ct">9</span><span class="desc">Each line opens the record.</span></div>
+        <div class="attn six" style="margin-top:12px">
+          <div><div class="ah"><span class="lbl">Payments to check</span><span class="n">1</span></div>
+            <ul><li><span>Lakeview Elementary Addition <span class="faint">Zainab</span></span><span>$300.00 <a class="lnk">Check</a></span></li></ul></div>
+          <div><div class="ah"><span class="lbl">Bid soon, no price</span><span class="n t-over">2</span></div>
+            <ul><li><span>Tenant fit-out, Building C <span class="faint">Zainab</span></span><span>Mon 14 Dec</span></li><li><span>Westfield Townhomes <span class="faint">Mursaleen</span></span><span>Wed 16 Dec</span></li></ul></div>
+          <div><div class="ah"><span class="lbl">Price sent, not chased 3 days</span><span class="n">3</span></div>
+            <ul><li><span>Elm St Retail <span class="faint">Hassaan</span></span><span>3 d</span></li><li><span>Garage ADU plan set <span class="faint">Mouzam</span></span><span>4 d</span></li><li><span>Cafe remodel drawings <span class="faint">Mursaleen</span></span><span>6 d</span></li></ul></div>
+          <div><div class="ah"><span class="lbl">Won, unpaid 7 days or more</span><span class="n">2</span></div>
+            <ul><li><span>Oak Hill Church <span class="faint">Hassaan</span></span><span>$300.00</span></li><li><span>Pier 9 Kiosk <span class="faint">Zainab</span></span><span>$150.00</span></li></ul></div>
+          <div><div class="ah"><span class="lbl">Awaiting project, 10 working days past</span><span class="n">1</span></div>
+            <ul><li><span>Ironwood Framing Co. <span class="faint">Mouzam</span></span><span>12 d</span></li></ul></div>
+          <div class="ok"><div class="ah"><span class="lbl">No next step</span><span class="n">0</span></div></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. Pipeline by BDE by stage -->
+    <section class="sec">
+      <div class="sec-h"><h2>Pipeline by BDE</h2><span class="desc">Where every company and job stands right now. Click a number to list it.</span></div>
+      <table class="t matrix">
+        <thead>
+          <tr class="grp"><th></th><th colspan="4">Leads</th><th colspan="3" class="jobs">Jobs</th><th></th></tr>
+          <tr><th>BDE</th><th class="r"><span class="mk"><i class="sq newlead"></i>New lead</span></th><th class="r"><span class="mk"><i class="sq samples"></i>Samples sent</span></th><th class="r"><span class="mk"><i class="sq asked"></i>Project asked</span></th><th class="r"><span class="mk"><i class="sq awaiting"></i>Awaiting project</span></th><th class="r jobs"><span class="mk"><i class="sq plans2"></i>Plans received</span></th><th class="r"><span class="mk"><i class="sq price"></i>Price sent</span></th><th class="r"><span class="mk"><i class="sq wonw"></i>Won, not paid</span></th><th class="r">Open job value</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="mk"><span class="ini sm">ZA</span>Zainab Ali</span></td><td class="r">4</td><td class="r">38</td><td class="r">12</td><td class="r">6</td><td class="r jobs">3</td><td class="r">4</td><td class="r">2</td><td class="r">$5,380.00</td></tr>
+          <tr><td><span class="mk"><span class="ini sm">MA</span>Mouzam Ali</span></td><td class="r">2</td><td class="r">31</td><td class="r">9</td><td class="r">4</td><td class="r jobs">2</td><td class="r">3</td><td class="r">1</td><td class="r">$4,150.00</td></tr>
+          <tr><td><span class="mk"><span class="ini sm">MH</span>Mohammad Hassaan</span></td><td class="r">3</td><td class="r">27</td><td class="r">7</td><td class="r">2</td><td class="r jobs">1</td><td class="r">2</td><td class="r">1</td><td class="r">$1,930.00</td></tr>
+          <tr><td><span class="mk"><span class="ini sm">MS</span>Mursaleen Saleem</span></td><td class="r">5</td><td class="r">33</td><td class="r">10</td><td class="r">5</td><td class="r jobs">2</td><td class="r">2</td><td class="r zero">0</td><td class="r">$2,400.00</td></tr>
+          <tr><td><span class="mk"><span class="ini sm">BH</span>Bakht Hussain</span></td><td class="r">6</td><td class="r">12</td><td class="r">3</td><td class="r">1</td><td class="r jobs zero">0</td><td class="r">1</td><td class="r zero">0</td><td class="r">$450.00</td></tr>
+          <tr><td><span class="mk"><span class="ini sm">MQ</span>Muqeet Ahmed</span></td><td class="r">3</td><td class="r">9</td><td class="r">2</td><td class="r zero">0</td><td class="r jobs">1</td><td class="r zero">0</td><td class="r zero">0</td><td class="r">$300.00</td></tr>
+          <tr class="total"><td>Team</td><td class="r">23</td><td class="r">150</td><td class="r">43</td><td class="r">18</td><td class="r jobs">9</td><td class="r">12</td><td class="r">4</td><td class="r">$14,610.00</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 5. Closest to close -->
+    <section class="sec">
+      <div class="sec-h"><h2>Closest to close</h2><span class="desc">21 open jobs, ranked by close score</span><div class="end"><a class="btn btn-sm btn-line">All jobs<svg class="i i-s"><use href="#i-arrow-right"/></svg></a></div></div>
+      <table class="t">
+        <thead><tr><th>Job</th><th>Company</th><th>BDE</th><th>Stage</th><th class="r">Value</th><th>Bid due</th><th>Next step</th><th class="r">Last touch</th><th class="r">Close score</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rank">1</span><b>Harbor Point Medical Office</b></td><td class="muted">Ridgeline Drywall &amp; Acoustics</td><td><span class="ini sm">ZA</span></td><td><span class="mk"><i class="sq price"></i>Price sent</span></td><td class="r">$450.00</td><td><span class="t-red">Mon 14 Dec</span></td><td>Call, today 11:30 PM</td><td class="r">2 h</td><td class="r"><div class="cell-bar"><div class="meter"><i style="width:78%"></i></div>78</div></td></tr>
+          <tr><td><span class="rank">2</span><b>Restaurant TI, HVAC design</b></td><td class="muted">Cobalt Mechanical</td><td><span class="ini sm">MA</span></td><td><span class="mk"><i class="sq price"></i>Price sent</span></td><td class="r">$1,250.00</td><td><span class="faint">None</span></td><td>Call, Mon 14 Dec</td><td class="r">1 d</td><td class="r"><div class="cell-bar"><div class="meter"><i style="width:74%"></i></div>74</div></td></tr>
+          <tr><td><span class="rank">3</span><b>Elm St Retail</b></td><td class="muted">Northgate Glazing</td><td><span class="ini sm">MH</span></td><td><span class="mk"><i class="sq price"></i>Price sent</span></td><td class="r">$380.00</td><td>Tue 15 Dec</td><td class="t-over">Email, 1 d overdue</td><td class="r t-over">3 d</td><td class="r"><div class="cell-bar"><div class="meter"><i style="width:69%"></i></div>69</div></td></tr>
+          <tr><td><span class="rank">4</span><b>Westfield Townhomes</b></td><td class="muted">Granite Peak Developers</td><td><span class="ini sm">MS</span></td><td><span class="mk"><i class="sq plans2"></i>Plans received</span></td><td class="r"><span class="faint">est</span> $900.00</td><td>Wed 16 Dec</td><td class="t-red">Give the price, today</td><td class="r">5 h</td><td class="r"><div class="cell-bar"><div class="meter"><i style="width:61%"></i></div>61</div></td></tr>
+          <tr><td><span class="rank">5</span><b>Garage ADU plan set</b></td><td class="muted">Pacific Crest Homes</td><td><span class="ini sm">MA</span></td><td><span class="mk"><i class="sq price"></i>Price sent</span></td><td class="r">$1,800.00</td><td><span class="faint">None</span></td><td>Call, Tue 15 Dec</td><td class="r">4 d</td><td class="r"><div class="cell-bar"><div class="meter"><i style="width:57%"></i></div>57</div></td></tr>
+          <tr><td><span class="rank">6</span><b>Tenant fit-out, Building C</b></td><td class="muted">Lakeshore Interiors</td><td><span class="ini sm">ZA</span></td><td><span class="mk"><i class="sq plans2"></i>Plans received</span></td><td class="r"><span class="faint">est</span> $300.00</td><td>Mon 14 Dec</td><td class="t-red">Give the price, today</td><td class="r">1 d</td><td class="r"><div class="cell-bar"><div class="meter"><i style="width:52%"></i></div>52</div></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 6. Funnel by BDE -->
+    <section class="sec">
+      <div class="sec-h"><h2>Funnel by BDE</h2><span class="desc">December, both campaigns</span><div class="end"><span class="muted" style="font-size:12px">Commission is an estimate. Only admins see it.</span></div></div>
+      <table class="t">
+        <thead><tr><th>BDE</th><th class="r">Samples sent</th><th class="r">Plans received</th><th class="r">Samples to plans</th><th class="r">Price sent</th><th class="r">Won</th><th class="r">Plans to won</th><th class="r">Paid</th><th class="r">Commission est.</th><th class="r">On time</th><th class="r">Overdue</th></tr></thead>
+        <tbody>
+          <tr><td><span class="mk"><span class="ini sm">ZA</span>Zainab Ali</span></td><td class="r">14</td><td class="r">3</td><td class="r">21%</td><td class="r">3</td><td class="r">2</td><td class="r">67%</td><td class="r t-ledger">$1,150.00</td><td class="r">PKR 20,000</td><td class="r">88%</td><td class="r t-over">3</td></tr>
+          <tr><td><span class="mk"><span class="ini sm">MA</span>Mouzam Ali</span></td><td class="r">11</td><td class="r">2</td><td class="r">18%</td><td class="r">2</td><td class="r">1</td><td class="r">50%</td><td class="r t-ledger">$550.00</td><td class="r"><span class="faint">$450 to go</span></td><td class="r">94%</td><td class="r">0</td></tr>
+          <tr><td><span class="mk"><span class="ini sm">MH</span>Mohammad Hassaan</span></td><td class="r">6</td><td class="r">1</td><td class="r">17%</td><td class="r">1</td><td class="r zero">0</td><td class="r">0%</td><td class="r zero">$0.00</td><td class="r"><span class="faint">$1,000 to go</span></td><td class="r t-over">71%</td><td class="r t-over">4</td></tr>
+          <tr><td><span class="mk"><span class="ini sm">MS</span>Mursaleen Saleem</span></td><td class="r">9</td><td class="r">2</td><td class="r">22%</td><td class="r">2</td><td class="r">1</td><td class="r">50%</td><td class="r t-ledger">$140.00</td><td class="r"><span class="faint">$860 to go</span></td><td class="r">83%</td><td class="r t-over">5</td></tr>
+          <tr><td><span class="mk"><span class="ini sm">BH</span>Bakht Hussain</span></td><td class="r">5</td><td class="r zero">0</td><td class="r">0%</td><td class="r zero">0</td><td class="r zero">0</td><td class="r"><span class="faint">None yet</span></td><td class="r zero">$0.00</td><td class="r"><span class="faint">$1,000 to go</span></td><td class="r">90%</td><td class="r t-over">1</td></tr>
+          <tr><td><span class="mk"><span class="ini sm">MQ</span>Muqeet Ahmed</span></td><td class="r">4</td><td class="r">1</td><td class="r">25%</td><td class="r zero">0</td><td class="r zero">0</td><td class="r">0%</td><td class="r zero">$0.00</td><td class="r"><span class="faint">$1,000 to go</span></td><td class="r">96%</td><td class="r">0</td></tr>
+          <tr class="total"><td>Team</td><td class="r">49</td><td class="r">9</td><td class="r">18%</td><td class="r">8</td><td class="r">4</td><td class="r">44%</td><td class="r">$1,840.00</td><td class="r">PKR 20,000</td><td class="r">86%</td><td class="r t-over">13</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+</div>
+<!--@demo-->

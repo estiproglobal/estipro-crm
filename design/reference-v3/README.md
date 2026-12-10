@@ -9,6 +9,11 @@ The approved Stage 6A screens (`../reference-v2/`) restyled in a clean, light, H
 | `today.html` | Today v2 |
 | `dialer.html` | Dialer mode (Stage 6D, approved 2 Dec, decision 63); screenshots `design/qa/design-v3/dialer-1440.png` and `dialer-480.png` |
 | `today-dialer.html` | Today with the "Dialer leads to sort" block and without Start focus mode |
+| `command.html` | Stage 7A (decision 91): the admin home. Number strip, This shift by BDE, Needs attention, Pipeline by BDE, Closest to close, Funnel by BDE |
+| `settings.html` | Stage 7A: Settings with Users, the edit panel, the deactivation hand-over and Targets |
+| `record-redline.html` | Stage 7A: a company page as the admin sees it, with a new redline, an open one and a resolved one. The page around the redlines is the older record mockup |
+
+The three Stage 7A pages use the admin sidebar (`<!--@side command admin-->` in the page source) and all their numbers are made up.
 
 How it is made: the same page sources as v2, plus `css/clean.css` on top. Rebuild with `node design/reference-v2/build.mjs --clean`; screenshots with `node design/reference-v2/shots.mjs --clean` (saved to `design/qa/design-v3/`).
 

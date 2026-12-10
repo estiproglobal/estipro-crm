@@ -1,0 +1,215 @@
+<!--@title Company record with redlines-->
+<div class="app">
+<!--@side companies admin-->
+<main class="main">
+  <header class="topbar">
+    <div class="crumb">Companies &nbsp;/&nbsp; <b>Summit Electrical Contractors</b></div>
+    <div class="spacer"></div>
+    <div class="search"><svg class="i"><use href="#i-magnifying-glass"/></svg><span class="ph">Search or jump to</span><span class="kbd">Ctrl K</span></div>
+    <a class="icon-btn"><svg class="i"><use href="#i-bell"/></svg><span class="dot"></span></a>
+  </header>
+
+  <div class="page">
+    <div class="rec-head">
+      <div>
+        <h1>Summit Electrical Contractors</h1>
+        <div class="meta"><span class="ref">EP-0157</span><span>Electrical subcontractor</span><span>Charlotte, NC</span><span class="mono">summitelectric.example</span></div>
+      </div>
+      <div class="acts">
+        <a class="btn btn-redline"><svg class="i"><use href="#i-chat-circle"/></svg>Add redline <span class="kbd">R</span></a>
+        <a class="btn btn-line"><svg class="i"><use href="#i-envelope-simple"/></svg>Email <span class="kbd">E</span></a>
+        <a class="btn btn-line"><svg class="i"><use href="#i-file-text"/></svg>Record plans <span class="kbd">D</span></a>
+        <a class="btn btn-primary"><svg class="i"><use href="#i-phone"/></svg>Log call <span class="kbd">L</span></a>
+        <a class="icon-btn" title="More: nurture, not a fit, do not contact, reassign"><svg class="i"><use href="#i-dots-three"/></svg></a>
+      </div>
+    </div>
+
+    <section class="tb" style="grid-template-columns: 1.1fr 1.15fr 0.85fr 1.15fr 1.45fr 1fr 1.1fr">
+      <div class="c"><div class="lbl">Owner</div><div class="v"><span class="ini sm">ZA</span>Zainab Ali</div></div>
+      <div class="c"><div class="lbl">Stage</div><div class="v"><span class="mk"><i class="sq asked"></i>Project asked</span></div></div>
+      <div class="c"><div class="lbl">Temperature</div><div class="v"><span class="mk"><i class="sq warm"></i>Warm</span></div></div>
+      <div class="c"><div class="lbl">Their time</div><div class="v"><span class="mono">11:14 AM ET</span><span class="muted">open</span></div></div>
+      <div class="c flag"><div class="lbl">Next step</div><div class="v"><svg class="i i-s"><use href="#i-phone"/></svg>Call today, <span class="mono">9:30 PM</span></div></div>
+      <div class="c"><div class="lbl">Last touch</div><div class="v">6 days ago</div></div>
+      <div class="c"><div class="lbl">Paid to date</div><div class="v"><span class="mono">$0.00</span><span class="muted">no jobs yet</span></div></div>
+    </section>
+
+    <!-- Stage ladder: the progress line is now the stage control -->
+    <section class="ladder-wrap" aria-label="Stage ladder">
+      <div class="ladder-groups"><span style="grid-column: 1 / 5">Next job, on the company</span><span style="grid-column: 5 / 10">The job, on the deal</span></div>
+      <div class="ladder">
+        <div class="rung"><i></i><span class="gap">same day</span><div class="k"><b>New lead</b><span>Mon 16 Nov</span></div></div>
+        <div class="rung"><i></i><span class="gap">8 days</span><div class="k"><b>Samples sent</b><span>Mon 16 Nov</span></div></div>
+        <div class="rung cur"><i></i><span class="gap">6 days so far</span><div class="k"><b>Project asked</b><span>Tue 24 Nov</span></div></div>
+        <div class="rung next"><i></i><div class="k"><span class="move">Mark awaiting <span class="kbd">M</span></span><span>Awaiting project</span></div></div>
+        <div class="rung fut"><i></i><div class="k"><b>Plans received</b><span>file sent</span></div></div>
+        <div class="rung fut"><i></i><div class="k"><b>Price sent</b><span>price given</span></div></div>
+        <div class="rung fut"><i></i><div class="k"><b>Won</b><span>closed</span></div></div>
+        <div class="rung fut"><i></i><div class="k"><b>Delivered</b><span>preview out</span></div></div>
+        <div class="rung fut last"><i></i><div class="k"><b>Paid</b><span>checked</span></div></div>
+      </div>
+    </section>
+
+    <div class="rec">
+      <!-- Left -->
+      <div>
+        <section class="sec" style="margin-top:6px">
+          <div class="sec-h"><h2>People</h2><span class="ct">1</span><div class="end"><a class="btn btn-sm"><svg class="i i-s"><use href="#i-plus"/></svg>Add</a><span class="collapse"><svg class="i i-s" style="transform:rotate(180deg)"><use href="#i-caret-right"/></svg>Hide</span></div></div>
+          <div class="person">
+            <div class="n"><b>Priya Natarajan</b><span class="dm">DM</span></div>
+            <div class="role">Estimating lead</div>
+            <div class="ln"><svg class="i i-s"><use href="#i-phone"/></svg>(704) 555-0163</div>
+            <div class="ln"><svg class="i i-s"><use href="#i-envelope-simple"/></svg>priya@summitelectric.example</div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <div class="sec-h"><h2>Discovery</h2><div class="end"><span class="muted" style="font-size:12px">From the call script</span></div></div>
+          <dl class="kv"><dt>Bidding</dt><dd>6 to 8 bids a month</dd></dl>
+          <dl class="kv"><dt>Estimating</dt><dd>Priya and one helper</dd></dl>
+          <dl class="kv"><dt>Deadline crunch</dt><dd>Turns down jobs in December</dd></dl>
+          <dl class="kv"><dt>Objection</dt><dd>Already outsourcing <span class="faint">(handled)</span></dd></dl>
+          <dl class="kv"><dt>Pain point</dt><dd><span class="add"><svg class="i i-s"><use href="#i-plus"/></svg>Add</span></dd></dl>
+        </section>
+
+        <section class="sec">
+          <div class="sec-h"><h2>Company</h2></div>
+          <dl class="kv"><dt>Type</dt><dd>Subcontractor</dd></dl>
+          <dl class="kv"><dt>Trades</dt><dd><div class="chips"><span class="tag plain">Electrical</span></div></dd></dl>
+          <dl class="kv"><dt>Campaigns</dt><dd>Estimating</dd></dl>
+          <dl class="kv"><dt>Main phone</dt><dd class="mono">(704) 555-0100</dd></dl>
+          <dl class="kv"><dt>Added</dt><dd>Mon 16 Nov by Zainab</dd></dl>
+        </section>
+      </div>
+
+      <!-- Middle: composer v2 and timeline -->
+      <div>
+        <div class="composer">
+          <div class="cmp-tabs">
+            <a class="on"><svg class="i"><use href="#i-phone"/></svg>Call</a>
+            <a><svg class="i"><use href="#i-envelope-simple"/></svg>Email</a>
+            <a><svg class="i"><use href="#i-chat-text"/></svg>Text</a>
+            <a><svg class="i"><use href="#i-note-pencil"/></svg>Note</a>
+            <a><svg class="i"><use href="#i-paperclip"/></svg>Samples</a>
+            <div class="end"><b style="color:var(--ink);font-weight:500">Priya Natarajan</b><svg class="i i-s"><use href="#i-caret-down"/></svg></div>
+          </div>
+
+          <div class="zone">
+            <div class="zone-h"><span class="lbl">What happened</span></div>
+            <div class="outs">
+              <span class="out on"><span class="kbd">1</span>Connected</span>
+              <span class="out"><span class="kbd">2</span>Gatekeeper</span>
+              <span class="out"><span class="kbd">3</span>Voicemail</span>
+              <span class="out"><span class="kbd">4</span>No answer</span>
+              <span class="out"><span class="kbd">5</span>Call back</span>
+              <span class="out"><span class="kbd">6</span>Not interested</span>
+              <span class="out"><span class="kbd">7</span>Wrong number</span>
+            </div>
+            <div class="ta">Fire Station 12 remodel bids mid December. She will send the electrical set once addendum 1 is out, likely Monday.</div>
+          </div>
+
+          <div class="zone">
+            <div class="zone-h"><span class="lbl">What next</span><span class="end">Shown because the call connected</span></div>
+            <div class="stage-row">
+              <span class="lbl">Stage</span>
+              <div class="seg">
+                <span class="opt">Stay at Project asked</span>
+                <span class="opt on"><i class="sq awaiting"></i>Awaiting project</span>
+              </div>
+              <span class="lbl">Job</span>
+              <div class="seg">
+                <span class="fld grow"><span>Fire Station 12 remodel</span></span>
+                <span class="fld"><span class="faint">Expected</span>Mon 7 Dec</span>
+              </div>
+              <div class="hint"><span class="kbd">Tab</span> to accept <span class="kbd">Esc</span> to skip</div>
+            </div>
+            <div class="next-grid">
+              <span class="lbl">Next step</span>
+              <div class="next-line">
+                <span class="fld"><svg class="i i-s"><use href="#i-phone"/></svg>Call<svg class="i i-s"><use href="#i-caret-down"/></svg></span>
+                <span class="fld">Tue 8 Dec<small>cadence</small></span>
+                <span class="fld">10:00 PM PKT<small>11:00 AM ET</small></span>
+              </div>
+              <span class="lbl">Purpose</span>
+              <span class="fld grow"><span>Ask if the Fire Station 12 plans are out</span></span>
+              <span></span>
+              <div class="sugg" style="margin-top:0">
+                <span class="opt">Tomorrow</span>
+                <span class="opt">Mon 7 Dec</span>
+                <span class="opt"><svg class="i i-s"><use href="#i-calendar-blank"/></svg>Pick</span>
+                <span>or type <span class="mono">thu</span>, <span class="mono">+3</span>, <span class="mono">mon 9pm</span></span>
+              </div>
+            </div>
+            <div class="cmp-foot">
+              <a class="btn btn-primary">Log, move and schedule <span class="kbd">Ctrl Enter</span></a>
+              <a class="btn btn-line">Structure my notes</a>
+              <span class="hint" style="margin-left:auto">Cadence, step 1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="redline-new">
+          <div class="h"><b>NEW REDLINE</b><span>Zainab gets a notice. It stays pinned on this page until she marks it resolved.</span></div>
+          <div class="ta">Good call. She bids 6 to 8 a month, so ask for the very next one this week, not "sometime". Offer the first job on pay after preview.</div>
+          <div class="f"><a class="btn btn-primary btn-sm">Post redline <span class="kbd">Ctrl Enter</span></a><a class="btn btn-line btn-sm">Cancel</a><span class="seg" style="margin-left:auto"><span class="opt on">On the company</span><span class="opt">On a job</span></span></div>
+        </div>
+
+        <div class="tl-day"><span class="lbl">Tue 24 Nov</span></div>
+        <div class="redline">
+          <div class="h"><b>REDLINE</b><span>Ali Cheema, 10:05 PM</span><a class="lnk" style="margin-left:auto">Mark resolved</a></div>
+          <p>Samples went out 8 days ago and this was the first connected call. Call within 2 days of samples next time.</p>
+        </div>
+        <div class="ev">
+          <span class="ic sys"><svg class="i i-s"><use href="#i-arrow-right"/></svg></span>
+          <div><div class="h"><span class="muted">Stage moved to</span> <b>Project asked</b> <span class="muted">· Zainab</span></div></div>
+          <div class="when">9:41 PM</div>
+        </div>
+        <div class="ev">
+          <span class="ic"><svg class="i i-s"><use href="#i-phone"/></svg></span>
+          <div><div class="h"><b>Call, connected</b> <span class="muted">9 min · Zainab</span></div><p>Priya does the estimating with one helper. Bids 6 to 8 a month. Asked her to send the next electrical job.</p></div>
+          <div class="when">9:40 PM<span>11:40 AM ET</span></div>
+        </div>
+
+        <div class="tl-day"><span class="lbl">Fri 20 Nov</span></div>
+        <div class="redline done">
+          <div class="h"><b>REDLINE</b><span>Ali Cheema, 8:12 PM</span><span class="res"><svg class="i i-s"><use href="#i-check"/></svg>Resolved by Zainab, Mon 23 Nov</span></div>
+          <p>Add the estimator as a second contact. Priya is the owner and will not open the samples herself.</p>
+        </div>
+        <div class="ev">
+          <span class="ic"><svg class="i i-s"><use href="#i-envelope-simple"/></svg></span>
+          <div><div class="h"><b>Email sent</b> <span class="muted">Zainab · logged by BCC</span></div><p>Did the samples come through? Is there a job on your desk right now that we could price for you?</p></div>
+          <div class="when">8:55 PM<span>10:55 AM ET</span></div>
+        </div>
+
+        <div class="tl-day"><span class="lbl">Mon 16 Nov</span></div>
+        <div class="ev">
+          <span class="ic sys"><svg class="i i-s"><use href="#i-paperclip"/></svg></span>
+          <div><div class="h"><b>Samples sent</b> <span class="muted">· Electrical set, 2 files</span></div></div>
+          <div class="when">8:31 PM</div>
+        </div>
+      </div>
+
+      <!-- Right -->
+      <div>
+        <section class="sec" style="margin-top:6px">
+          <div class="sec-h"><h2>Jobs</h2><span class="ct">0</span><div class="end"><a class="btn btn-sm"><svg class="i i-s"><use href="#i-plus"/></svg>Record plans</a></div></div>
+          <p class="muted" style="padding:12px 0;border-bottom:1px solid var(--rule)">No job yet. When Priya sends drawings, record the plans here.</p>
+        </section>
+
+        <section class="sec">
+          <div class="sec-h"><h2>Cadence</h2><div class="end"><span class="muted" style="font-size:12px">Project asked</span></div></div>
+          <div class="li"><div><b class="muted" style="font-weight:400"><span class="mk"><svg class="i i-s t-ledger"><use href="#i-check"/></svg>Moved, Tue 24 Nov</span></b></div><span class="mono muted r">Tue 24 Nov</span></div>
+          <div class="li"><div><b><span class="mk"><i class="sq hot"></i>Call</span></b></div><span class="mono t-red r">Today</span></div>
+          <div class="li"><div><b class="faint" style="font-weight:400"><span class="mk"><i class="sq cold"></i>Email</span></b></div><span class="mono faint r">Mon 7 Dec</span></div>
+        </section>
+
+        <section class="sec">
+          <div class="sec-h"><h2>Samples sent</h2></div>
+          <div class="li"><div><b>Electrical</b><span>2 files, PDF and Excel</span></div><span class="mono muted r">Mon 16 Nov</span></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+<!--@demo-->

@@ -382,7 +382,6 @@ export function ShiftRail({
         {[
           ["Paid and checked", d.month.checked],
           ["Paid, check pending", d.month.pending],
-          ["Counts toward the line", d.month.checked],
           ["Won, unpaid balance", d.outstanding],
         ].map(([k, v]) => (
           <div className="ledgerLine" key={k}>
@@ -390,41 +389,7 @@ export function ShiftRail({
             <b>${usd(Number(v))}</b>
           </div>
         ))}
-        {d.rules.map((r) => {
-          const next =
-            r.paid < r.threshold_usd
-              ? r.threshold_usd
-              : r.threshold_usd +
-                (Math.floor((r.paid - r.threshold_usd) / r.step_usd) + 1) *
-                  r.step_usd;
-          const max = Math.max(next, r.threshold_usd + 2 * r.step_usd);
-          return (
-            <div className="commissionLine" key={r.campaign ?? "combined"}>
-              <small>
-                {r.campaign ? words(r.campaign) + " / " : ""}Commission line
-              </small>
-              <div className="statMeter">
-                <i
-                  style={{ width: Math.min(100, (r.paid / max) * 100) + "%" }}
-                />
-              </div>
-              <div className="moneyTicks">
-                {[0, r.threshold_usd, r.threshold_usd + r.step_usd, max]
-                  .filter((v, i, a) => a.indexOf(v) === i)
-                  .map((v) => (
-                    <span key={v} style={{ left: (v / max) * 100 + "%" }}>
-                      ${Number(v).toLocaleString("en-US")}
-                    </span>
-                  ))}
-              </div>
-              <p>${usd(next - r.paid)} to the next step</p>
-            </div>
-          );
-        })}
-        <p>
-          Estimated commission{" "}
-          <b>PKR {Number(d.month.estimated_pkr).toLocaleString("en-US")}</b>
-        </p>
+        {/* Decision 94: BDEs do not see the commission line or the estimate. It shows in the admin portal. */}
       </section>
       {(need || tag) && (
         <Modal

@@ -1,0 +1,116 @@
+<!--@title Settings-->
+<div class="app">
+<!--@side settings admin-->
+<main class="main">
+  <header class="topbar">
+    <div class="title"><h1>Settings</h1><span class="sub">Only admins see this page</span></div>
+    <div class="spacer"></div>
+    <a class="icon-btn"><svg class="i"><use href="#i-magnifying-glass"/></svg></a>
+    <a class="icon-btn"><svg class="i"><use href="#i-bell"/></svg><span class="dot"></span></a>
+  </header>
+
+  <div class="page set">
+    <nav class="set-nav">
+      <span class="lbl">People</span>
+      <a class="on">Users<span class="ct">8</span></a>
+      <span class="lbl">Sales playbook</span>
+      <a>Templates and call scripts</a>
+      <a>Follow-up timings</a>
+      <a>Sample sets</a>
+      <a>Lists</a>
+      <span class="lbl">Numbers</span>
+      <a>Targets</a>
+      <a>Commission</a>
+      <a>Stage percentages</a>
+      <span class="lbl">Data</span>
+      <a>Export</a>
+      <a>Audit log</a>
+      <a>Backups</a>
+      <span class="lbl">You</span>
+      <a>My account</a>
+    </nav>
+
+    <div class="set-main">
+      <!-- Users -->
+      <div class="sec-h" style="margin-top:0"><h2>Users</h2><span class="ct">8</span><span class="desc">Only company email addresses can sign in.</span><div class="end"><a class="btn btn-primary"><svg class="i"><use href="#i-user-plus"/></svg>Invite a person</a></div></div>
+      <table class="t">
+        <thead><tr><th>Name</th><th>Calling name</th><th>Email</th><th>Portal</th><th>Campaigns</th><th class="r">Companies</th><th class="r">Last sign-in</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="mk"><span class="ini sm">AC</span><b>Ali Cheema</b></span></td><td class="muted">Ali Cheema</td><td>alizc@</td><td><span class="tag admin">Admin</span></td><td class="muted">All</td><td class="r zero">0</td><td class="r">now</td><td class="r"><a class="lnk">Edit</a></td></tr>
+          <tr><td><span class="mk"><span class="ini sm">ZA</span><b>Zainab Ali</b></span></td><td>Donna Parker</td><td>donna@</td><td><span class="tag plain">BDE</span></td><td class="muted">Estimating, Design</td><td class="r">65</td><td class="r">2 min</td><td class="r"><a class="lnk">Edit</a></td></tr>
+          <tr><td><span class="mk"><span class="ini sm">MA</span><b>Mouzam Ali</b></span></td><td>Trevor Elliot</td><td>trevor@</td><td><span class="tag plain">BDE</span></td><td class="muted">Estimating, Design</td><td class="r">52</td><td class="r">5 min</td><td class="r"><a class="lnk">Edit</a></td></tr>
+          <tr><td><span class="mk"><span class="ini sm">MH</span><b>Mohammad Hassaan</b></span></td><td>John Davis</td><td>john@</td><td><span class="tag plain">BDE</span></td><td class="muted">Estimating, Design</td><td class="r">43</td><td class="r">44 min</td><td class="r"><a class="lnk">Edit</a></td></tr>
+          <tr><td><span class="mk"><span class="ini sm">MS</span><b>Mursaleen Saleem</b></span></td><td>Conway Garcia</td><td>conway@</td><td><span class="tag plain">BDE</span></td><td class="muted">Estimating, Design</td><td class="r">57</td><td class="r">now</td><td class="r"><a class="lnk">Edit</a></td></tr>
+          <tr><td><span class="mk"><span class="ini sm">BH</span><b>Bakht Hussain</b></span></td><td>Jalen</td><td>jalen@</td><td><span class="tag plain">BDE</span></td><td class="muted">Estimating, Design</td><td class="r">23</td><td class="r">6 min</td><td class="r"><a class="lnk">Edit</a></td></tr>
+          <tr><td><span class="mk"><span class="ini sm">MQ</span><b>Muqeet Ahmed</b></span></td><td>Leo</td><td>leo@</td><td><span class="tag plain">BDE</span></td><td class="muted">Estimating, Design</td><td class="r">15</td><td class="r">2 min</td><td class="r"><a class="lnk">Edit</a></td></tr>
+          <tr class="is-open"><td><span class="mk"><span class="ini sm">SP</span><b>Sample Person</b></span></td><td>Chris Nolan</td><td>chris@</td><td><span class="tag plain">BDE</span></td><td class="muted">Estimating</td><td class="r">14</td><td class="r">9 d</td><td class="r"><a class="lnk">Edit</a></td></tr>
+        </tbody>
+      </table>
+
+      <div class="set-two">
+        <!-- Edit a user -->
+        <section class="panel">
+          <div class="panel-h"><h3>Sample Person</h3><span class="muted">chris@estiproglobal.com</span></div>
+          <div class="form">
+            <label><span class="lbl">Full name</span><span class="fld grow"><span>Sample Person</span></span></label>
+            <label><span class="lbl">Calling name</span><span class="fld grow"><span>Chris Nolan</span></span><small>The name clients see in emails and calls.</small></label>
+            <label><span class="lbl">Portal</span><span class="seg"><span class="opt on">BDE</span><span class="opt">Admin</span></span><small>An admin sees every BDE, the numbers, commission and these settings.</small></label>
+            <label><span class="lbl">Campaigns</span><span class="seg"><span class="opt on"><svg class="i i-s"><use href="#i-check"/></svg>Estimating</span><span class="opt">Design</span></span></label>
+          </div>
+          <div class="panel-f">
+            <a class="btn btn-primary">Save</a>
+            <a class="btn btn-line">Send a sign-in link</a>
+            <a class="btn btn-line danger" style="margin-left:auto">Deactivate</a>
+          </div>
+        </section>
+
+        <!-- Deactivation hand-over -->
+        <section class="panel warn">
+          <div class="panel-h"><h3>Deactivate Sample Person</h3><span class="muted">Step 2 of 2: hand over the work</span></div>
+          <p class="lead">They are signed out at once and cannot sign in again. Their past calls and notes keep their name.</p>
+          <table class="ledger">
+            <tr><td>Companies</td><td class="r">14</td></tr>
+            <tr><td>Open jobs</td><td class="r">3</td></tr>
+            <tr><td>Open follow-ups</td><td class="r">17</td></tr>
+          </table>
+          <div class="form" style="margin-top:12px">
+            <label><span class="lbl">Who takes them</span>
+              <span class="seg"><span class="opt">One person</span><span class="opt on">Split evenly</span></span></label>
+            <label><span class="lbl">Between</span>
+              <span class="seg"><span class="opt on"><svg class="i i-s"><use href="#i-check"/></svg>Zainab</span><span class="opt on"><svg class="i i-s"><use href="#i-check"/></svg>Mouzam</span><span class="opt">Hassaan</span><span class="opt">Mursaleen</span><span class="opt">Bakht</span><span class="opt">Muqeet</span></span></label>
+          </div>
+          <div class="preview"><span class="mk"><span class="ini sm">ZA</span>Zainab gets 7 companies, 2 jobs</span><span class="mk"><span class="ini sm">MA</span>Mouzam gets 7 companies, 1 job</span><span class="muted">Every follow-up moves with its company. Nothing is left without a next step.</span></div>
+          <div class="panel-f">
+            <a class="btn btn-primary">Deactivate and hand over</a>
+            <a class="btn btn-line">Cancel</a>
+          </div>
+        </section>
+      </div>
+
+      <!-- Targets -->
+      <div class="sec-h"><h2>Targets</h2><span class="desc">What "on track" means on the Command center and on each BDE's Today.</span></div>
+      <div class="set-two">
+        <section class="panel">
+          <div class="panel-h"><h3>Each day, per BDE</h3></div>
+          <div class="form three">
+            <label><span class="lbl">Follow-ups</span><span class="fld grow"><span>20</span></span></label>
+            <label><span class="lbl">Calls</span><span class="fld grow"><span>40</span></span></label>
+            <label><span class="lbl">Samples sent</span><span class="fld grow"><span>5</span></span></label>
+          </div>
+          <div class="panel-f"><a class="btn btn-line">Save</a><span class="muted" style="font-size:12px">Starting numbers. Change them at any time.</span></div>
+        </section>
+        <section class="panel">
+          <div class="panel-h"><h3>December 2026, money paid</h3></div>
+          <div class="form three">
+            <label><span class="lbl">Estimating</span><span class="fld grow"><span class="ph">$ not set</span></span></label>
+            <label><span class="lbl">Design</span><span class="fld grow"><span class="ph">$ not set</span></span></label>
+            <label><span class="lbl">Team total</span><span class="fld grow"><span class="ph">No target set</span></span></label>
+          </div>
+          <div class="panel-f"><a class="btn btn-line">Save</a><a class="lnk">Set a target for one BDE</a></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+<!--@demo-->

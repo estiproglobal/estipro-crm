@@ -53,7 +53,7 @@ Reference: `design/reference/today.html` and screenshots.
 4. **Right rail:**
    - **Bids due soon:** deals with a bid due in the next 7 days, with stage and days left; "No price yet" in red when the stage is still Plans received.
    - **Calls to tag:** calls captured from MightyCall that need an outcome; unmatched numbers can be filed to a company.
-   - **Your month:** a small ledger: paid and checked, paid with check pending, total counting toward the commission line (double rule), won but not paid yet; then the commission line as a scale ($0, $1,000, $1,500, $2,000) with the estimate and "$X to go" to the next step.
+   - **Your month:** a small ledger: paid and checked, paid with check pending, total counting toward the commission line (double rule), won but not paid yet; then the commission line as a scale ($0, $1,000, $1,500, $2,000) with the estimate and "$X to go" to the next step. **Decision 94: BDEs do not see the commission line or the estimate for now; the ledger lines stay.**
    - **Needs a next step** appears at the top of the rail when any of the BDE's records lacks one (should only happen after import).
    - **Dialer leads to sort** (decision 54): the count of the BDE's open dialer leads and the oldest age. When any is `dialer_reminder_days` (default 2) shift days old, the block moves to the top of the rail in amber.
 5. Below 1360 px wide, the right rail moves under the queue.
@@ -155,7 +155,7 @@ One list of things that need the user: @mentions and redlines, inbound website l
 
 ## 8. Manager: Command center
 
-Reference: `design/reference/command.html`.
+Reference: `design/reference/command.html` (old look); the clean-look mockup is `design/reference-v3/command.html`. **Release 2 builds the parts listed in `docs/PLAN-7.md` section 2 (decisions 91 to 95): there is one admin portal, no separate manager portal (decision 92).**
 
 Filters at the top: campaign (All, Estimating, Design), BDE (all or one), period (this month, last month, this quarter, custom).
 
