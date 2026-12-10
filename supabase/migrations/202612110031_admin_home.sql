@@ -1,6 +1,7 @@
 -- Stage 7B (PLAN-7): the admin home. One call returns every block of the Command center, in the
 -- same way as Today (decision 64). Managers and admins only. Filters: campaign, BDE and period.
--- The formulas are DATA-MODEL section 8. Month and quarter are calendar ones in PKT.
+-- The formulas are DATA-MODEL section 8. Month and quarter are calendar ones in PKT; a custom period
+-- takes its own two dates. "flags" raises the five lines shown for each Needs attention list.
 create function admin_home(p jsonb default '{}') returns jsonb
 language plpgsql stable security definer set search_path = pg_catalog, public as $$
 declare
@@ -16,11 +17,15 @@ begin
   if not crm_private.is_manager() then raise exception 'Only an admin can do this'; end if;
   if period = 'last_month' then d1 = (date_trunc('month', pkt) - interval '1 month')::date; d2 = date_trunc('month', pkt)::date;
   elsif period = 'quarter' then d1 = date_trunc('quarter', pkt)::date; d2 = (d1 + interval '3 months')::date;
+  elsif period = 'custom' then
+    d1 = nullif(p->>'from', '')::date; d2 = nullif(p->>'to', '')::date + 1;
+    if d1 is null or d2 is null or d2 <= d1 then raise exception 'Pick a start date and an end date'; end if;
+    if d2 - d1 > 366 then raise exception 'Pick a period of one year or less'; end if;
   else period = 'month'; d1 = date_trunc('month', pkt)::date; d2 = (d1 + interval '1 month')::date;
   end if;
   -- The same stretch one period earlier, up to the same day, for "last period to this day".
-  prev1 = (d1 - (case when period = 'quarter' then interval '3 months' else interval '1 month' end))::date;
-  prev2 = least(prev1 + (least(pkt + 1, d2) - d1), d1);
+  prev1 = case when period = 'custom' then d1 - (d2 - d1) else (d1 - (case when period = 'quarter' then interval '3 months' else interval '1 month' end))::date end;
+  prev2 = greatest(prev1, least(prev1 + (least(pkt + 1, d2) - d1), d1));
   select values_json into cfg from settings;
 
   with reps as (
@@ -174,7 +179,7 @@ begin
       'paid_estimating', (select coalesce(sum(amount), 0) from paid where campaign = 'estimating'),
       'paid_design', (select coalesce(sum(amount), 0) from paid where campaign = 'design'),
       -- No monthly target exists until Settings is built (decision 93).
-      'target', case when period <> 'quarter' and rep is null and camp is null then (cfg->>'monthly_target')::numeric end,
+      'target', case when period in ('month', 'last_month') and rep is null and camp is null then (cfg->>'monthly_target')::numeric end,
       'unpaid', (select coalesce(sum(owed), 0) from unpaid),
       'unpaid_jobs', (select count(*) from unpaid),
       'unpaid_late', (select count(*) from unpaid where moment - won_at >= interval '7 days'),
@@ -192,7 +197,7 @@ begin
     'commission_rule', (select to_jsonb(r) from (select mode, threshold_usd from commission_rules where effective_from < d2 order by effective_from desc, campaign nulls first limit 1) r),
     'attention', coalesce((select jsonb_object_agg(g.kind, g.body) from (
       select kind, jsonb_build_object('count', count(*),
-        'rows', coalesce(jsonb_agg(to_jsonb(a) - 'kind' - 'sort_at' order by a.sort_at nulls last, a.name) filter (where a.place <= 5), '[]')) body
+        'rows', coalesce(jsonb_agg(to_jsonb(a) - 'kind' - 'sort_at' order by a.sort_at nulls last, a.name) filter (where a.place <= coalesce((p->>'flags')::int, 5)), '[]')) body
       from (select *, row_number() over (partition by kind order by sort_at nulls last, name) place from attn) a group by kind) g), '{}'),
     'closest', coalesce((select jsonb_agg(to_jsonb(c) order by c.score desc, c.bid_due_date nulls last, c.name) from closest c), '[]')
   ) into result;

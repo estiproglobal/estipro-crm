@@ -293,6 +293,8 @@ Derived from won amount and payments: `awaiting` (none paid), `partly_paid`, `pa
 
 **Redlines (migration 32, decision 99).** `redline_action(p)`: `post` (admins only; `company`, optional `deal`, `body`) adds a row to `comments` and a notice to the owner; `resolve` (`id`; the record's owner or an admin) sets `resolved_at` and `resolved_by`. `mentions` stays unused.
 
+**Lists behind the admin home (migration 33, decision 100).** `admin_list(p)` takes the same filters as `admin_home` plus `kind` (and `stage` for leads) and returns up to 500 records. `admin_home` also takes `period: custom` with `from` and `to`. A trigger on `payments` sends every admin a `payment_reported` notice.
+
 ## 5. The follow-up rule (the reason this CRM exists)
 
 These invariants must hold. Enforce them in the database (constraints, triggers) and in the server actions, and check them with a nightly repair job.

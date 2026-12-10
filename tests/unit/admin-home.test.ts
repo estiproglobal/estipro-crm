@@ -145,4 +145,78 @@ describe("Admin home", () => {
       // Every active record in the demo has its next step.
       expect(a.no_next_step).toBeUndefined();
     }));
+  it("opens a list behind every number, and each list is as long as its number", () =>
+    isolated(async () => {
+      await winAndCheck();
+      await db.exec("reset role");
+      await db.exec(
+        "insert into activities(company_id,user_id,type,outcome,direction,occurred_at,source) values(" +
+          uid(5) + "," + uid(1) + ",'call','connected','outbound',now(),'manual')",
+      );
+      await as(3);
+      const list = async (p: Record<string, unknown>) =>
+        (await db.query<{ l: Row[] }>("select admin_list('" + JSON.stringify(p) + "') l")).rows[0].l;
+      const h = await home();
+      // The strip: the whole team.
+      expect(await list({ kind: "unpaid" })).toHaveLength(Number(h.strip.unpaid_jobs));
+      expect(await list({ kind: "open_jobs" })).toHaveLength(Number(h.strip.open_jobs));
+      expect(await list({ kind: "plans" })).toHaveLength(Number(h.strip.plans));
+      expect(await list({ kind: "won" })).toHaveLength(Number(h.strip.won));
+      expect(await list({ kind: "overdue" })).toHaveLength(Number(h.strip.overdue));
+      const owed = await list({ kind: "unpaid" });
+      expect(owed[0]).toMatchObject({ company_id: key(5), owner: "Demo Rep" });
+      expect(Number(owed[0].amount)).toBe(450);
+      // Every row of the three tables, for each BDE.
+      for (const n of [1, 2]) {
+        const rep = key(n);
+        const s = row(h.shift_rows, n), g = row(h.stage_rows, n), f = row(h.funnel_rows, n);
+        expect(await list({ kind: "shift_followups", rep })).toHaveLength(Number(s.done) + Number(s.still_due));
+        expect(await list({ kind: "overdue", rep })).toHaveLength(Number(s.overdue));
+        expect(await list({ kind: "calls", rep })).toHaveLength(Number(s.calls));
+        expect(await list({ kind: "connected", rep })).toHaveLength(Number(s.connected));
+        expect(await list({ kind: "shift_samples", rep })).toHaveLength(Number(s.samples));
+        expect(await list({ kind: "dialer", rep })).toHaveLength(Number(s.dialer));
+        for (const stage of ["new_lead", "samples_sent", "project_asked", "awaiting_project"])
+          expect(await list({ kind: "lead", stage, rep })).toHaveLength(g.leads?.[stage] ?? 0);
+        expect(await list({ kind: "now_plans", rep })).toHaveLength(Number(g.plans));
+        expect(await list({ kind: "now_price", rep })).toHaveLength(Number(g.price));
+        expect(await list({ kind: "unpaid", rep })).toHaveLength(Number(g.won_unpaid));
+        expect(await list({ kind: "samples", rep })).toHaveLength(Number(f.samples));
+        expect(await list({ kind: "plans", rep })).toHaveLength(Number(f.plans));
+        expect(await list({ kind: "price", rep })).toHaveLength(Number(f.price));
+        expect(await list({ kind: "won", rep })).toHaveLength(Number(f.won));
+      }
+      expect((await list({ kind: "calls", rep: key(1) })).length).toBeGreaterThan(0);
+      // Paid: nothing until the payment is checked, then one line of $450.
+      expect(await list({ kind: "paid" })).toHaveLength(0);
+      await db.exec("select admin_action('" + JSON.stringify({ kind: "check_payment", payment: h.attention.payments.rows[0].payment }) + "')");
+      const paid = await list({ kind: "paid", rep: key(1) });
+      expect(paid).toHaveLength(1);
+      expect(Number(paid[0].amount)).toBe(450);
+      // A BDE cannot open any list.
+      await as(1);
+      await expect(db.exec("select admin_list('{\"kind\":\"paid\"}')")).rejects.toThrow(/Only an admin/);
+    }));
+  it("takes a custom period and can return every line of a Needs attention list", () =>
+    isolated(async () => {
+      await winAndCheck();
+      const h = await home({ period: "custom", from: "2026-01-01", to: "2026-01-31" });
+      expect(h.period).toMatchObject({ key: "custom", from: "2026-01-01", to: "2026-01-31" });
+      expect(h.strip.plans).toBe(0);
+      await db.exec("savepoint s");
+      await expect(home({ period: "custom", from: "2026-02-01", to: "2026-01-01" })).rejects.toThrow(/Pick a start date/);
+      await db.exec("rollback to savepoint s");
+      expect((await home({ flags: 500 })).attention.payments.rows).toHaveLength(1);
+    }));
+  it("tells every admin when a BDE reports a payment", () =>
+    isolated(async () => {
+      await winAndCheck();
+      await db.exec("reset role");
+      const n = (await db.query<{ body: string; user_id: string }>("select body, user_id::text from notifications where type='payment_reported'")).rows;
+      expect(n.length).toBeGreaterThan(0);
+      expect(n.map((x) => x.user_id)).toContain(key(3));
+      expect(n.map((x) => x.user_id)).not.toContain(key(1));
+      expect(n[0].body).toContain("$450.00 on ");
+      expect(n[0].body).toContain("reported by Demo Rep");
+    }));
 });

@@ -3,7 +3,8 @@
 // One database call, admin_home, fills every block (decision 64).
 import { useCallback, useEffect, useState } from "react";
 import { ArrowCounterClockwise } from "@phosphor-icons/react";
-import { Select } from "./Controls";
+import { Modal } from "./Command";
+import { DayField, Select } from "./Controls";
 import { message, type CompanyCall } from "../lib/companies";
 import { dayLabel, stageDotClass } from "../lib/stages";
 
@@ -164,29 +165,152 @@ function Who({ name }: { name: string }) {
     </span>
   );
 }
-const Num = ({ v, late = false }: { v: number; late?: boolean }) => (
-  <td className={"r" + (v ? (late ? " late" : "") : " zero")}>{v}</td>
+/** A number in a table. With "open" it is a button that lists the records behind it. */
+const Num = ({
+  v,
+  late = false,
+  open,
+  jobs = false,
+}: {
+  v: number;
+  late?: boolean;
+  open?: () => void;
+  jobs?: boolean;
+}) => (
+  <td
+    className={
+      "r" + (jobs ? " jobs" : "") + (v ? (late ? " late" : "") : " zero")
+    }
+  >
+    {v && open ? (
+      <button className="ahNum" onClick={open}>
+        {v}
+      </button>
+    ) : (
+      v
+    )}
+  </td>
 );
+type Line = {
+  key: string;
+  company_id: string | null;
+  name: string;
+  detail: string | null;
+  owner: string | null;
+  amount: N;
+  day: string | null;
+};
+type Drill = { title: string; p: Record<string, string> };
+
+/** The records behind one number. */
+function DrillList({
+  drill,
+  filter,
+  call,
+  close,
+}: {
+  drill: Drill;
+  filter: Record<string, string>;
+  call: CompanyCall;
+  close: () => void;
+}) {
+  const [rows, setRows] = useState<Line[] | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let live = true;
+    call("admin-list", { ...filter, ...drill.p })
+      .then((r) => live && setRows((r as Line[]) ?? []))
+      .catch((e) => live && setError(message(e)));
+    return () => {
+      live = false;
+    };
+  }, [call, drill, filter]);
+  const money = rows?.some((r) => r.amount != null);
+  return (
+    <Modal title={drill.title} close={close}>
+      <div className="ahDrill">
+        {error && <p role="alert">{error}</p>}
+        {!rows && !error && (
+          <p role="status" className="loadingLine">
+            Loading...
+          </p>
+        )}
+        {rows && !rows.length && <p>Nothing here.</p>}
+        {!!rows?.length && (
+          <table className="records ahTable">
+            <thead>
+              <tr>
+                <th>Record</th>
+                <th>Detail</th>
+                <th>BDE</th>
+                {money && <th className="r">Amount</th>}
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.key}>
+                  <td>
+                    {r.company_id ? (
+                      <a href={"#companies/" + r.company_id} onClick={close}>
+                        {r.name}
+                      </a>
+                    ) : (
+                      r.name
+                    )}
+                  </td>
+                  <td className="muted">{r.detail}</td>
+                  <td>{first(r.owner)}</td>
+                  {money && (
+                    <td className="r">
+                      {r.amount != null ? usd(r.amount) : ""}
+                    </td>
+                  )}
+                  <td>{r.day ? dayLabel(r.day) : ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {rows?.length === 500 && (
+          <p className="ahNote">Showing the first 500.</p>
+        )}
+      </div>
+    </Modal>
+  );
+}
 
 export function AdminHome({ call }: { call: CompanyCall }) {
   const [filter, setFilter] = useState({
     campaign: "",
     rep: "",
     period: "month",
+    from: "",
+    to: "",
   });
+  const [drill, setDrill] = useState<Drill | null>(null);
+  const [wide, setWide] = useState<string[]>([]);
+  const open = (title: string, p: Record<string, string>) => () =>
+    setDrill({ title, p });
+  // A custom period waits for both of its dates.
+  const ready =
+    filter.period !== "custom" ||
+    (!!filter.from && !!filter.to && filter.from <= filter.to);
   const [h, setH] = useState<Home | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
   const load = useCallback(
     () =>
-      call("admin-home", filter)
-        .then((r) => {
-          setH(r as Home);
-          setError("");
-        })
-        .catch((e) => setError(message(e))),
-    [call, filter],
+      ready
+        ? call("admin-home", { ...filter, flags: 50 })
+            .then((r) => {
+              setH(r as Home);
+              setError("");
+            })
+            .catch((e) => setError(message(e)))
+        : Promise.resolve(),
+    [call, filter, ready],
   );
   useEffect(() => {
     void load();
@@ -221,18 +345,26 @@ export function AdminHome({ call }: { call: CompanyCall }) {
       ),
     ),
     current = h.today >= h.period.from && h.today <= h.period.to,
+    short = (d: Date) =>
+      d.getUTCDate() +
+      " " +
+      months[d.getUTCMonth()].slice(0, 3) +
+      " " +
+      d.getUTCFullYear(),
     periodName =
-      h.period.key === "quarter"
-        ? months[from.getUTCMonth()] +
-          " to " +
-          months[to.getUTCMonth()] +
-          " " +
-          to.getUTCFullYear()
-        : months[from.getUTCMonth()] + " " + from.getUTCFullYear(),
+      h.period.key === "custom"
+        ? short(from) + " to " + short(to)
+        : h.period.key === "quarter"
+          ? months[from.getUTCMonth()] +
+            " to " +
+            months[to.getUTCMonth()] +
+            " " +
+            to.getUTCFullYear()
+          : months[from.getUTCMonth()] + " " + from.getUTCFullYear(),
     target = s.target == null ? null : num(s.target),
     dueAll = (r: ShiftRow) => r.done + r.still_due,
     flagged = flags.reduce((a, [k]) => a + (h.attention[k]?.count ?? 0), 0),
-    oneMonth = h.period.key !== "quarter",
+    oneMonth = h.period.key === "month" || h.period.key === "last_month",
     line =
       h.commission_rule?.mode === "combined"
         ? num(h.commission_rule.threshold_usd)
@@ -299,9 +431,30 @@ export function AdminHome({ call }: { call: CompanyCall }) {
                 ["month", "This month"],
                 ["last_month", "Last month"],
                 ["quarter", "This quarter"],
+                ["custom", "Custom dates"],
               ]}
             />
           </span>
+          {filter.period === "custom" && (
+            <span className="ahDates">
+              <DayField
+                label="From"
+                value={filter.from}
+                onChange={set("from")}
+                today={h.today}
+                picks={false}
+                max={filter.to || undefined}
+              />
+              <DayField
+                label="To"
+                value={filter.to}
+                onChange={set("to")}
+                today={h.today}
+                picks={false}
+                min={filter.from || undefined}
+              />
+            </span>
+          )}
           <button className="smallBtn" onClick={() => void load()}>
             <ArrowCounterClockwise size={13} /> Refresh
           </button>
@@ -317,14 +470,19 @@ export function AdminHome({ call }: { call: CompanyCall }) {
         <div>
           <span className="label">
             Paid{" "}
-            {h.period.key === "month"
-              ? "this month"
-              : h.period.key === "quarter"
-                ? "this quarter"
-                : "last month"}
+            {{
+              month: "this month",
+              last_month: "last month",
+              quarter: "this quarter",
+            }[h.period.key] ?? "in the period"}
           </span>
           <strong>
-            {usd0(s.paid)}{" "}
+            <button
+              className="ahNum"
+              onClick={open("Paid in the period", { kind: "paid" })}
+            >
+              {usd0(s.paid)}
+            </button>{" "}
             <small>
               {target ? "of " + usd0(target) + " target" : "No target set"}
             </small>
@@ -349,7 +507,14 @@ export function AdminHome({ call }: { call: CompanyCall }) {
         </div>
         <div>
           <span className="label">Won, not paid yet</span>
-          <strong>{usd0(s.unpaid)}</strong>
+          <strong>
+            <button
+              className="ahNum"
+              onClick={open("Won, not paid yet", { kind: "unpaid" })}
+            >
+              {usd0(s.unpaid)}
+            </button>
+          </strong>
           <span className="note">
             {num(s.unpaid_jobs)} {num(s.unpaid_jobs) === 1 ? "job" : "jobs"}
             {num(s.unpaid_late) ? (
@@ -359,28 +524,56 @@ export function AdminHome({ call }: { call: CompanyCall }) {
         </div>
         <div>
           <span className="label">Weighted pipeline</span>
-          <strong>{usd0(s.weighted)}</strong>
+          <strong>
+            <button
+              className="ahNum"
+              onClick={open("Open jobs", { kind: "open_jobs" })}
+            >
+              {usd0(s.weighted)}
+            </button>
+          </strong>
           <span className="note">
             {num(s.open_jobs)} open {num(s.open_jobs) === 1 ? "job" : "jobs"}
           </span>
         </div>
         <div>
           <span className="label">Plans received</span>
-          <strong>{num(s.plans)}</strong>
+          <strong>
+            <button
+              className="ahNum"
+              onClick={open("Plans received in the period", { kind: "plans" })}
+            >
+              {num(s.plans)}
+            </button>
+          </strong>
           <span className="note">
             Period before, to the same day: {num(s.plans_before)}
           </span>
         </div>
         <div>
           <span className="label">Plans to won</span>
-          <strong>{pct(num(s.won), num(s.plans))}</strong>
+          <strong>
+            <button
+              className="ahNum"
+              onClick={open("Won in the period", { kind: "won" })}
+            >
+              {pct(num(s.won), num(s.plans))}
+            </button>
+          </strong>
           <span className="note">
             {num(s.won)} won, {num(s.plans)} plans
           </span>
         </div>
         <div className={num(s.overdue) ? "attention" : ""}>
           <span className="label">Follow-ups on time</span>
-          <strong>{pct(num(s.on_time), num(s.counted))}</strong>
+          <strong>
+            <button
+              className="ahNum"
+              onClick={open("Overdue follow-ups", { kind: "overdue" })}
+            >
+              {pct(num(s.on_time), num(s.counted))}
+            </button>
+          </strong>
           <span className="note">
             {num(s.overdue) ? (
               <b className="late">{num(s.overdue)} overdue</b>
@@ -422,7 +615,15 @@ export function AdminHome({ call }: { call: CompanyCall }) {
             {h.shift_rows.map((r) => (
               <tr key={r.id}>
                 <td>
-                  <Who name={r.name} />
+                  <button
+                    className="ahNum ahName"
+                    onClick={open(r.name + ": follow-ups this shift", {
+                      kind: "shift_followups",
+                      rep: r.id,
+                    })}
+                  >
+                    <Who name={r.name} />
+                  </button>
                 </td>
                 <td className="r">
                   <span className="ahBarCell">
@@ -437,11 +638,42 @@ export function AdminHome({ call }: { call: CompanyCall }) {
                     {r.done} / {dueAll(r)}
                   </span>
                 </td>
-                <Num v={r.overdue} late />
-                <Num v={r.calls} />
-                <Num v={r.connected} />
-                <Num v={r.samples} />
-                <Num v={r.dialer} />
+                <Num
+                  v={r.overdue}
+                  late
+                  open={open(r.name + ": overdue follow-ups", {
+                    kind: "overdue",
+                    rep: r.id,
+                  })}
+                />
+                <Num
+                  v={r.calls}
+                  open={open(r.name + ": calls this shift", {
+                    kind: "calls",
+                    rep: r.id,
+                  })}
+                />
+                <Num
+                  v={r.connected}
+                  open={open(r.name + ": connected calls this shift", {
+                    kind: "connected",
+                    rep: r.id,
+                  })}
+                />
+                <Num
+                  v={r.samples}
+                  open={open(r.name + ": samples sent this shift", {
+                    kind: "shift_samples",
+                    rep: r.id,
+                  })}
+                />
+                <Num
+                  v={r.dialer}
+                  open={open(r.name + ": dialer leads this shift", {
+                    kind: "dialer",
+                    rep: r.id,
+                  })}
+                />
                 <td className="r">{ago(r.last_log, h.at)}</td>
               </tr>
             ))}
@@ -495,35 +727,47 @@ export function AdminHome({ call }: { call: CompanyCall }) {
                 </div>
                 {g && (
                   <ul>
-                    {g.rows.map((f) => (
-                      <li key={f.key}>
-                        <span>
-                          <a href={"#companies/" + f.company_id}>{f.name}</a>{" "}
-                          <small>{first(f.owner)}</small>
-                        </span>
-                        <span>
-                          {f.amount != null
-                            ? usd(f.amount)
-                            : f.day && k !== "snoozed"
-                              ? dayLabel(f.day)
-                              : f.days != null
-                                ? k === "snoozed"
-                                  ? f.days + " times"
-                                  : f.days + " d"
-                                : ""}
-                          {k === "payments" && (
-                            <button
-                              className="smallBtn primaryBtn"
-                              disabled={!!busy}
-                              onClick={() => void check(f)}
-                            >
-                              Check
-                            </button>
-                          )}
-                        </span>
+                    {(wide.includes(k) ? g.rows : g.rows.slice(0, 5)).map(
+                      (f) => (
+                        <li key={f.key}>
+                          <span>
+                            <a href={"#companies/" + f.company_id}>{f.name}</a>{" "}
+                            <small>{first(f.owner)}</small>
+                          </span>
+                          <span>
+                            {f.amount != null
+                              ? usd(f.amount)
+                              : f.day && k !== "snoozed"
+                                ? dayLabel(f.day)
+                                : f.days != null
+                                  ? k === "snoozed"
+                                    ? f.days + " times"
+                                    : f.days + " d"
+                                  : ""}
+                            {k === "payments" && (
+                              <button
+                                className="smallBtn primaryBtn"
+                                disabled={!!busy}
+                                onClick={() => void check(f)}
+                              >
+                                Check
+                              </button>
+                            )}
+                          </span>
+                        </li>
+                      ),
+                    )}
+                    {!wide.includes(k) && g.rows.length > 5 && (
+                      <li className="more">
+                        <button
+                          className="ahNum"
+                          onClick={() => setWide((w) => [...w, k])}
+                        >
+                          Show all {g.count}
+                        </button>
                       </li>
-                    ))}
-                    {g.count > g.rows.length && (
+                    )}
+                    {wide.includes(k) && g.count > g.rows.length && (
                       <li className="more">
                         and {g.count - g.rows.length} more
                       </li>
@@ -579,13 +823,37 @@ export function AdminHome({ call }: { call: CompanyCall }) {
                   <Who name={r.name} />
                 </td>
                 {leadStages.map(([k]) => (
-                  <Num key={k} v={r.leads?.[k] ?? 0} />
+                  <Num
+                    key={k}
+                    v={r.leads?.[k] ?? 0}
+                    open={open(
+                      r.name + ": " + leadStages.find((x) => x[0] === k)![1],
+                      { kind: "lead", stage: k, rep: r.id },
+                    )}
+                  />
                 ))}
-                <td className={"r jobs" + (r.plans ? "" : " zero")}>
-                  {r.plans}
-                </td>
-                <Num v={r.price} />
-                <Num v={r.won_unpaid} />
+                <Num
+                  jobs
+                  v={r.plans}
+                  open={open(r.name + ": Plans received", {
+                    kind: "now_plans",
+                    rep: r.id,
+                  })}
+                />
+                <Num
+                  v={r.price}
+                  open={open(r.name + ": Price sent", {
+                    kind: "now_price",
+                    rep: r.id,
+                  })}
+                />
+                <Num
+                  v={r.won_unpaid}
+                  open={open(r.name + ": won, not paid", {
+                    kind: "unpaid",
+                    rep: r.id,
+                  })}
+                />
                 <td className="r">{usd(r.open_value)}</td>
               </tr>
             ))}
@@ -721,14 +989,50 @@ export function AdminHome({ call }: { call: CompanyCall }) {
                 <td>
                   <Who name={r.name} />
                 </td>
-                <Num v={r.samples} />
-                <Num v={r.plans} />
+                <Num
+                  v={r.samples}
+                  open={open(r.name + ": samples sent in the period", {
+                    kind: "samples",
+                    rep: r.id,
+                  })}
+                />
+                <Num
+                  v={r.plans}
+                  open={open(r.name + ": plans received in the period", {
+                    kind: "plans",
+                    rep: r.id,
+                  })}
+                />
                 <td className="r">{pct(r.plans, r.samples)}</td>
-                <Num v={r.price} />
-                <Num v={r.won} />
+                <Num
+                  v={r.price}
+                  open={open(r.name + ": prices sent in the period", {
+                    kind: "price",
+                    rep: r.id,
+                  })}
+                />
+                <Num
+                  v={r.won}
+                  open={open(r.name + ": won in the period", {
+                    kind: "won",
+                    rep: r.id,
+                  })}
+                />
                 <td className="r">{pct(r.won, r.plans)}</td>
                 <td className={"r " + (num(r.paid) ? "paid" : "zero")}>
-                  {usd(r.paid)}
+                  {num(r.paid) ? (
+                    <button
+                      className="ahNum"
+                      onClick={open(r.name + ": paid in the period", {
+                        kind: "paid",
+                        rep: r.id,
+                      })}
+                    >
+                      {usd(r.paid)}
+                    </button>
+                  ) : (
+                    usd(r.paid)
+                  )}
                 </td>
                 <td className="r">
                   {r.commission_pkr ? (
@@ -742,7 +1046,14 @@ export function AdminHome({ call }: { call: CompanyCall }) {
                   )}
                 </td>
                 <td className="r">{pct(r.on_time, r.counted)}</td>
-                <Num v={r.overdue} late />
+                <Num
+                  v={r.overdue}
+                  late
+                  open={open(r.name + ": overdue follow-ups", {
+                    kind: "overdue",
+                    rep: r.id,
+                  })}
+                />
               </tr>
             ))}
             {h.funnel_rows.length > 1 && (
@@ -783,6 +1094,20 @@ export function AdminHome({ call }: { call: CompanyCall }) {
           </tbody>
         </table>
       </section>
+      {drill && (
+        <DrillList
+          drill={drill}
+          filter={{
+            campaign: filter.campaign,
+            rep: filter.rep,
+            period: filter.period,
+            from: filter.from,
+            to: filter.to,
+          }}
+          call={call}
+          close={() => setDrill(null)}
+        />
+      )}
     </div>
   );
 }

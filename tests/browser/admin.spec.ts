@@ -38,6 +38,18 @@ test("admin checks a payment from the Command center and the job shows Paid", as
   await expect(box).toContainText("Harbor Point Medical Office");
   await expect(box).toContainText("$450.00");
   await page.screenshot({ path: folder + "/admin-home-1440.png", fullPage: true });
+  // A number opens the list of records behind it.
+  const strip = home.getByRole("region", { name: "Numbers for the period" });
+  await strip.getByRole("button", { name: "$450" }).click();
+  let list = page.getByRole("dialog", { name: "Won, not paid yet" });
+  await expect(list.getByRole("row", { name: /Harbor Point Medical Office/ })).toContainText("$450.00");
+  await page.screenshot({ path: folder + "/admin-home-list-1440.png" });
+  await list.getByRole("button", { name: "Close" }).click();
+  // A BDE's name opens their follow-ups for this shift.
+  await home.getByRole("region", { name: "This shift by BDE" }).getByRole("button", { name: /Demo Rep/ }).click();
+  list = page.getByRole("dialog", { name: "Demo Rep: follow-ups this shift" });
+  await expect(list.getByRole("row").nth(1)).toBeVisible();
+  await list.getByRole("button", { name: "Close" }).click();
   await box.getByRole("button", { name: "Check" }).click();
   await expect(home.getByText("Payment checked. $450.00 on Harbor Point Medical Office now counts as paid.")).toBeVisible();
   await expect(box.getByRole("button", { name: "Check" })).toHaveCount(0);
@@ -135,4 +147,23 @@ test("admin posts a redline, the owner sees it pinned and resolves it", async ({
   await expect(page.getByText("Redline resolved.")).toBeVisible();
   await expect(entry).toContainText("Resolved by Demo");
   await expect(entry.getByRole("button", { name: "Mark resolved" })).toHaveCount(0);
+});
+
+test("admin gets an Inbox notice for a reported payment and can pick custom dates", async ({ page }) => {
+  await winWithPayment(page);
+  await asAdmin(page);
+  await page.getByRole("link", { name: "Inbox", exact: true }).click();
+  const notice = page.locator(".historyRow", { hasText: "Payment to check" });
+  await expect(notice).toContainText("$450.00 on Harbor Point Medical Office");
+  await expect(notice).toContainText("reported by Demo Rep");
+  await expect(notice.getByRole("link", { name: "Open company record" })).toBeVisible();
+  await page.getByRole("link", { name: "Command center", exact: true }).click();
+  const home = page.locator(".adminHome");
+  await home.getByRole("button", { name: "Period, This month" }).click();
+  await page.getByRole("option", { name: "Custom dates" }).click();
+  await home.getByRole("textbox", { name: "From", exact: true }).fill("1 Jan 2026");
+  await home.getByRole("textbox", { name: "To", exact: true }).fill("31 Jan 2026");
+  await home.getByRole("textbox", { name: "To", exact: true }).press("Tab");
+  await expect(home.locator(".ahWhen")).toHaveText("1 Jan 2026 to 31 Jan 2026");
+  await expect(home.getByRole("region", { name: "Funnel by BDE" })).toContainText("None yet");
 });

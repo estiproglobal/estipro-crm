@@ -367,3 +367,36 @@
   color: var(--ledger);
   font-weight: 600;
 }
+
+/* ---------- Numbers that open the list behind them ---------- */
+.ahNum {
+  all: unset;
+  cursor: pointer;
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+}
+.ahNum:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ahNum:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.ahFlags li.more .ahNum {
+  color: var(--blue);
+  font-weight: 600;
+}
+.ahDates {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+/* The list dialog is wider than the standard one so every column shows. */
+.crmDialog:has(.ahDrill) {
+  width: min(820px, 94vw);
+}
+.ahDrill {
+  padding: 4px 14px 14px;
+}
