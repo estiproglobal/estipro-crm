@@ -233,3 +233,61 @@
     border-right: 0;
   }
 }
+
+/* ---------- Stage 7B: payments on a job card and the admin's payment list ---------- */
+.jobPayments {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 6px;
+}
+.jobPayments > small {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.payLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 13px;
+}
+/* The amount, date and method take the first line; the status and the buttons the second. */
+.payLine > span:first-child {
+  flex: 1 0 100%;
+}
+.payWait,
+.payOk {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+.payWait {
+  background: var(--redline-tint);
+  color: var(--redline-ink);
+}
+.payOk {
+  background: var(--ledger-tint);
+  color: var(--ledger);
+}
+.payBtns {
+  display: inline-flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+.payCheck {
+  margin-bottom: 22px;
+}
+.payCheck h2 small {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.payCheck td small {
+  color: var(--ink-3);
+}
+.adminActions {
+  border-top: 1px dashed var(--rule-strong);
+  padding-top: 8px;
+}

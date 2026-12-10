@@ -153,7 +153,7 @@ export function StageLadder({
   );
 }
 
-function Choice<T extends string>({
+export function Choice<T extends string>({
   label,
   options,
   value,

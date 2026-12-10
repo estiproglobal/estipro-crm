@@ -1,6 +1,14 @@
 // Stage ladder logic (decisions 31 to 34): the nine stops, where a record sits, what moves next,
 // and typed dates for the stage dialogs.
 
+export type JobPayment = {
+  id: string;
+  amount: number;
+  received_at: string;
+  method: string;
+  note: string | null;
+  checked: boolean;
+};
 export type Job = {
   id: string;
   ref: string;
@@ -28,6 +36,8 @@ export type Job = {
   project_city: string | null;
   project_state: string | null;
   scope_notes: string | null;
+  /** Money recorded on a won job; it counts once an admin has checked it (migration 30). */
+  payments?: JobPayment[];
   drawings_link: string | null;
 };
 export type StageInfo = {

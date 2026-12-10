@@ -30,6 +30,7 @@ import type { CompanyCall } from "../lib/companies";
 import { Pipeline } from "./Pipeline";
 import { Brand } from "./Brand";
 import { Command, Modal } from "./Command";
+import { PaymentsToCheck } from "./AdminActions";
 import {
   pagesFor,
   slug,
@@ -433,6 +434,7 @@ export function Shell({
               </div>
               {page === "Command center" && (
                 <>
+                  <PaymentsToCheck call={companyAction} />
                   <h2>Recent open jobs</h2>
                   {data.jobs.length ? (
                     <table className="records workTable">

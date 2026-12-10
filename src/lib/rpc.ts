@@ -84,6 +84,11 @@ export function rpcRoute(action: string, p: Payload): Route {
       return write("saved_view_change", { action: "rename", view_id: p.id, view_name: p.name ?? null });
     case "view-delete":
       return write("saved_view_change", { action: "delete", view_id: p.id, view_name: null });
+    // Admin only (Stage 7B): check or remove a payment, move a job back, reopen a job or company.
+    case "admin":
+      return write("admin_action", { p });
+    case "payments-waiting":
+      return read("payments_waiting");
     case "settings":
       return write("personal_settings", {
         calling: p.calling ?? null,

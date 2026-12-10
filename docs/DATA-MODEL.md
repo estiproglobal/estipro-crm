@@ -287,6 +287,8 @@ Every stage change writes an activity (`stage_change`) and a `deal_events` row, 
 ### Payment status
 Derived from won amount and payments: `awaiting` (none paid), `partly_paid`, `paid` (paid to at least won amount), or `written_off` (manager only). Won but unpaid for 7 days shows in Needs attention.
 
+**Admin actions (migration 30, decision 97).** `admin_action(p)` is for managers and admins only: `check_payment`, `reject_payment` (unchecked only, reason required, deletes the row, audit log keeps it), `move_back` (Price sent to Plans received), `reopen_job` (lost, or won with no payment; needs `next`), `reopen_company` (Not a fit or Do not contact; needs `next`, which goes to each open job, or to the company when it has none). `payments_waiting()` lists unchecked payments for an admin.
+
 ## 5. The follow-up rule (the reason this CRM exists)
 
 These invariants must hold. Enforce them in the database (constraints, triggers) and in the server actions, and check them with a nightly repair job.

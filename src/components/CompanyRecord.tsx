@@ -12,6 +12,7 @@ import {
 import { Cadence, Timeline, WorkLog } from "./WorkLog";
 import type { Pending } from "../lib/logging";
 import { StageDialog, StageLadder } from "./StageLadder";
+import { AdminDialog, JobPayments, type AdminMove } from "./AdminActions";
 import {
   activeJob,
   dayLabel,
@@ -164,6 +165,7 @@ export function CompanyRecord({
     [busy, setBusy] = useState(false),
     [rev, setRev] = useState(0),
     [stageMove, setStageMove] = useState<{ move: Move; job: Job | null } | null>(null);
+  const [adminMove, setAdminMove] = useState<AdminMove | null>(null);
   const [workingDeal, setWorkingDeal] = useState<string | null | undefined>(
     undefined,
   );
@@ -307,6 +309,13 @@ export function CompanyRecord({
         Loading company record...
       </p>
     );
+  const isAdmin = profile.role !== "bde";
+  const adminDone = (n: string) => {
+    setAdminMove(null);
+    setNotice(n);
+    setRev((x) => x + 1);
+    window.dispatchEvent(new Event("crm-live"));
+  };
   const due = pending?.due ?? c.due,
     nextText = pending?.next ?? c.next_step,
     closed = c.lifecycle === "not_a_fit" || c.lifecycle === "do_not_contact",
@@ -335,6 +344,11 @@ export function CompanyRecord({
         {canEdit ? (
           <div className="workButtons">
             <button onClick={() => start("facts")}>Edit company</button>
+            {isAdmin && closed && (
+              <button onClick={() => setAdminMove({ kind: "reopen_company", company: c.id, name: c.name })}>
+                Reopen company
+              </button>
+            )}
             {info && !closed && (
               <button onClick={() => openMove("plans", null)}>
                 Record plans <kbd>D</kbd>
@@ -702,6 +716,23 @@ export function CompanyRecord({
                           ["Lost because", d.lost_reason ?? ""],
                         ]}
                       />
+                      <JobPayments
+                        job={d}
+                        admin={isAdmin}
+                        call={call}
+                        remove={(p) => setAdminMove({ kind: "reject_payment", payment: p, job: d.name })}
+                        done={adminDone}
+                      />
+                      {isAdmin && !closed && (d.stage === "price_sent" || d.stage === "lost" || (d.stage === "won" && !d.payments?.length)) && (
+                        <div className="dealActions adminActions">
+                          <button
+                            className="smallBtn ghostBtn"
+                            onClick={() => setAdminMove({ kind: d.stage === "price_sent" ? "move_back" : "reopen_job", job: d })}
+                          >
+                            {d.stage === "price_sent" ? "Move back to Plans received" : "Reopen job"}
+                          </button>
+                        </div>
+                      )}
                       {canEdit && (m || open) && (
                         <div className="dealActions">
                           {m && (
@@ -770,6 +801,9 @@ export function CompanyRecord({
         {!detail && notice}
         {!["contact", "facts"].includes(edit) && formError}
       </div>
+      {adminMove && (
+        <AdminDialog move={adminMove} call={call} close={() => setAdminMove(null)} done={adminDone} />
+      )}
       {stageMove && info && stageMove.move !== "samples" && (
         <StageDialog
           manager={profile.role !== "bde"}

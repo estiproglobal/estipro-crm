@@ -1,0 +1,98 @@
+// Stage 7B (PLAN-7 section 2a): the admin actions, clicked through in the demo.
+// A BDE wins a job and records the money; the admin checks it, or removes it and reopens the job.
+import { test, expect, type Page } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+const root = process.env.CRM_PREVIEW_URL ?? "http://127.0.0.1:3287/crm";
+const key = (n: number) => "30000000-0000-4000-8000-" + String(n).padStart(12, "0");
+const record = (n: number) => root + "#companies/" + key(n);
+const folder = "design/qa/stage-7b";
+mkdirSync(folder, { recursive: true });
+
+// Ridgeline Drywall (company 5, owned by the demo BDE) has "Harbor Point Medical Office" at Price sent, $450.
+const job = (page: Page) => page.locator(".dealSlab", { hasText: "Harbor Point Medical Office" });
+async function winWithPayment(page: Page) {
+  await page.goto(record(5));
+  await job(page).getByRole("button", { name: "Mark won" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Payment already received").check();
+  await dialog.getByLabel("Amount received, USD").fill("450");
+  await dialog.getByRole("button", { name: "Mark won" }).click();
+  await expect(job(page).getByText("Waiting for a check")).toBeVisible();
+  // A BDE sees the payment but cannot check or remove it.
+  await expect(job(page).getByRole("button", { name: "Check" })).toHaveCount(0);
+  await expect(job(page).getByRole("button", { name: "Remove" })).toHaveCount(0);
+}
+const asAdmin = (page: Page) => page.getByLabel("Preview view").selectOption("manager");
+
+test("admin checks a payment from the Command center and the job shows Paid", async ({ page }) => {
+  await winWithPayment(page);
+  await asAdmin(page);
+  await page.getByRole("link", { name: "Command center", exact: true }).click();
+  const list = page.getByRole("region", { name: "Payments to check" });
+  const row = list.getByRole("row", { name: /Harbor Point Medical Office/ });
+  await expect(row).toContainText("$450.00");
+  await expect(row).toContainText("Demo Rep");
+  await page.screenshot({ path: folder + "/payments-to-check-1440.png", fullPage: true });
+  await row.getByRole("button", { name: "Check" }).click();
+  await expect(list.getByText("Payment checked. $450.00 on Harbor Point Medical Office now counts as paid.")).toBeVisible();
+  await expect(list.getByText("No payment is waiting for a check.")).toBeVisible();
+  await page.goto(record(5));
+  await expect(job(page).getByText("Checked", { exact: true })).toBeVisible();
+  await expect(job(page).getByText("Paid", { exact: true })).toBeVisible();
+  // A paid job stays won: no reopen button.
+  await expect(job(page).getByRole("button", { name: "Reopen job" })).toHaveCount(0);
+});
+
+test("admin removes a mistaken payment, reopens the job and moves it back", async ({ page }) => {
+  await winWithPayment(page);
+  await asAdmin(page);
+  await page.goto(record(5));
+  await expect(job(page).getByRole("button", { name: "Check" })).toBeVisible();
+  await page.screenshot({ path: folder + "/job-payment-1440.png", fullPage: true });
+  // A won job with a payment on it cannot be reopened yet.
+  await expect(job(page).getByRole("button", { name: "Reopen job" })).toHaveCount(0);
+  await job(page).getByRole("button", { name: "Remove" }).click();
+  let dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Remove payment" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText("Reason is needed.");
+  await dialog.getByLabel("Reason").fill("Recorded on the wrong job");
+  await dialog.getByRole("button", { name: "Remove payment" }).click();
+  await expect(page.getByText("Payment removed. The BDE has been told.")).toBeVisible();
+  await expect(job(page).getByText("Waiting for a check")).toHaveCount(0);
+  await expect(page.locator(".timeline").getByText(/\$450\.00 removed by Demo Manager: Recorded on the wrong job/)).toBeVisible();
+
+  await job(page).getByRole("button", { name: "Reopen job" }).click();
+  dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Next step on this job")).toBeVisible();
+  await dialog.getByLabel("Purpose").fill("Ask if they still want the price");
+  await page.screenshot({ path: folder + "/reopen-job-1440.png" });
+  await dialog.getByRole("button", { name: "Reopen", exact: true }).click();
+  await expect(page.getByText("Job reopened with its next step.")).toBeVisible();
+  await expect(job(page).getByText("Price sent", { exact: true })).toBeVisible();
+
+  await job(page).getByRole("button", { name: "Move back to Plans received" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Move back", exact: true }).click();
+  await expect(page.getByText("Job moved back to Plans received.")).toBeVisible();
+  await expect(job(page).getByText("Plans received", { exact: true })).toBeVisible();
+});
+
+test("admin reopens a company closed as not a fit, with its next step", async ({ page }) => {
+  // Cobalt Mechanical (company 7) is the demo BDE's and has no job.
+  await page.goto(record(7));
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Not a fit" }).click();
+  let dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Outside our services" }).click();
+  await dialog.getByRole("button", { name: /not a fit/i }).last().click();
+  await expect(page.getByRole("button", { name: "Reopen company" })).toHaveCount(0);
+  await asAdmin(page);
+  await page.goto(record(7));
+  await page.getByRole("button", { name: "Reopen company" }).click();
+  dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Next step for the company")).toBeVisible();
+  await dialog.getByRole("button", { name: "Reopen", exact: true }).click();
+  await expect(page.getByText("Company reopened with its next step.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reopen company" })).toHaveCount(0);
+  await expect(page.locator(".timeline").getByText("Company reopened")).toBeVisible();
+  await expect(page.locator(".nextFollow")).toContainText("Ask what they are bidding next");
+});
