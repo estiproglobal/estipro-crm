@@ -71,9 +71,7 @@ test("keyboard-only completed call and new follow-up in under ten seconds", asyn
     });
     await p.keyboard.press("Control+Enter");
     await expect(
-      p.getByText("Activity logged and next follow-up scheduled.", {
-        exact: true,
-      }),
+      p.getByText("Logged. Next step set.", { exact: true }),
     ).toBeVisible();
     await expect(
       p
@@ -138,13 +136,21 @@ test("phone layout keeps logging and scheduling reachable", async ({
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  // A note saves without a next step and leaves the follow-up as it is (decision 57).
-  await form.getByRole("button", { name: "Note", exact: true }).click();
-  await expect(form.getByText("A note keeps the next step as it is")).toBeVisible();
+  // The card offers Call, Email, Text and Samples only; Note and Meeting are gone (decision 81).
+  await expect(form.getByRole("button", { name: "Note", exact: true })).toHaveCount(0);
+  await expect(form.getByRole("button", { name: "Meeting", exact: true })).toHaveCount(0);
+  // The When box opens a calendar on a click; the time stays "Any time" unless one is typed.
+  await form.getByLabel("When").click();
+  const cal = form.getByRole("dialog", { name: "Pick a date" });
+  await expect(cal).toBeVisible();
+  await cal.locator("button[data-day]:not([disabled])").last().click();
+  await expect(cal).toHaveCount(0);
+  await expect(form.getByLabel(/^Their time/)).toHaveValue("");
+  await form.getByRole("button", { name: /Voicemail/ }).click();
   await form.getByLabel("Activity notes").fill("Scope received.");
-  await form.getByRole("button", { name: /Save note/ }).click();
+  await form.getByRole("button", { name: /Log and schedule/ }).click();
   await expect(
     page.locator(".timeline").getByText("Scope received.", { exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("Note saved.")).toBeVisible();
+  await expect(page.getByText(/^Logged\./)).toBeVisible();
 });

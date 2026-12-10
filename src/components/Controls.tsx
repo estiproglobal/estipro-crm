@@ -2,7 +2,7 @@
 // House controls (PLAN-V2 D1): typed dates and times, a keyboard dropdown and toggle chips,
 // in place of the browser's own select, date and time boxes.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { CaretDown, CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { CalendarBlank, CaretDown, CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { addDays, clockLabel, dayLabelYear, parseClock, readDay, readWhen, weekday } from "../lib/stages";
 
 /**
@@ -17,6 +17,7 @@ export function DayField({
   required = false,
   picks = true,
   calendar = false,
+  popup = false,
   onTime,
   min,
   max,
@@ -30,13 +31,29 @@ export function DayField({
   picks?: boolean | [string, string][];
   /** A "Pick a date" button that opens a month calendar (decision 76). */
   calendar?: boolean;
+  /**
+   * Clicking the box (or its calendar button) opens a month calendar under it (decision 81).
+   * Typing still works: the calendar opens only on a click, never on keyboard focus.
+   */
+  popup?: boolean;
   onTime?: (time: string) => void;
   min?: string;
   /** The latest day allowed, for things that already happened (payments, deliveries). */
   max?: string;
 }) {
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false),
+    [fromBox, setFromBox] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  // A click anywhere outside the box and its calendar closes the calendar.
+  useEffect(() => {
+    if (!open || !popup) return;
+    const away = (e: MouseEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", away);
+    return () => document.removeEventListener("mousedown", away);
+  }, [open, popup]);
   const show = (d: string) => (d ? dayLabelYear(d, today) : "");
   const [text, setText] = useState(show(value));
   const [seen, setSeen] = useState(value);
@@ -88,7 +105,7 @@ export function DayField({
     }
   }
   return (
-    <div className="dayField">
+    <div className={"dayField" + (popup ? " popField" : "")} ref={wrap}>
       <label htmlFor={id}>{label}</label>
       <div className="dayInput">
         <input
@@ -105,7 +122,41 @@ export function DayField({
             take(e.target.value);
           }}
           onBlur={() => value && !bad && setText(show(value))}
+          onClick={
+            popup
+              ? () => {
+                  setFromBox(true);
+                  setOpen(true);
+                }
+              : undefined
+          }
+          onKeyDown={
+            popup
+              ? (e) => {
+                  if (e.key === "Escape" && open) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setOpen(false);
+                  } else if (e.key === "Tab") setOpen(false);
+                }
+              : undefined
+          }
         />
+        {popup && (
+          <button
+            type="button"
+            className="calBtn"
+            aria-label="Open the calendar"
+            aria-expanded={open}
+            tabIndex={-1}
+            onClick={() => {
+              setFromBox(false);
+              setOpen(!open);
+            }}
+          >
+            <CalendarBlank size={15} aria-hidden />
+          </button>
+        )}
         {parsed && !bad && text.trim().toLowerCase() !== show(parsed.day).toLowerCase() && (
           <small className="echo">{show(parsed.day)}</small>
         )}
@@ -157,9 +208,10 @@ export function DayField({
           )}
         </div>
       )}
-      {calendar && open && (
+      {(calendar || popup) && open && (
         <MonthCalendar
           value={value}
+          takeFocus={!(popup && fromBox)}
           today={today}
           min={min ?? (max ? undefined : today)}
           max={max}
@@ -187,9 +239,12 @@ function MonthCalendar({
   max,
   pick,
   close,
+  takeFocus = true,
 }: {
   value: string;
   today: string;
+  /** Move keyboard focus into the calendar when it opens; off when it opened from a click in the box. */
+  takeFocus?: boolean;
   min?: string;
   max?: string;
   pick: (day: string) => void;
@@ -197,7 +252,8 @@ function MonthCalendar({
 }) {
   const [month, setMonth] = useState((value || today).slice(0, 8) + "01");
   const [focus, setFocus] = useState(value || today);
-  const grid = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLDivElement>(null),
+    opening = useRef(true);
   const first = new Date(month + "T00:00:00Z").getUTCDay();
   const start = addDays(month, -first);
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
@@ -208,8 +264,10 @@ function MonthCalendar({
   };
   const allowed = (d: string) => (!min || d >= min) && (!max || d <= max);
   useEffect(() => {
-    grid.current?.querySelector<HTMLButtonElement>('[data-day="' + focus + '"]')?.focus();
-  }, [focus, month]);
+    const wait = opening.current && !takeFocus;
+    opening.current = false;
+    if (!wait) grid.current?.querySelector<HTMLButtonElement>('[data-day="' + focus + '"]')?.focus();
+  }, [focus, month, takeFocus]);
   return (
     <div
       className="monthCal"

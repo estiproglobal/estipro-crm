@@ -78,7 +78,6 @@ function keyGroups(page: string, route: string, pages: string[]): [string, KeyLi
     ["Log a call", "L"],
     ["Email", "E"],
     ["Text", "X"],
-    ["Note", "O"],
     ["Set the next step", "S"],
     ["Snooze", "Shift S"],
     ["Record plans", "D"],

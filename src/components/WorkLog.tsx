@@ -48,6 +48,10 @@ const icons = {
   other: NotePencil,
 };
 const tabs = Object.keys(icons) as (keyof typeof icons)[];
+// The card offers Call, Email, Text and Samples only (decision 81): Note and Meeting are gone, so
+// every log sets the next step. LinkedIn, Facebook and Other show only on a follow-up of that kind.
+const shown = (k: string, channel?: string) =>
+  !["note", "meeting"].includes(k) && (!["linkedin", "facebook", "other"].includes(k) || k === channel);
 type Kind = keyof typeof icons;
 const channels = ["call", "email", "text", "meeting", "linkedin", "facebook", "other"];
 /** "Tue 8 Dec, 9:14 PM PKT" for a callback instant. */
@@ -212,13 +216,9 @@ export function WorkLog({
   const snoozeFloor = task.due > today ? task.due : today,
     snoozeStart = weekdayOnOrAfter(addDays(snoozeFloor, 1));
   const [kind, setKind] = useState<Kind>(
-      task.pending_payment
-        ? "note"
-        : shiftMode
-          ? tabs.includes(task.channel as Kind)
-            ? (task.channel as Kind)
-            : "note"
-          : "call",
+      shiftMode && !task.pending_payment && tabs.includes(task.channel as Kind) && shown(task.channel, task.channel)
+        ? (task.channel as Kind)
+        : "call",
     ),
     [outcome, setOutcome] = useState(""),
     [body, setBody] = useState(""),
@@ -232,7 +232,6 @@ export function WorkLog({
     [purpose, setPurpose] = useState(raw.purpose),
     [snooze, setSnooze] = useState(shiftMode === "snooze"),
     [decision, setDecision] = useState(""),
-    [duration, setDuration] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     // Stage row (decision 31): after a connected call on a company follow-up, move the lead stage too.
@@ -391,7 +390,7 @@ export function WorkLog({
       }
       if (el.closest("textarea,input,select,[contenteditable=true]")) return;
       const target = (
-        { l: "call", e: "email", x: "text", o: "note" } as Record<string, Kind>
+        { l: "call", e: "email", x: "text" } as Record<string, Kind>
       )[k];
       if (target) {
         e.preventDefault();
@@ -498,7 +497,7 @@ export function WorkLog({
             title: kind === "samples_sent" ? "Samples sent" : words(kind),
             body: body.trim() || null,
             outcome: kind === "call" ? outcome : null,
-            duration_sec: kind === "call" && duration ? Number(duration) * 60 : null,
+            duration_sec: null,
             source: "manual",
             author: profile.full_name,
             job: task.deal_id ? task.name : null,
@@ -537,7 +536,7 @@ export function WorkLog({
         time: clock,
         purpose,
         decision: decision || null,
-        duration: kind === "call" && duration ? Number(duration) * 60 : null,
+        duration: null,
         },
       );
       await saved(
@@ -604,16 +603,12 @@ export function WorkLog({
       {task.pending_payment && (
         <p className="stepHint">
           A payment on this job is waiting for a manager&apos;s check, so the payment chase is paused.
-          You can still log calls and notes.
+          You can still log calls.
         </p>
       )}
       <div className="workTabs">
         {tabs
-          .filter(
-            (k) =>
-              !["linkedin", "facebook", "other"].includes(k) ||
-              (shiftMode && task.channel === k),
-          )
+          .filter((k) => shown(k, shiftMode ? task.channel : undefined))
           .map((k) => {
             const Icon = icons[k];
             return (
@@ -648,20 +643,6 @@ export function WorkLog({
                   </button>
                 ))}
               </div>
-              <details>
-                <summary>Call duration</summary>
-                <label>
-                  Minutes{" "}
-                  <input
-                    aria-label="Call duration in minutes"
-                    type="number"
-                    min="1"
-                    max="1440"
-                    value={duration}
-                    onChange={(e) => setDuration(e.target.value)}
-                  />
-                </label>
-              </details>
             </>
           )}
           {["email", "text"].includes(kind) && (
@@ -710,7 +691,7 @@ export function WorkLog({
           <textarea
             ref={notes}
             aria-label="Activity notes"
-            rows={3}
+            rows={2}
             value={body}
             required={["note", "email", "text", "meeting"].includes(kind)}
             placeholder={
@@ -718,7 +699,7 @@ export function WorkLog({
                 ? "Email body"
                 : kind === "text"
                   ? "Text message"
-                  : "Activity notes"
+                  : "Notes (optional)"
             }
             onChange={(e) => setBody(e.target.value)}
           />
@@ -879,10 +860,11 @@ export function WorkLog({
             today={today}
             required
             picks={false}
+            popup
             min={snooze ? snoozeFloor : undefined}
           />
           <TimeField
-            label={"Their time, " + zoneShort}
+            label={"Their time (" + zoneShort + ")"}
             value={clock}
             onChange={setClock}
             inputRef={timeBox}

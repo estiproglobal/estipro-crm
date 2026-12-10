@@ -18,7 +18,8 @@ declare global {
     };
   }
 }
-document.documentElement.classList.toggle("optB", localStorage.getItem("optB") !== "0");
+// The colour code is always on, as in the app (decision 78).
+document.documentElement.classList.add("optB");
 function Preview() {
   const data = window.stageTwo;
   const [role, setRole] = useState("bde"),
@@ -62,21 +63,6 @@ function Preview() {
             <option value="bde">BDE</option>
             <option value="manager">Manager</option>
             <option value="signin">Sign in</option>
-          </select>
-        </label>
-        <label>
-          Colours{" "}
-          <select
-            aria-label="Colour option"
-            defaultValue={localStorage.getItem("optB") === "0" ? "a" : "b"}
-            onChange={(e) => {
-              const b = e.target.value === "b";
-              localStorage.setItem("optB", b ? "1" : "0");
-              document.documentElement.classList.toggle("optB", b);
-            }}
-          >
-            <option value="a">Option A: cream</option>
-            <option value="b">Option B: cream and colour</option>
           </select>
         </label>
         {role === "signin" && (

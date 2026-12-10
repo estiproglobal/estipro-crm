@@ -202,10 +202,10 @@
     border-left-color: var(--redline);
   }
 
-  /* Dialer mode: leads left too long. */
+  /* Dialer mode: leads left too long get a red edge. No tint behind the row: the blue phone
+     links must stay readable (decision 81). */
   .dlRow:has(.dlAge.old) {
     box-shadow: inset 3px 0 0 var(--overdue);
-    background: var(--overdue-tint);
   }
 
   /* Companies list: stage and temperature as pills, same code as everywhere else. */
