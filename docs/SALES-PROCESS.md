@@ -78,7 +78,7 @@ Before a job exists, the company carries a **lead stage** that describes the nex
 | Company | New lead (opening) | Captured, samples not sent yet |
 | Company | Samples sent | Samples emailed (milestone 1). Set automatically when samples are logged |
 | Company | Project asked | A real conversation happened and the BDE asked for a job |
-| Company | Awaiting project | The prospect said they will send a specific job. The BDE records which job and when |
+| Company | Awaiting project | The prospect said they will send plans. The BDE records when they expect to send them (decision 74) |
 | Deal | Plans received (file sent) | The client sent drawings for a job (milestone 2) |
 | Deal | Price sent (price given) | Milestone 3 |
 | Deal | Won (closed) | The client said yes (milestone 4) |

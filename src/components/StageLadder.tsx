@@ -20,6 +20,7 @@ import {
   reachedDates,
   stops,
   weekday,
+  awaitPicks,
   type Job,
   type Move,
   type StageInfo,
@@ -53,6 +54,7 @@ const saved: Record<Move, string> = {
   not_a_fit: "Closed as not a fit.",
   do_not_contact: "Marked do not contact.",
   back_samples: "Moved back to Samples sent.",
+  rename: "Job renamed.",
 };
 const qualifiers = [
   ["building", "Building", [["home", "Home"], ["commercial", "Commercial"]]],
@@ -137,9 +139,10 @@ export function StageLadder({
               <span>
                 {state === "next" ? (canEdit ? "Press M" : label) : state === "skipped" ? "Skipped" : dates[i] ? dayLabel(dates[i]) : ""}
               </span>
-              {key === "awaiting_project" && here === 3 && info.awaiting_job && (
+              {key === "awaiting_project" && here === 3 && info.awaiting_expected_date && (
                 <span className="awaitNote">
-                  {info.awaiting_job}, expected {dayLabel(info.awaiting_expected_date)}
+                  {info.awaiting_job ? info.awaiting_job + ", expected " : "Expected "}
+                  {dayLabel(info.awaiting_expected_date)}
                 </span>
               )}
             </li>
@@ -187,6 +190,7 @@ const titles: Record<Move, string> = {
   not_a_fit: "Close as not a fit",
   do_not_contact: "Do not contact",
   back_samples: "Back to Samples sent",
+  rename: "Rename the job",
 };
 
 /** One dialog per move. It asks only for what that stage needs (DATA-MODEL section 4). */
@@ -216,8 +220,9 @@ export function StageDialog({
     campaign: "estimating",
     nextChannel: "call",
     nextPurpose:
-      move === "plans" ? "Review the plans and send a price" : "Ask what they are bidding next",
-    nextDate: weekday(addDays(today, move === "plans" ? 1 : 7)),
+      move === "plans" ? "Give them the price" : "Ask what they are bidding next",
+    // The price call is the most valuable of the shift: due today by default (decision 75).
+    nextDate: move === "plans" ? today : weekday(addDays(today, 7)),
     amount: String(
       move === "payment"
         ? Math.max(0, (job?.won_amount ?? 0) - (job?.amount_paid ?? 0))
@@ -226,10 +231,9 @@ export function StageDialog({
     method: "Payoneer",
     date: today,
     terms: "pay_after_preview",
-    job: info.awaiting_job ?? "",
     expected: info.awaiting_expected_date ?? "",
     // The job they said they would send is usually the one that arrived (QA item 35).
-    name: move === "plans" ? (info.awaiting_job ?? "") : "",
+    name: move === "plans" ? (info.awaiting_job ?? "") : move === "rename" ? (job?.name ?? "") : "",
     paidMethod: "Payoneer",
     paidDate: today,
   }));
@@ -249,17 +253,12 @@ export function StageDialog({
   const warnings: string[] = [];
   if (move === "plans" && !design && !noBid && f.bid && f.nextDate && f.nextDate > f.bid)
     warnings.push("The next step is after the bid date. Follow up before the bid.");
-  if (design && qualifiers.some(([k]) => !f["q_" + k]))
-    warnings.push("Some design questions are still open. They are needed before the price.");
   if (move === "payment" && money(f.amount) > owed)
     warnings.push(
       "That is more than the " + usd(owed) + " still owed on this job." +
         (manager ? " Tick the box below to record it anyway." : " A manager can record it."),
     );
   if (move === "price") {
-    if (!f.priced_by?.trim()) warnings.push("No scope team member named.");
-    if (job?.campaign === "estimating" && f.package_confirmed !== "yes")
-      warnings.push("Drawings, specs and addenda not confirmed complete.");
     if (f.delivery && job?.bid_due_date && f.delivery >= job.bid_due_date)
       warnings.push("Delivery is on or after the bid date. Deliver before the bid.");
   }
@@ -288,10 +287,6 @@ export function StageDialog({
       setError("Say why in the note.");
       return;
     }
-    if (design && (!f.city?.trim() || !f.state?.trim())) {
-      setError("Add the project city and state.");
-      return;
-    }
     setBusy(true);
     const next = needsNext ? { channel: f.nextChannel, purpose: f.nextPurpose, date: f.nextDate } : undefined;
     const base = { company, deal: job?.id, next };
@@ -301,14 +296,13 @@ export function StageDialog({
         : move === "back_samples"
           ? { ...base, kind: "lead", stage: "samples_sent" }
           : move === "awaiting"
-            ? { ...base, kind: "lead", stage: "awaiting_project", job: f.job, expected: f.expected }
+            ? { ...base, kind: "lead", stage: "awaiting_project", expected: f.expected }
             : move === "plans"
               ? {
                   ...base,
                   kind: "plans",
                   name: f.name,
                   campaign: f.campaign,
-                  drawings: link(f.drawings),
                   bid_date: noBid || design ? null : f.bid,
                   decision_date: noBid && !design ? f.decision : null,
                   ...(design
@@ -329,12 +323,13 @@ export function StageDialog({
                     kind: "price",
                     price: amount,
                     delivery: f.delivery,
-                    priced_by: f.priced_by,
                     package_confirmed: f.package_confirmed === "yes",
                     project_city: f.city,
                     project_state: f.state,
                     scope_notes: f.scope,
                   }
+                : move === "rename"
+                  ? { ...base, kind: "rename", name: f.name }
                 : move === "won"
                   ? {
                       ...base,
@@ -367,34 +362,36 @@ export function StageDialog({
         {move === "back_samples" && <p>The company goes back to Samples sent and its follow-up date stays the same.</p>}
         {move === "awaiting" && (
           <>
-            <label>
-              Which job will they send?
-              <input required autoFocus placeholder="Fire Station 12 remodel" {...input("job")} />
-            </label>
-            <DayField label="When do they expect to send it?" value={f.expected} onChange={set("expected")} today={today} required />
+            <p>Pick when they expect to send plans, or type a day.</p>
+            <DayField
+              label="Expected by"
+              value={f.expected}
+              onChange={set("expected")}
+              today={today}
+              required
+              picks={awaitPicks(today)}
+              calendar
+            />
           </>
         )}
         {move === "plans" && (
           <>
+            <p>Only the campaign and the next step are needed now. Fill in the rest later.</p>
             <label>
               Job name
-              <input required autoFocus placeholder="Harbor Point Medical Office" {...input("name")} />
+              <input autoFocus placeholder="Add it later if you do not know it yet" {...input("name")} />
             </label>
             <Choice label="Campaign" options={[["estimating", "Estimating"], ["design", "Design"]] as const} value={f.campaign as "estimating"} onChange={set("campaign")} />
-            <label>
-              Drawings link
-              <input required placeholder="www.dropbox.com/... or https://" {...input("drawings")} />
-            </label>
             {design ? (
               <>
                 <div className="formPair">
                   <label>
                     Project city
-                    <input required {...input("city")} />
+                    <input {...input("city")} />
                   </label>
                   <label>
                     Project state
-                    <input required maxLength={2} value={f.state ?? ""} onChange={(e) => set("state")(e.target.value.toUpperCase())} />
+                    <input maxLength={2} value={f.state ?? ""} onChange={(e) => set("state")(e.target.value.toUpperCase())} />
                   </label>
                 </div>
                 {qualifiers.map(([k, label, opts]) => (
@@ -405,9 +402,9 @@ export function StageDialog({
             ) : (
               <>
                 {noBid ? (
-                  <DayField label="Decision expected" value={f.decision ?? ""} onChange={set("decision")} today={today} required />
+                  <DayField label="Decision expected" value={f.decision ?? ""} onChange={set("decision")} today={today} />
                 ) : (
-                  <DayField label="Bid due" value={f.bid ?? ""} onChange={set("bid")} today={today} required picks={false} />
+                  <DayField label="Bid due" value={f.bid ?? ""} onChange={set("bid")} today={today} picks={false} />
                 )}
                 <label className="checkLine">
                   <input type="checkbox" checked={noBid} onChange={(e) => setNoBid(e.target.checked)} /> No bid date
@@ -416,17 +413,30 @@ export function StageDialog({
             )}
           </>
         )}
+        {move === "rename" && (
+          <label>
+            Job name
+            <input required autoFocus {...input("name")} />
+          </label>
+        )}
         {move === "price" && job && (
           <>
             <label>
               Price, USD
               <input required autoFocus inputMode="decimal" {...input("amount")} />
             </label>
-            <DayField label="Delivery date" value={f.delivery ?? ""} onChange={set("delivery")} today={today} required />
-            <label>
-              Priced by (scope team)
-              <input {...input("priced_by")} />
-            </label>
+            <DayField
+              label="Delivery date"
+              value={f.delivery ?? ""}
+              onChange={set("delivery")}
+              today={today}
+              required
+              calendar
+              picks={[
+                ["Tomorrow", weekday(addDays(today, 1))],
+                ["In 3 days", weekday(addDays(today, 3))],
+              ]}
+            />
             {job.campaign === "estimating" ? (
               <label className="checkLine">
                 <input type="checkbox" checked={f.package_confirmed === "yes"} onChange={(e) => set("package_confirmed")(e.target.checked ? "yes" : "")} />
@@ -436,18 +446,18 @@ export function StageDialog({
               <>
                 <label>
                   Project city
-                  <input required defaultValue={job.project_city ?? ""} onChange={(e) => set("city")(e.target.value)} />
+                  <input defaultValue={job.project_city ?? ""} onChange={(e) => set("city")(e.target.value)} />
                 </label>
                 <label>
                   Project state
-                  <input required maxLength={2} defaultValue={job.project_state ?? ""} onChange={(e) => set("state")(e.target.value.toUpperCase())} />
-                </label>
-                <label>
-                  Scope notes: inclusions, exclusions, revision rounds
-                  <textarea required defaultValue={job.scope_notes ?? ""} onChange={(e) => set("scope")(e.target.value)} />
+                  <input maxLength={2} defaultValue={job.project_state ?? ""} onChange={(e) => set("state")(e.target.value.toUpperCase())} />
                 </label>
               </>
             )}
+            <label>
+              Notes (optional)
+              <textarea defaultValue={job.scope_notes ?? ""} onChange={(e) => set("scope")(e.target.value)} />
+            </label>
           </>
         )}
         {move === "won" && (
@@ -524,7 +534,22 @@ export function StageDialog({
               Purpose
               <input required {...input("nextPurpose")} />
             </label>
-            <DayField label="When" value={f.nextDate} onChange={set("nextDate")} today={today} required />
+            <DayField
+              label="When"
+              value={f.nextDate}
+              onChange={set("nextDate")}
+              today={today}
+              required
+              calendar
+              picks={
+                move === "plans"
+                  ? [
+                      ["Today", today],
+                      ["Tomorrow", weekday(addDays(today, 1))],
+                    ]
+                  : true
+              }
+            />
           </fieldset>
         )}
         {warnings.length > 0 && (

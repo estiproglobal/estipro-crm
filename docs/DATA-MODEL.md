@@ -87,7 +87,7 @@ Linked one-to-one to `auth.users`.
 | lifecycle | company_lifecycle | see section 4 |
 | lead_stage | lead_stage | the next job's stage while no deal is open; see section 4 (decision 31) |
 | lead_stage_at | timestamptz | when the lead stage last changed |
-| awaiting_job | text | required at Awaiting project: which job they will send, one line |
+| awaiting_job | text | no longer asked (decision 74); kept for older records |
 | awaiting_expected_date | date | required at Awaiting project: when they expect to send it |
 | temperature | temperature | default warm |
 | source | text | picklist |
@@ -260,7 +260,7 @@ Linked one-to-one to `auth.users`.
 ### Lead stage (decision 31)
 - Lives beside `lifecycle`; `lifecycle` still carries client, nurture, not a fit and do not contact. Folding the two is deferred until after go-live.
 - `new_lead` on creation without samples; `samples_sent` set automatically when a `samples_sent` activity is logged.
-- `project_asked` and `awaiting_project` are set by the BDE in one action, usually while logging. `awaiting_project` requires `awaiting_job` and `awaiting_expected_date`.
+- `project_asked` and `awaiting_project` are set by the BDE in one action, usually while logging. `awaiting_project` requires only `awaiting_expected_date` (decision 74). Record plans needs only the campaign and the next step; a job with no name gets "New job, <day>" and can be renamed. A price needs only the amount and the delivery date (decisions 75, 76).
 - The BDE may move a lead stage back (for example Awaiting project to Project asked). Moving a deal back stays manager only.
 - While a company has an open deal, the lead stage is frozen and not shown. When the last open deal closes (won and paid, or lost), the lead stage becomes `project_asked`.
 - Every lead stage change writes a `stage_change` activity with `meta = {scope: 'lead', from, to}` and starts the matching cadence (section 6).

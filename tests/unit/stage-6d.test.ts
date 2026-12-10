@@ -343,17 +343,15 @@ describe("Batch C: data checks", () => {
       );
       await act({ company: ridgeline, deal: harbor, kind: "delivered", date: await day(-1), next: await next() });
     }));
-  it("keeps the design answers on Record plans and needs the project city and state (QA item 9)", () =>
+  it("keeps the design answers on Record plans; the project city is optional (QA item 9, decision 75)", () =>
     isolated(async () => {
       const base = {
         company: cobalt,
         kind: "plans",
         name: "Garage ADU",
         campaign: "design",
-        drawings: "https://example.com/adu",
         next: await next(),
       };
-      await fails("select stage_action($1)", [base], /project city and state/);
       const job = await v<string>("select stage_action($1) v", [
         { ...base, project_city: "Mesa", project_state: "az", qualifiers: { building: "home", work: "addition" } },
       ]);

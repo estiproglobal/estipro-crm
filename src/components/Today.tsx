@@ -7,7 +7,9 @@ import {
   clockText,
   defaultFilters,
   group,
-  groups,
+  priceDue,
+  queueGroup,
+  queueGroups,
   lateAge,
   ordered,
   shiftCall,
@@ -91,11 +93,11 @@ export function Today({
   void tick;
   const now = new Date(),
     rows = ordered(data?.rows ?? [], f),
-    sorted = groups.flatMap((g) =>
+    sorted = queueGroups.flatMap((g) =>
       rows.filter(
         (r) =>
           data &&
-          group(r, now, data.cutoff) === g &&
+          queueGroup(r, now, data.cutoff) === g &&
           (g !== "Done today" || done),
       ),
     );
@@ -188,7 +190,7 @@ export function Today({
       <>
         {flag}
         <FocusSession
-          rows={groups.flatMap((g) => rows.filter((r) => group(r, now, data.cutoff) === g))}
+          rows={queueGroups.flatMap((g) => rows.filter((r) => queueGroup(r, now, data.cutoff) === g))}
           profile={profile}
           call={call}
           refresh={refresh}
@@ -316,12 +318,16 @@ export function Today({
               </button>
             </p>
           )}
-          {groups.map((g) => {
-            const items = rows.filter((r) => group(r, now, data.cutoff) === g);
+          {queueGroups.map((g) => {
+            const items = rows.filter((r) => queueGroup(r, now, data.cutoff) === g);
+            // Price due shows only when there is one (decision 75).
+            if (g === "Price due" && !items.length) return null;
             return (
               <div className="queueGroup" key={g}>
                 <h3
-                  className={g === "Overdue" && items.length ? "queueLate" : ""}
+                  className={
+                    g === "Price due" ? "queuePrice" : g === "Overdue" && items.length ? "queueLate" : ""
+                  }
                 >
                   {g === "Done today" ? (
                     <button aria-expanded={done} onClick={() => setDone(!done)}>
@@ -344,6 +350,7 @@ export function Today({
                         key={r.id}
                         className={
                           "queueRow " +
+                          (priceDue(r) ? "priceRow " : "") +
                           (highlight === r.id ? "active " : "") +
                           (leaving === r.id ? "leaving" : "")
                         }
@@ -412,7 +419,7 @@ export function Today({
                           {/* 15 to 60 minutes past a set time shows as late, in amber (QA item 47). */}
                           <b
                             className={
-                              g === "Overdue"
+                              group(r, now, data.cutoff) === "Overdue"
                                 ? "queueLate"
                                 : late(r)
                                   ? "queueLateSoft"
@@ -421,7 +428,7 @@ export function Today({
                           >
                             {g === "Done today"
                               ? "Done"
-                              : g === "Overdue"
+                              : group(r, now, data.cutoff) === "Overdue"
                                 ? lateAge(r, now, data.cutoff) + " overdue"
                                 : late(r)
                                   ? lateAge(r, now, data.cutoff) + " late"

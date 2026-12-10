@@ -42,17 +42,19 @@ const nextWeek = { channel: "call", purpose: "Ask what is next", date: "2030-01-
 describe("Stage actions", () => {
   it("records plans as a new job and moves the company's next step onto it", () =>
     isolated(async () => {
-      await fails({ company: cobalt, kind: "plans", name: "Fire Station 12" }, /drawings/);
+      // Only the next step is needed: no drawings link, bid date or name (decision 75).
+      await fails({ company: cobalt, kind: "plans" }, /next step/);
       const job = await v<string>("select stage_action($1) v", [
         {
           company: cobalt,
           kind: "plans",
-          name: "Fire Station 12",
-          drawings: "https://example.com/fs12",
-          bid_date: "2030-01-20",
           next: { channel: "call", purpose: "Send the price", date: "2030-01-09" },
         },
       ]);
+      expect(await v<string>("select name v from deals where id=$1", [job])).toMatch(/^New job, \w{3} \d{1,2} \w{3}$/);
+      await db.query("select stage_action($1)", [{ company: cobalt, deal: job, kind: "rename", name: "Fire Station 12" }]);
+      expect(await v<string>("select name v from deals where id=$1", [job])).toBe("Fire Station 12");
+      await fails({ company: cobalt, deal: job, kind: "rename", name: " " }, /job name/);
       expect(
         await v<string>("select stage::text v from deals where id=$1", [job]),
       ).toBe("plans_received");

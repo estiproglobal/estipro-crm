@@ -120,23 +120,24 @@ describe("Lead stages", () => {
       await rule();
     }));
 
-  it("needs the job and expected date for Awaiting project and times follow-ups from that date", () =>
+  it("needs only the expected date for Awaiting project and times follow-ups from that date", () =>
     isolated(async () => {
       await fails(
         "select move_lead_stage($1,'awaiting_project')",
         [cobalt],
-        /which job/,
+        /when they expect/,
       );
+      // No job name: clients rarely name the project (decision 74).
       await db.query(
-        "select move_lead_stage($1,'awaiting_project','Fire Station 12','2030-01-07')",
+        "select move_lead_stage($1,'awaiting_project',null,'2030-01-07')",
         [cobalt],
       );
       expect(
         await v<string>(
-          "select awaiting_job||' '||awaiting_expected_date v from companies where id=$1",
+          "select coalesce(awaiting_job,'none')||' '||awaiting_expected_date v from companies where id=$1",
           [cobalt],
         ),
-      ).toBe("Fire Station 12 2030-01-07");
+      ).toBe("none 2030-01-07");
       const run = await v<string>(
         "select id v from cadence_runs where company_id=$1 and status='active'",
         [cobalt],
@@ -194,10 +195,9 @@ describe("Lead stages", () => {
         outcome: "connected",
         body: "She will send the fire station set Monday.",
         lead_stage: "awaiting_project",
-        awaiting_job: "",
-        awaiting_expected_date: "2030-01-07",
+        awaiting_expected_date: "",
       };
-      await fails("select submit_work_and_move('log',$1)", [p], /which job/);
+      await fails("select submit_work_and_move('log',$1)", [p], /when they expect/);
       expect(
         await v<number>(
           "select count(*)::int v from activities where company_id=$1 and type='call'",
@@ -205,7 +205,7 @@ describe("Lead stages", () => {
         ),
       ).toBe(0);
       await db.query("select submit_work_and_move('log',$1)", [
-        { ...p, awaiting_job: "Fire Station 12" },
+        { ...p, awaiting_expected_date: "2030-01-07" },
       ]);
       expect(await stage(cobalt)).toBe("awaiting_project");
       const step = await openStep(cobalt);

@@ -70,7 +70,8 @@ export type Move =
   | "nurture"
   | "not_a_fit"
   | "do_not_contact"
-  | "back_samples";
+  | "back_samples"
+  | "rename";
 export const moveLabels: Record<Move, string> = {
   samples: "Log samples",
   asked: "Mark project asked",
@@ -85,6 +86,7 @@ export const moveLabels: Record<Move, string> = {
   not_a_fit: "Not a fit",
   do_not_contact: "Do not contact",
   back_samples: "Back to Samples sent",
+  rename: "Rename",
 };
 
 const openJob = (j: Job) =>
@@ -187,6 +189,20 @@ export function addDays(day: string, n: number) {
 export function weekday(day: string) {
   const dow = at(day).getUTCDay();
   return dow === 6 ? addDays(day, 2) : dow === 0 ? addDays(day, 1) : day;
+}
+/**
+ * Time frames for when a client expects to send plans (Awaiting project, decision 74):
+ * tomorrow, in 3 days, the end of this week (Friday; on a weekend, the coming Friday) and next week.
+ */
+export function awaitPicks(today: string): [string, string][] {
+  const dow = at(today).getUTCDay();
+  const friday = addDays(today, dow === 6 ? 6 : (5 - dow + 7) % 7);
+  return [
+    ["Tomorrow", weekday(addDays(today, 1))],
+    ["In 3 days", weekday(addDays(today, 3))],
+    ["End of this week", friday],
+    ["Next week", weekday(addDays(today, 7))],
+  ];
 }
 /**
  * Reads what a BDE types into a date box, relative to `today` (YYYY-MM-DD):

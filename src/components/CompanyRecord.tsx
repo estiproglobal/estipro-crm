@@ -693,16 +693,21 @@ export function CompanyRecord({
                           ["Lost because", d.lost_reason ?? ""],
                         ]}
                       />
-                      {canEdit && m && (
+                      {canEdit && (m || open) && (
                         <div className="dealActions">
-                          <button className="smallBtn" onClick={() => openMove(m, d)}>
-                            {moveLabels[m]}
-                          </button>
+                          {m && (
+                            <button className="smallBtn" onClick={() => openMove(m, d)}>
+                              {moveLabels[m]}
+                            </button>
+                          )}
                           {(d.stage === "plans_received" || d.stage === "price_sent") && (
                             <button className="smallBtn ghostBtn" onClick={() => openMove("lost", d)}>
                               Mark lost
                             </button>
                           )}
+                          <button className="smallBtn ghostBtn" onClick={() => openMove("rename", d)}>
+                            Rename
+                          </button>
                         </div>
                       )}
                     </div>
@@ -713,6 +718,9 @@ export function CompanyRecord({
               <section>
                 <div className="sectionHead">
                   <h3>Next follow-up</h3>
+                  {info?.jobs.some((j) => j.stage === "plans_received") && (
+                    <span className="priceTag">Price due</span>
+                  )}
                 </div>
                 <p>
                   {nextText ||

@@ -333,7 +333,6 @@ export function Pipeline({
             <tr>
               <th>Company</th>
               <th>Contact</th>
-              {stage === "awaiting_project" && <th>Waiting for</th>}
               {stage === "awaiting_project" && <th>Expected</th>}
               <th className="num">Last touch</th>
               <th>Next step</th>
@@ -347,7 +346,6 @@ export function Pipeline({
                   <a href={"#companies/" + l.id}>{l.name}</a>
                 </td>
                 <td>{l.contact}</td>
-                {stage === "awaiting_project" && <td>{l.job}</td>}
                 {stage === "awaiting_project" && <td>{dayLabel(l.expected)}</td>}
                 <td className="num">{ago(l.last_touch_at)}</td>
                 <td className={l.late ? "lateText" : ""}>

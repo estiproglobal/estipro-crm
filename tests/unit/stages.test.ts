@@ -153,3 +153,23 @@ describe("Day counts", () => {
     expect(daysBetween("2030-01-09", "2030-01-01")).toBeNull();
   });
 });
+
+describe("Awaiting project time frames (decision 74)", () => {
+  it("offers tomorrow, 3 days, end of this week and next week, on weekdays", async () => {
+    const { awaitPicks } = await import("../../src/lib/stages");
+    // Monday 7 Jan 2030.
+    expect(awaitPicks("2030-01-07")).toEqual([
+      ["Tomorrow", "2030-01-08"],
+      ["In 3 days", "2030-01-10"],
+      ["End of this week", "2030-01-11"],
+      ["Next week", "2030-01-14"],
+    ]);
+    // Thursday: 3 days lands on Sunday and moves to Monday.
+    expect(awaitPicks("2030-01-10")[1]).toEqual(["In 3 days", "2030-01-14"]);
+    // Friday: the end of this week is today.
+    expect(awaitPicks("2030-01-11")[2]).toEqual(["End of this week", "2030-01-11"]);
+    // Saturday and Sunday: the coming Friday.
+    expect(awaitPicks("2030-01-12")[2]).toEqual(["End of this week", "2030-01-18"]);
+    expect(awaitPicks("2030-01-13")[2]).toEqual(["End of this week", "2030-01-18"]);
+  });
+});

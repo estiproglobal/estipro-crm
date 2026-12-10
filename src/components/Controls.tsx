@@ -2,7 +2,7 @@
 // House controls (PLAN-V2 D1): typed dates and times, a keyboard dropdown and toggle chips,
 // in place of the browser's own select, date and time boxes.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown, CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { addDays, clockLabel, dayLabelYear, parseClock, readDay, readWhen, weekday } from "../lib/stages";
 
 /**
@@ -16,6 +16,7 @@ export function DayField({
   today,
   required = false,
   picks = true,
+  calendar = false,
   onTime,
   min,
   max,
@@ -25,13 +26,17 @@ export function DayField({
   onChange: (day: string) => void;
   today: string;
   required?: boolean;
-  picks?: boolean;
+  /** Quick picks: the default three, none, or a list of [label, day]. */
+  picks?: boolean | [string, string][];
+  /** A "Pick a date" button that opens a month calendar (decision 76). */
+  calendar?: boolean;
   onTime?: (time: string) => void;
   min?: string;
   /** The latest day allowed, for things that already happened (payments, deliveries). */
   max?: string;
 }) {
   const id = useId();
+  const [open, setOpen] = useState(false);
   const show = (d: string) => (d ? dayLabelYear(d, today) : "");
   const [text, setText] = useState(show(value));
   const [seen, setSeen] = useState(value);
@@ -123,11 +128,14 @@ export function DayField({
       )}
       {picks && (
         <div className="dayPicks">
-          {[
-            ["Tomorrow", weekday(addDays(today, 1))],
-            ["+3", weekday(addDays(today, 3))],
-            ["Next week", weekday(addDays(today, 7))],
-          ].map(([l, d]) => (
+          {(Array.isArray(picks)
+            ? picks
+            : [
+                ["Tomorrow", weekday(addDays(today, 1))],
+                ["+3", weekday(addDays(today, 3))],
+                ["Next week", weekday(addDays(today, 7))],
+              ]
+          ).map(([l, d]) => (
             <button
               type="button"
               key={l}
@@ -136,13 +144,120 @@ export function DayField({
                 setSeen(d);
                 onChange(d);
                 setText(show(d));
+                setOpen(false);
               }}
             >
               {l}
             </button>
           ))}
+          {calendar && (
+            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+              Pick a date
+            </button>
+          )}
         </div>
       )}
+      {calendar && open && (
+        <MonthCalendar
+          value={value}
+          today={today}
+          min={min ?? (max ? undefined : today)}
+          max={max}
+          close={() => setOpen(false)}
+          pick={(d) => {
+            setSeen(d);
+            onChange(d);
+            setText(show(d));
+            setOpen(false);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+const monthName = (day: string) =>
+  new Date(day + "T00:00:00Z").toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+
+/** A month of days to click, Sunday first like a US wall calendar. Arrow keys move, Escape closes. */
+function MonthCalendar({
+  value,
+  today,
+  min,
+  max,
+  pick,
+  close,
+}: {
+  value: string;
+  today: string;
+  min?: string;
+  max?: string;
+  pick: (day: string) => void;
+  close: () => void;
+}) {
+  const [month, setMonth] = useState((value || today).slice(0, 8) + "01");
+  const [focus, setFocus] = useState(value || today);
+  const grid = useRef<HTMLDivElement>(null);
+  const first = new Date(month + "T00:00:00Z").getUTCDay();
+  const start = addDays(month, -first);
+  const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
+  const shift = (n: number) => {
+    const d = new Date(month + "T00:00:00Z");
+    d.setUTCMonth(d.getUTCMonth() + n);
+    setMonth(d.toISOString().slice(0, 10));
+  };
+  const allowed = (d: string) => (!min || d >= min) && (!max || d <= max);
+  useEffect(() => {
+    grid.current?.querySelector<HTMLButtonElement>('[data-day="' + focus + '"]')?.focus();
+  }, [focus, month]);
+  return (
+    <div
+      className="monthCal"
+      role="dialog"
+      aria-label="Pick a date"
+      onKeyDown={(e) => {
+        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+        } else if (step) {
+          e.preventDefault();
+          const next = addDays(focus, step);
+          if (next.slice(0, 7) !== month.slice(0, 7)) setMonth(next.slice(0, 8) + "01");
+          setFocus(next);
+        }
+      }}
+    >
+      <div className="monthHead">
+        <button type="button" aria-label="Previous month" onClick={() => shift(-1)}>
+          <CaretLeft />
+        </button>
+        <b>{monthName(month)}</b>
+        <button type="button" aria-label="Next month" onClick={() => shift(1)}>
+          <CaretRight />
+        </button>
+      </div>
+      <div className="monthGrid" ref={grid}>
+        {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+          <small key={d}>{d}</small>
+        ))}
+        {days.map((d) => (
+          <button
+            type="button"
+            key={d}
+            data-day={d}
+            tabIndex={d === focus ? 0 : -1}
+            disabled={!allowed(d)}
+            aria-pressed={d === value}
+            aria-label={dayLabelYear(d, today)}
+            className={(d.slice(0, 7) !== month.slice(0, 7) ? "outside " : "") + (d === today ? "isToday" : "")}
+            onClick={() => pick(d)}
+          >
+            {Number(d.slice(8))}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

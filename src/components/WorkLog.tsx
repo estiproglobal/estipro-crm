@@ -34,7 +34,7 @@ import {
 } from "../lib/companies";
 import type { Profile } from "../lib/workspace";
 import { DayField, Select, TimeField, Toggles } from "./Controls";
-import { clockLabel, dayLabel, dayLabelYear } from "../lib/stages";
+import { awaitPicks, clockLabel, dayLabel, dayLabelYear } from "../lib/stages";
 import { shiftDay, standardWindow } from "../lib/time";
 const icons = {
   call: Phone,
@@ -236,7 +236,6 @@ export function WorkLog({
     [busy, setBusy] = useState(false),
     // Stage row (decision 31): after a connected call on a company follow-up, move the lead stage too.
     [leadMove, setLeadMove] = useState(""),
-    [awaitJob, setAwaitJob] = useState(""),
     [awaitDate, setAwaitDate] = useState("");
   const form = useRef<HTMLFormElement>(null),
     notes = useRef<HTMLTextAreaElement>(null),
@@ -445,8 +444,8 @@ export function WorkLog({
       notes.current?.focus();
       return;
     }
-    if (showStage && leadMove === "awaiting_project" && (!awaitJob.trim() || !awaitDate)) {
-      setError("Say which job they will send and when.");
+    if (showStage && leadMove === "awaiting_project" && !awaitDate) {
+      setError("Say when they expect to send plans.");
       return;
     }
     if (!isNote && (!day || (!snooze && (!purpose.trim() || !channel)))) {
@@ -519,7 +518,6 @@ export function WorkLog({
         ...(moving
           ? {
               lead_stage: leadMove,
-              awaiting_job: leadMove === "awaiting_project" ? awaitJob : "",
               awaiting_expected_date: leadMove === "awaiting_project" ? awaitDate : "",
             }
           : {}),
@@ -787,20 +785,13 @@ export function WorkLog({
           )}
           {leadMove === "awaiting_project" && (
             <div className="stageAwait">
-              <label>
-                Which job
-                <input
-                  value={awaitJob}
-                  onChange={(e) => setAwaitJob(e.target.value)}
-                  placeholder="Fire Station 12 remodel"
-                />
-              </label>
               <DayField
-                label="Expected"
+                label="Expected by"
                 value={awaitDate}
                 onChange={setAwaitDate}
                 today={today}
-                picks={false}
+                picks={awaitPicks(today)}
+                calendar
               />
             </div>
           )}

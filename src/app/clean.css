@@ -205,6 +205,27 @@ th {
 .queueRow.selected {
   background: var(--blue-tint);
 }
+/* Price due (decision 75): plans are in, the price call leads the shift. */
+.queueGroup h3.queuePrice {
+  color: var(--redline-ink);
+}
+.queueRow.priceRow,
+.queueRow.priceRow:hover {
+  background: var(--redline-tint);
+  border-left: 4px solid var(--redline);
+}
+.priceTag {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--redline);
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+}
+.queueRow.priceRow .callGoal {
+  color: var(--redline-ink);
+  font-weight: 700;
+}
 .statMeter,
 .meter {
   border-radius: 4px;
@@ -415,8 +436,12 @@ th {
 }
 .dealActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 10px;
+}
+.dealActions button {
+  white-space: nowrap;
 }
 
 /* ---------- Stage dialogs ---------- */
@@ -486,6 +511,65 @@ th {
   box-shadow: inset 0 0 0 1px var(--blue);
   background: var(--blue-tint);
 }
+/* Month calendar behind "Pick a date" (decision 76). */
+.monthCal {
+  width: 252px;
+  padding: 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--sheet);
+  box-shadow: var(--pop);
+}
+.monthHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.monthHead button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+.monthGrid small {
+  font-size: 11px;
+  color: var(--ink-3);
+  padding: 2px 0;
+}
+.monthGrid button {
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 13px;
+}
+.monthGrid button:hover:not(:disabled) {
+  background: var(--wash);
+}
+.monthGrid button.outside {
+  color: var(--ink-4);
+}
+.monthGrid button.isToday {
+  font-weight: 700;
+  border-color: var(--rule-strong);
+}
+.monthGrid button[aria-pressed="true"] {
+  background: var(--blue-tint);
+  border-color: var(--blue);
+}
+.monthGrid button:disabled {
+  color: var(--ink-4);
+  opacity: 0.45;
+}
 .nextStepBox {
   display: grid;
   gap: 12px;
@@ -545,14 +629,7 @@ th {
 .stageAwait {
   grid-column: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 10px;
-}
-.stageAwait label {
-  display: grid;
-  gap: 5px;
-  font-weight: 600;
-  font-size: 13px;
 }
 
 /* ---------- Pipeline and Deals ---------- */

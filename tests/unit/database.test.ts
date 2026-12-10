@@ -355,16 +355,13 @@ describe("Ownership and stage boundaries", () => {
         ),
       ).rejects.toThrow(/Resolve the open jobs/);
     }));
-  it("blocks a price before the design questions have been answered", async () =>
+  it("lets a price go out without the design questions or scope notes (decision 76)", async () =>
     isolated(async () => {
       await as(1);
       await db.exec("update deals set campaign='design' where id=" + uid(9));
-      await expect(
-        db.exec(
-          "update deals set stage='price_sent',price_amount=1250,delivery_date=current_date+3,priced_by='Demo scope team' where id=" +
-            uid(9),
-        ),
-      ).rejects.toThrow(/seven design/);
+      await db.exec(
+        "update deals set stage='price_sent',price_amount=1250,delivery_date=current_date+3 where id=" + uid(9),
+      );
     }));
   it("repairs missing steps once and snapshots the pipeline once", async () =>
     isolated(async () => {

@@ -123,6 +123,16 @@ export function group(r: QueueRow, now: Date, cutoff: string) {
     return groups[2];
   return groups[1];
 }
+/**
+ * Today's queue puts every open follow-up on a job waiting for its price at the top, in its own
+ * "Price due" group (decision 75): plans in hand are the most valuable call of the shift.
+ * `group` still says whether that row is overdue, for counts and the due column.
+ */
+export const queueGroups = ["Price due", ...groups] as const;
+export const priceDue = (r: QueueRow) => r.status === "open" && r.stage === "plans_received";
+export function queueGroup(r: QueueRow, now: Date, cutoff: string) {
+  return priceDue(r) ? queueGroups[0] : group(r, now, cutoff);
+}
 /** Ready to call in a Follow-up mode session: open, not triage, due, and their office is open. */
 export function focusable(r: QueueRow, now: Date) {
   return (
