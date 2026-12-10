@@ -10,8 +10,9 @@ async function init() {
     new Response(
       blob(name).stream().pipeThrough(new DecompressionStream("gzip")),
     );
-  // A new name per stage, so a demo opened before loads the new database rules (Stage 6D).
-  const key = "estipro-s6d-review-v1";
+  // A new name whenever the database rules change, so a demo opened before loads the new rules
+  // (last: migration 29, decision 85).
+  const key = "estipro-m29-v1";
   const db = new PGlite("idb://" + key, {
     loadDataDir: localStorage.getItem(key) ? undefined : blob("seed"),
     pgliteWasmModule: await WebAssembly.compile(

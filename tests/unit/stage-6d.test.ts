@@ -182,6 +182,44 @@ describe("Batch B: notes, retries, snooze and stage moves", () => {
       expect((await openTask(cobalt)).cadence_step).toBe(2);
       await rule();
     }));
+  it("counts a second unanswered call on a follow-up due today as done for the day (R8, decision 85)", () =>
+    isolated(async () => {
+      await db.exec("reset role");
+      await db.query("select crm_private.begin_cadence($1,null,'samples',now())", [cobalt]);
+      await db.exec("set local role authenticated");
+      // First try: no answer, and the BDE sets a callback for later today.
+      await log(cobalt, { outcome: "no_answer", date: await day(0) });
+      const due = await openTask(cobalt);
+      expect(due.due).toBe(await day(0));
+      expect(due.cadence_step).toBe(1);
+      const before = await tally();
+      // Second try on the callback: no answer again, next try tomorrow.
+      await log(cobalt, { outcome: "voicemail", date: await day(1) });
+      const next = await openTask(cobalt);
+      expect(next.id).not.toBe(due.id);
+      expect(next.due).toBe(await day(1));
+      expect(next.cadence_step).toBe(1);
+      expect(
+        await v<string>("select status::text v from followups where id=$1", [due.id]),
+      ).toBe("done");
+      const after = await tally();
+      expect(after.done).toBe(before.done + 1);
+      expect(after.due).toBe(before.due);
+      await rule();
+    }));
+  it("keeps a second try open when the next try is later the same day, so redialing cannot raise the count", () =>
+    isolated(async () => {
+      await log(cobalt, { outcome: "no_answer", date: await day(0) });
+      const due = await openTask(cobalt);
+      const before = await tally();
+      await log(cobalt, { outcome: "voicemail", date: await day(0) });
+      await log(cobalt, { outcome: "no_answer", date: await day(0) });
+      const still = await openTask(cobalt);
+      expect(still.id).toBe(due.id);
+      expect(still.due).toBe(await day(0));
+      expect(await tally()).toEqual(before);
+      await rule();
+    }));
   it("never snoozes a follow-up to an earlier day (QA item 14)", () =>
     isolated(async () => {
       await log(cobalt, { date: await day(5) });
