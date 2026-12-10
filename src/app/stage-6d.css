@@ -277,16 +277,6 @@
   gap: 6px;
   white-space: nowrap;
 }
-.payCheck {
-  margin-bottom: 22px;
-}
-.payCheck h2 small {
-  color: var(--ink-3);
-  font-weight: 500;
-}
-.payCheck td small {
-  color: var(--ink-3);
-}
 .adminActions {
   border-top: 1px dashed var(--rule-strong);
   padding-top: 8px;

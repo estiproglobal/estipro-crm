@@ -45,7 +45,9 @@ On the live CRM (read only, 11 Dec): one payment waits for a check, $400 on EP-0
 
 **So 7B starts with these, before the home screen:** (1) Check and Reject on a payment, from Needs attention, the Inbox notice and the job card; rejecting removes the payment, writes it to the audit log and restarts the payment chase; (2) Reopen a job (lost, or won with no payment left) and Move back, each asking for the next step; (3) Reopen a closed company, asking for the next step. Each is one database function with tests, so the follow-up rule holds.
 
-**Built 11 Dec on Ali's PC (decision 97), not uploaded:** migration 30 (`admin_action`, `payments_waiting`, payments on each job in `company_stage_detail`). Screens: a "Payments to check" list on the Command center, payments with Check and Remove on the job card, "Move back to Plans received" and "Reopen job" on the job card, "Reopen company" on a closed company. 18 database tests (`tests/unit/admin-paths.test.ts`) and 3 browser tests (`tests/browser/admin.spec.ts`); screenshots in `design/qa/stage-7b/`. Still to do in 7B: the admin home and redlines.
+**Built 11 Dec on Ali's PC (decision 97), not uploaded:** migration 30 (`admin_action`, `payments_waiting`, payments on each job in `company_stage_detail`). Screens: a "Payments to check" list on the Command center, payments with Check and Remove on the job card, "Move back to Plans received" and "Reopen job" on the job card, "Reopen company" on a closed company. 18 database tests (`tests/unit/admin-paths.test.ts`) and 3 browser tests (`tests/browser/admin.spec.ts`); screenshots in `design/qa/stage-7b/`. 
+
+**Admin home built 11 Dec on Ali's PC (decision 98), not uploaded:** migration 31 (`admin_home`), `src/components/AdminHome.tsx`, 6 database tests (`tests/unit/admin-home.test.ts`), screenshot `design/qa/stage-7b/admin-home-1440.png`. Not done: numbers do not yet open the list behind them (only Needs attention and Closest to close lines open the record), the custom period, and clicking a BDE name to open their queue. Still to do in 7B: redlines.
 
 ### 7B. Admin home and redlines
 

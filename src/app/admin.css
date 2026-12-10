@@ -1,0 +1,301 @@
+/* Stage 7B: the admin home (Command center), built to design/reference-v3/command.html. */
+.adminHome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+}
+.adminHome > section {
+  min-width: 0;
+  overflow-x: auto;
+  padding: 1px 1px 3px;
+}
+.adminHome h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.adminHome h2 small,
+.ahNote,
+.ahWhen {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+.ahAll {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.ahAll.plain {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.ahBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ahWhen {
+  font-size: 13px;
+}
+.ahFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ahPick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.ahFilters .smallBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+}
+.ahStrip {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1.1fr;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+.ahStrip > div {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding: 14px 16px;
+  border-right: 1px solid var(--rule);
+}
+.ahStrip > div:last-child {
+  border-right: 0;
+}
+.ahStrip .label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.ahStrip strong {
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ahStrip strong small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.ahStrip .note {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.adminHome .late,
+.adminHome td.late {
+  color: var(--overdue);
+  font-weight: 600;
+}
+.adminHome .zero {
+  color: var(--ink-4);
+}
+.adminHome td.paid {
+  color: var(--ledger);
+}
+.ahMeter {
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--track);
+}
+.ahMeter > i {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  border-radius: 4px;
+  background: var(--blue);
+}
+.ahMeter.pace > i {
+  background: var(--ledger);
+}
+.ahMeter.pace > b {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+.ahBarCell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  white-space: nowrap;
+}
+.ahBarCell .ahMeter {
+  width: 54px;
+}
+.ahTable {
+  width: 100%;
+}
+.ahTable th.r,
+.ahTable td.r {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ahTable th {
+  white-space: nowrap;
+}
+/* The two widest tables let their headings wrap so they fit a 1280 screen. */
+.ahMatrix th,
+.ahFunnel th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+.ahMatrix th,
+.ahMatrix td,
+.ahFunnel th,
+.ahFunnel td {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.ahTable td.muted {
+  color: var(--ink-3);
+}
+.ahTable tr.total td {
+  border-top: 2px solid var(--ink-2);
+  background: var(--paper-2);
+  font-weight: 600;
+}
+.ahTable td small {
+  color: var(--ink-4);
+}
+.ahWho {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.ahWho > i {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--blue-tint);
+  color: var(--navy);
+  font-size: 10px;
+  font-weight: 600;
+  font-style: normal;
+}
+.ahRank {
+  display: inline-block;
+  width: 18px;
+  color: var(--ink-4);
+  font-size: 12px;
+}
+.ahMatrix tr.grp th {
+  background: transparent;
+  text-align: center;
+  color: var(--ink-3);
+  padding-bottom: 2px;
+}
+.ahMatrix tr.grp th[colspan] {
+  border-bottom: 2px solid var(--blue);
+}
+.ahMatrix tr.grp th.jobs {
+  border-bottom-color: var(--redline);
+}
+.ahMatrix .jobs {
+  border-left: 1px solid var(--rule-strong);
+}
+.ahFlags {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+.ahFlags > div {
+  padding: 12px 14px;
+  min-height: 92px;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.ahFlags > div:nth-child(4n) {
+  border-right: 0;
+}
+.ahFlags > div:nth-last-child(-n + 4) {
+  border-bottom: 0;
+}
+.ahFlagHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.ahFlagHead b {
+  font-size: 20px;
+  line-height: 24px;
+}
+.ahFlags .ok .ahFlagHead {
+  color: var(--ink-4);
+}
+.ahFlags ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.ahFlags li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 12.5px;
+}
+.ahFlags li > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ahFlags li small,
+.ahFlags li.more {
+  color: var(--ink-3);
+}
+.ahFlags li a {
+  color: var(--ink);
+}
+@media (max-width: 1100px) {
+  .ahStrip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ahFlags {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adminHome section {
+    overflow-x: auto;
+  }
+}

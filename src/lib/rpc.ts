@@ -87,6 +87,8 @@ export function rpcRoute(action: string, p: Payload): Route {
     // Admin only (Stage 7B): check or remove a payment, move a job back, reopen a job or company.
     case "admin":
       return write("admin_action", { p });
+    case "admin-home":
+      return read("admin_home", { p });
     case "payments-waiting":
       return read("payments_waiting");
     case "settings":

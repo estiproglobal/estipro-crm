@@ -7,6 +7,7 @@ import "./work-log.css";
 import "./shift.css";
 import "./clean.css";
 import "./stage-6d.css";
+import "./admin.css";
 import "./dialer.css";
 import "./cream.css";
 import "./option-b.css";

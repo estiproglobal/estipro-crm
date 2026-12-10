@@ -289,6 +289,8 @@ Derived from won amount and payments: `awaiting` (none paid), `partly_paid`, `pa
 
 **Admin actions (migration 30, decision 97).** `admin_action(p)` is for managers and admins only: `check_payment`, `reject_payment` (unchecked only, reason required, deletes the row, audit log keeps it), `move_back` (Price sent to Plans received), `reopen_job` (lost, or won with no payment; needs `next`), `reopen_company` (Not a fit or Do not contact; needs `next`, which goes to each open job, or to the company when it has none). `payments_waiting()` lists unchecked payments for an admin.
 
+**Admin home (migration 31, decision 98).** `admin_home(p)` takes `campaign`, `rep` and `period` (`month`, `last_month`, `quarter`) and returns the number strip, this shift by BDE, pipeline by BDE, the eight Needs attention lists, closest to close and the funnel by BDE. Managers and admins only.
+
 ## 5. The follow-up rule (the reason this CRM exists)
 
 These invariants must hold. Enforce them in the database (constraints, triggers) and in the server actions, and check them with a nightly repair job.

@@ -28,14 +28,25 @@ test("admin checks a payment from the Command center and the job shows Paid", as
   await winWithPayment(page);
   await asAdmin(page);
   await page.getByRole("link", { name: "Command center", exact: true }).click();
-  const list = page.getByRole("region", { name: "Payments to check" });
-  const row = list.getByRole("row", { name: /Harbor Point Medical Office/ });
-  await expect(row).toContainText("$450.00");
-  await expect(row).toContainText("Demo Rep");
-  await page.screenshot({ path: folder + "/payments-to-check-1440.png", fullPage: true });
-  await row.getByRole("button", { name: "Check" }).click();
-  await expect(list.getByText("Payment checked. $450.00 on Harbor Point Medical Office now counts as paid.")).toBeVisible();
-  await expect(list.getByText("No payment is waiting for a check.")).toBeVisible();
+  const home = page.locator(".adminHome");
+  // The home loads in one call and shows the six numbers and every block.
+  await expect(home.getByRole("region", { name: "Numbers for the period" })).toContainText("Won, not paid yet");
+  await expect(home.getByRole("region", { name: "Numbers for the period" })).toContainText("No target set");
+  for (const name of ["This shift by BDE", "Pipeline by BDE", "Closest to close", "Funnel by BDE"])
+    await expect(home.getByRole("region", { name })).toBeVisible();
+  const box = home.getByRole("group", { name: "Payments to check" });
+  await expect(box).toContainText("Harbor Point Medical Office");
+  await expect(box).toContainText("$450.00");
+  await page.screenshot({ path: folder + "/admin-home-1440.png", fullPage: true });
+  await box.getByRole("button", { name: "Check" }).click();
+  await expect(home.getByText("Payment checked. $450.00 on Harbor Point Medical Office now counts as paid.")).toBeVisible();
+  await expect(box.getByRole("button", { name: "Check" })).toHaveCount(0);
+  await expect(home.getByRole("region", { name: "Numbers for the period" })).toContainText("$450");
+  // The filters reload the page's numbers: the second BDE has no jobs.
+  await page.evaluate(() => scrollTo(0, 0));
+  await home.getByRole("button", { name: "BDE, All 2" }).click();
+  await page.getByRole("option", { name: "Second Rep" }).click();
+  await expect(home.getByRole("region", { name: "Closest to close" })).toContainText("No open jobs.");
   await page.goto(record(5));
   await expect(job(page).getByText("Checked", { exact: true })).toBeVisible();
   await expect(job(page).getByText("Paid", { exact: true })).toBeVisible();

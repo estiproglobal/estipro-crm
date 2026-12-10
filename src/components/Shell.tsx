@@ -30,7 +30,7 @@ import type { CompanyCall } from "../lib/companies";
 import { Pipeline } from "./Pipeline";
 import { Brand } from "./Brand";
 import { Command, Modal } from "./Command";
-import { PaymentsToCheck } from "./AdminActions";
+import { AdminHome } from "./AdminHome";
 import {
   pagesFor,
   slug,
@@ -401,6 +401,8 @@ export function Shell({
             />
           ) : page === "Dialer mode" ? (
             <DialerMode profile={profile} call={companyAction} route={companyRoute} />
+          ) : page === "Command center" ? (
+            <AdminHome call={companyAction} />
           ) : home && data.dataError ? (
             <div className="inlineState">
               Workspace could not load.{" "}
@@ -432,48 +434,6 @@ export function Shell({
                   </div>
                 ))}
               </div>
-              {page === "Command center" && (
-                <>
-                  <PaymentsToCheck call={companyAction} />
-                  <h2>Recent open jobs</h2>
-                  {data.jobs.length ? (
-                    <table className="records workTable">
-                      <thead>
-                        <tr>
-                          <th>Job</th>
-                          <th>Company</th>
-                          <th>Stage</th>
-                          <th>Record</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {data.jobs.map((j) => (
-                          <tr key={j.id}>
-                            <td>{j.name}</td>
-                            <td>{j.company}</td>
-                            <td>
-                              <i
-                                className={
-                                  "square " +
-                                  (j.stage === "price_sent"
-                                    ? "stage2"
-                                    : "stage1")
-                                }
-                              />{" "}
-                              {j.stage === "price_sent"
-                                ? "Price sent"
-                                : "Plans received"}
-                            </td>
-                            <td>{j.ref}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  ) : (
-                    <p>No open jobs.</p>
-                  )}
-                </>
-              )}
               <h2>
                 {page === "Today"
                   ? "Your next follow-ups"
