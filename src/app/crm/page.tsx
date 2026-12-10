@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 export default async function CRM() {
   const data = await getWorkspace();
   if (!data) redirect("/sign-in");
+  if (data === "choose-password") redirect("/set-password");
   return (
     <CrmApp
       data={data}

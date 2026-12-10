@@ -22,6 +22,8 @@ const tokens = new Map(),
   codes = new Map();
 let latestCode = null;
 let passwordSet = null;
+// What updateUser saved as user_metadata, per user (the "password chosen" mark, decision 79).
+const metadata = new Map();
 let retryDirectory = true;
 let retryShift = true;
 // Stage 6D: the token carries the email and how the person signed in (a link or a password),
@@ -109,13 +111,15 @@ const fixture = createServer(async (req, res) => {
   if (!actor) return json({ msg: "Sign in required" }, 401);
   if (u.pathname === "/auth/v1/user" && req.method === "PUT" && body.password)
     passwordSet = { id: actor.id, password: body.password };
+  if (u.pathname === "/auth/v1/user" && req.method === "PUT" && body.data)
+    metadata.set(actor.id, { ...(metadata.get(actor.id) ?? {}), ...body.data });
   if (u.pathname === "/auth/v1/user")
     return json({
       ...actor,
       role: "authenticated",
       aud: "authenticated",
       app_metadata: {},
-      user_metadata: {},
+      user_metadata: metadata.get(actor.id) ?? {},
     });
   if (u.pathname === "/auth/v1/logout") {
     tokens.delete((req.headers.authorization ?? "").slice(7));
@@ -295,6 +299,12 @@ try {
   await expect(
     page.getByRole("heading", { name: "Choose your password" }),
   ).toBeVisible();
+  // Leaving before saving a password does not open the CRM (decision 79).
+  await page.goto(origin + "/crm");
+  await expect(page).toHaveURL(/set-password$/);
+  await expect(
+    page.getByRole("heading", { name: "Choose your password" }),
+  ).toBeVisible();
   await page.getByLabel("New password").fill("fixture-pass-2");
   await page.getByLabel("Type it again").fill("fixture-pass-3");
   await page.getByRole("button", { name: "Save and open the CRM" }).click();
@@ -306,11 +316,16 @@ try {
     page.getByRole("heading", { name: "Command center", exact: true }),
   ).toBeVisible();
   assert.deepEqual(passwordSet, { id: users[1].id, password: "fixture-pass-2" });
+  assert.equal(metadata.get(users[1].id)?.password_set, true);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Command center", exact: true }),
+  ).toBeVisible();
   users[1].is_active = false;
   await page.reload();
   await expect(page).toHaveURL(/sign-in$/);
   console.log(
-    "Passed sign-in, link then choose password, route protection, authenticated company reads and writes, loading, retry, duplicate detection, prospect capture, logout and deactivation.",
+    "Passed sign-in, link then choose password (and no CRM before it), route protection, authenticated company reads and writes, loading, retry, duplicate detection, prospect capture, logout and deactivation.",
   );
 } finally {
   await browser?.close();

@@ -5,8 +5,27 @@
  */
 export type AuthClaims = {
   amr?: (string | { method?: string; timestamp?: number })[] | null;
+  user_metadata?: Record<string, unknown> | null;
 };
 const linkMethods = ["otp", "magiclink", "email", "invite", "recovery", "email/signup"];
+const methods = (claims: AuthClaims | null | undefined) =>
+  (claims?.amr ?? []).map((a) => (typeof a === "object" ? a?.method : a));
+/** This session came from a sign-in link, not from typing a password. */
+export function signedInByLink(claims: AuthClaims | null | undefined) {
+  const used = methods(claims);
+  return used.some((m) => !!m && linkMethods.includes(m)) && !used.includes("password");
+}
+/** Set when the person saves a password on "Choose your password" (decision 79). */
+export function passwordChosen(metadata: Record<string, unknown> | null | undefined) {
+  return metadata?.password_set === true;
+}
+/**
+ * Someone who opened a sign-in link but never saved a password must choose one before using the
+ * CRM, or they cannot sign in again (4 Dec, decision 79). A password sign-in always passes.
+ */
+export function mustChoosePassword(claims: AuthClaims | null | undefined) {
+  return signedInByLink(claims) && !passwordChosen(claims?.user_metadata);
+}
 export function freshLink(claims: AuthClaims | null | undefined, now = Date.now()) {
   return (claims?.amr ?? []).some(
     (a) =>

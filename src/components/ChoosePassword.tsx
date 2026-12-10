@@ -7,11 +7,16 @@ export function ChoosePassword({
   name,
   email,
   fresh,
+  expired = false,
+  logout,
 }: {
   name: string;
   email: string;
   /** Opened right after a sign-in link; otherwise the current password is needed. */
   fresh: boolean;
+  /** Signed in by a link that has run out, with no password saved yet (decision 79). */
+  expired?: boolean;
+  logout?: () => Promise<void>;
 }) {
   const router = useRouter();
   const [current, setCurrent] = useState(""),
@@ -39,6 +44,26 @@ export function ChoosePassword({
     }
     setBusy(false);
   }
+  if (expired)
+    return (
+      <main className="loginPage">
+        <header>
+          <span>Estipro CRM</span>
+        </header>
+        <div className="loginArea">
+          <Brand large />
+          <h1>Choose your password</h1>
+          <p role="status">
+            {"Hi " + name + ". You need a password before you can use the CRM, and your sign-in link has run out. Ask your admin for a new sign-in link, then choose your password on this screen."}
+          </p>
+          {logout && (
+            <form className="soloForm" action={logout}>
+              <button className="primaryBtn">Sign out</button>
+            </form>
+          )}
+        </div>
+      </main>
+    );
   return (
     <main className="loginPage">
       <header>

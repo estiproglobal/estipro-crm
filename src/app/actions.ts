@@ -1,5 +1,5 @@
 "use server";
-import { client, configured, session } from "../lib/session";
+import { client, configured, needsPassword, session } from "../lib/session";
 import { freshLink } from "../lib/fresh-link";
 import type { Workspace } from "../lib/workspace";
 import { redirect } from "next/navigation";
@@ -99,7 +99,8 @@ export async function choosePassword(
     if (check.error)
       return { ok: false, message: "That is not your current password." };
   }
-  const { error } = await s.db.auth.updateUser({ password });
+  // The mark lets the CRM tell who still has to choose a password after a link (decision 79).
+  const { error } = await s.db.auth.updateUser({ password, data: { password_set: true } });
   if (error?.code === "weak_password")
     return { ok: false, message: "Pick a longer or less common password." };
   if (error?.code === "same_password")
@@ -121,9 +122,11 @@ export async function logout() {
   }
   redirect("/sign-in");
 }
-export async function getWorkspace(): Promise<Workspace | null> {
+export async function getWorkspace(): Promise<Workspace | "choose-password" | null> {
   const s = await session();
   if (!s) return null;
+  // Signed in by a link but never saved a password: choose one first (decision 79).
+  if (await needsPassword(s)) return "choose-password";
   const { db, profile } = s;
   // One overview call (Stage 6D, QA item 1); managers also get the recent open jobs.
   const [overview, jobs] = await Promise.all([

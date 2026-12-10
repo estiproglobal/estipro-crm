@@ -49,7 +49,7 @@ Claude then loads the CRM's tables and rules into the test project, runs the tes
 ### Open items, in order
 
 1. ~~Rotate two secrets~~ **Done 3 Dec, 2:40 AM PKT.** New secret key `crm-server-3-dec`, the old one deleted; new database password; both in `.env.local` and checked by Claude. The live site never used the secret key.
-2. **Hear back from the BDEs:** who signed in, anything slow or confusing. Claude can see sign-ins from its side.
+2. **Hear back from the BDEs:** who signed in, anything slow or confusing. Claude can see sign-ins from its side. **4 Dec, 2:17 AM PKT: none of the four had ever signed in** (the 1 Dec links ran out). A fifth BDE, Jalen (Bakht Hussain, `jalen@`), was added (decision 69). Fresh links for all five are made with `scripts/sign-in-links.mjs` when they are ready to open them (decision 70).
 3. **`crm@estiproglobal.com` mailbox** (step 6), then Claude connects it to Supabase so the CRM emails its own sign-in links. Until then, every new sign-in needs a link from Claude.
 4. **Backup key** (step 7) and the first backup run, then the restore test (`docs/BACKUP-RESTORE.md`).
 5. **Two hand fixes after the import:** My Roofing Crew (proposal sent: add the job at Price sent if still open) and Industrial Facilities Solutions (closed: add the won job and payment); four phone numbers that are not 10-digit US numbers; Seve or Steve at FCF Drywall.
@@ -77,5 +77,6 @@ Since 6D the browser talks to the Supabase project directly (decision 64), so th
 
 - Settings live in `.env.local` on Ali's PC (never uploaded). The database password has special characters, so tools must percent-encode it before use.
 - Database changes: `npx supabase db push --db-url <address>`; one-off checks: `npx supabase db query --remote=<address>` (one statement per call). Security check: `npx supabase db advisors --remote=<address> --type security` (clean on 1 Dec).
-- New sign-in link for someone: generate a magic link with the secret key and send them `https://crm.estiproglobal.com/auth/confirm?token_hash=...&type=magiclink` (the confirm page keeps previews from using it up). It lasts one hour, so make it when the person is ready to open it. It leads to "Choose your password".
+- New sign-in link for someone: `node scripts/sign-in-links.mjs` (the five BDEs) or `node scripts/sign-in-links.mjs <email> ...`. It writes `https://crm.estiproglobal.com/auth/confirm?token_hash=...&type=magiclink` links with a short message into `import/invite-links.txt` (the confirm page keeps previews from using them up). Each lasts one hour, so make them when the people are ready to open them. They lead to "Choose your password" (checked end to end on 4 Dec with the test account).
+- New team member: create the sign-in account with the secret key (`auth.admin.createUser`, email confirmed, no password), then add the CRM profile row in `public.users` with SQL through the database address (role, campaigns, calling name, manager).
 - The service key cannot read or write `public.users` (by design). Add a CRM profile with SQL through the database address instead.

@@ -80,4 +80,4 @@ Brand folder (read-only): `D:\Business\Estipro Global Files\Brand Assets\`
 
 - Estipro Global, LLC. Phone (314) 877-8007. Email info@estiproglobal.com. Website www.estiproglobal.com.
 - Team in Lahore, Pakistan (PKT, UTC+5, no daylight saving), selling to US clients on US hours.
-- Users today: Ali (admin), a manager to be named, BDEs Zainab Ali, Mouzam Ali, Hassaan, Mursaleen. Ask Ali for emails and calling names when stage 2 needs them.
+- Users today: Ali (admin), a manager to be named, BDEs Zainab Ali, Mouzam Ali, Hassaan, Mursaleen and Bakht Hussain (calling name Jalen, added 4 Dec, decision 69). Emails and calling names: DECISIONS 47 and 69.

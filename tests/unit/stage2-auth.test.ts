@@ -70,7 +70,7 @@ it("sets a chosen password only when both match and are long enough", async () =
   );
   expect(update).not.toHaveBeenCalled();
   expect((await choosePassword("long-enough-1", "long-enough-1")).ok).toBe(true);
-  expect(update).toHaveBeenCalledWith({ password: "long-enough-1" });
+  expect(update).toHaveBeenCalledWith({ password: "long-enough-1", data: { password_set: true } });
 });
 it("needs a live sign-in to choose a password", async () => {
   fake.session.mockResolvedValue(null);
@@ -96,7 +96,7 @@ it("needs the current password when the sign-in link is not fresh (QA item 46)",
   check.mockResolvedValue({ error: null });
   expect((await choosePassword("long-enough-1", "long-enough-1", "right")).ok).toBe(true);
   expect(check).toHaveBeenCalledWith({ email: "rep@estiproglobal.com", password: "right" });
-  expect(update).toHaveBeenCalledWith({ password: "long-enough-1" });
+  expect(update).toHaveBeenCalledWith({ password: "long-enough-1", data: { password_set: true } });
 });
 it("explains a weak password", async () => {
   const update = vi.fn().mockResolvedValue({ error: { code: "weak_password" } });

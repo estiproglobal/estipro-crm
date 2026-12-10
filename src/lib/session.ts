@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Profile } from "./workspace";
+import { mustChoosePassword, passwordChosen, type AuthClaims } from "./fresh-link";
 export function configured() {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -45,4 +46,19 @@ export async function session() {
   )
     return null;
   return { db, profile: data as Profile, claims };
+}
+/**
+ * Must this person choose a password before using the CRM (decision 79)? Only a session from a
+ * sign-in link can need it. The sign-in token can be up to an hour old, so a token without the
+ * "password chosen" mark is checked against the sign-in service before sending anyone back.
+ * If that check cannot be made, the person is let through rather than locked out.
+ */
+export async function needsPassword(s: {
+  db: Awaited<ReturnType<typeof client>>;
+  claims: AuthClaims;
+}) {
+  if (!mustChoosePassword(s.claims)) return false;
+  const { data, error } = await s.db.auth.getUser();
+  if (error || !data?.user) return false;
+  return !passwordChosen(data.user.user_metadata);
 }
