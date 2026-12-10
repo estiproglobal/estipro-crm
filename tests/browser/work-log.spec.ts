@@ -124,6 +124,23 @@ test("snooze, sample selection and editable email drafts", async ({ page }) => {
       .first(),
   ).toBeVisible();
 });
+// R1 (3 Dec re-check): the log box on a company page froze after a save that kept the
+// follow-up. Two logs in a row, without a reload, must both save.
+test("the log box takes a second log right after the first", async ({ page }) => {
+  await page.goto(record);
+  const form = page.getByRole("form", { name: "Log activity and schedule" });
+  for (const note of ["First try, no answer.", "Second try, left a voicemail."]) {
+    await form.getByRole("button", { name: "Call", exact: true }).click();
+    await form.getByRole("button", { name: /Voicemail/ }).click();
+    await form.getByLabel("Activity notes").fill(note);
+    await form.getByRole("button", { name: /Log and schedule/ }).click();
+    await expect(
+      page.locator(".timeline").getByText(note, { exact: true }),
+    ).toBeVisible();
+    await expect(form.getByLabel("Activity notes")).toBeEnabled();
+    await expect(form.getByLabel("Activity notes")).toHaveValue("");
+  }
+});
 test("phone layout keeps logging and scheduling reachable", async ({
   page,
 }) => {

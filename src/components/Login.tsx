@@ -104,8 +104,9 @@ export function Login({
           <div role="status">{message}</div>
         </form>
         <p className="loginHelp">
-          First time, or forgot your password? Ask your admin for a sign-in
-          link.
+          {links
+            ? "First time, or forgot your password? Choose Email link above."
+            : "First time, or forgot your password? Ask your admin for a sign-in link."}
         </p>
       </div>
     </main>
