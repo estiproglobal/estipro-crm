@@ -243,7 +243,11 @@ export function StageDialog({
   const [noBid, setNoBid] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const set = (k: string) => (v: string) => setF((x) => ({ ...x, [k]: v }));
+  // Changing any field clears the last error, so a fixed amount no longer shows it (R4).
+  const set = (k: string) => (v: string) => {
+    setError("");
+    setF((x) => ({ ...x, [k]: v }));
+  };
   const input = (k: string) => ({
     value: f[k] ?? "",
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(k)(e.target.value),
@@ -266,6 +270,15 @@ export function StageDialog({
     e.preventDefault();
     if (busy) return;
     setError("");
+    // The house message for an empty or wrong field, not the browser's own bubble (R7).
+    const bad = (e.currentTarget as HTMLFormElement).querySelector<HTMLInputElement>("input:invalid, select:invalid, textarea:invalid");
+    if (bad) {
+      // "Price, USD" reads "Price is needed."; "Note (required)" reads "Note is needed."
+      const name = bad.labels?.[0]?.textContent?.replace(/\(.*?\)/g, "").split(",")[0].trim() || "This field";
+      setError(bad.validity.valueMissing ? name + " is needed." : bad.validationMessage || "Check " + name + ".");
+      bad.focus();
+      return;
+    }
     const amount = money(f.amount);
     if ((move === "price" || move === "payment" || move === "won") && !(amount > 0)) {
       setError(
@@ -357,7 +370,7 @@ export function StageDialog({
   }
   return (
     <Modal title={titles[move]} close={close}>
-      <form className="stageForm" onSubmit={submit}>
+      <form className="stageForm" onSubmit={submit} noValidate>
         {move === "asked" && <p>You asked them for a job. Follow-ups switch to a weekly call or email.</p>}
         {move === "back_samples" && <p>The company goes back to Samples sent and its follow-up date stays the same.</p>}
         {move === "awaiting" && (

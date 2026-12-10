@@ -163,7 +163,10 @@ export function Pipeline({
         const d = await shiftCall<Detail>(call, "detail", { company: r.company_id });
         const job = d.stage.jobs.find((j) => j.id === r.id);
         const m = job && nextMove(d.stage, job);
-        if (job && m && m !== "samples") setMoving({ move: m, job, info: d.stage, company: r.company_id });
+        if (job && m && m !== "samples") {
+          setNotice(""); // a new dialog clears the last "saved" line (R4)
+          setMoving({ move: m, job, info: d.stage, company: r.company_id });
+        }
       } catch (e) {
         setError(message(e));
       }

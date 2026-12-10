@@ -337,6 +337,13 @@ th {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Narrow screens: a long stage name wraps to a second line instead of being cut (R3). */
+@media (max-width: 1279px) {
+  .ladder li b {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 .ladder li b small {
   margin-left: 6px;
   font-size: 10px;

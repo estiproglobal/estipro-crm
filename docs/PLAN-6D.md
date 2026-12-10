@@ -1,6 +1,6 @@
 # Stage 6D plan: Dialer mode and the QA fixes
 
-**Status:** planned 2 Dec 2026, approved in outline by Ali (decisions 52 to 56). **Built and tested on Ali's PC on 2 Dec (decisions 57 to 66); not uploaded yet.** See "Where 6D stands" below.
+**Status: done. Approved by Ali 11 Dec 2026 at the go-live sign-off (decision 90).** The 11 Dec fixes (R6, R3 to R5, R7, R9, decisions 86 and 87; the hidden empty call script line, decision 89) are built on Ali's PC and go out with the next upload; R8 (decision 85) goes live 11 Dec at 2:55 AM PKT. History: planned 2 Dec 2026, approved in outline by Ali (decisions 52 to 56). **Built and tested on Ali's PC on 2 Dec (decisions 57 to 66); not uploaded yet.** See "Where 6D stands" below.
 
 ## Where 6D stands (2 Dec 2026)
 
@@ -14,9 +14,9 @@ Still to do, in order:
 1. ~~Ali rotates the Supabase secret key and database password~~ **Done 3 Dec.**
 2. ~~Backup, QA clean-up, migrations, security advisor~~ **Done 3 Dec** (GO-LIVE-STEPS "Stage 6D upload"; migrations 22 to 27, advisor clean).
 3. **Done 3 Dec, 3:29 AM PKT:** commit `04f50d3` pushed with Ali's OK; live on Netlify about a minute later (security header, sign-in page without the Email link tab, style guide 404, `/crm` sends signed-out visitors to sign-in). Upload the code outside the shift with Ali's OK. The batches were built together and tested together, so Claude recommends **one upload** with all five migrations rather than five (each part depends on the database changes of the ones before; splitting now would ship combinations that were never tested). Netlify can still roll back the code in one click.
-4. Ali's hands-on script (section 3) on the live site. **QA re-check on the live site done 3 Dec, 4:00 to 4:40 AM PKT** (marked in `docs/QA-REPORT-2026-12-01.md`): every fixed item passes except 27 and 42 (partly); new findings R1 to R9, the main one R1 (the log box freezes after a note on a company page; closed 10 Dec, decision 82). The three fake companies (EP-0123 to EP-0125) were deleted on 10 Dec with `scripts/test-records-cleanup.sql` (decision 72); the old `scripts/recheck-cleanup.sql` was never run and is deleted (decision 82).
+4. ~~Ali's hands-on script (section 3) on the live site.~~ **Dropped 11 Dec (Ali):** the 3 Dec re-check ran every step and the BDEs use the CRM daily; Ali approves 6C and 6D at the go-live sign-off instead. **QA re-check on the live site done 3 Dec, 4:00 to 4:40 AM PKT** (marked in `docs/QA-REPORT-2026-12-01.md`): every fixed item passes except 27 and 42 (partly); new findings R1 to R9, the main one R1 (the log box freezes after a note on a company page; closed 10 Dec, decision 82). The three fake companies (EP-0123 to EP-0125) were deleted on 10 Dec with `scripts/test-records-cleanup.sql` (decision 72); the old `scripts/recheck-cleanup.sql` was never run and is deleted (decision 82).
 5. ~~Training manual~~ **Done 3 Dec:** version 2, 57 slides. Two new Dialer mode slides, Follow-up mode (key U) in place of Focus mode, sign-in without the Email link tab, every screenshot retaken, checked slide by slide in PowerPoint (`training/README.md`).
-6. Ali: turn off the "Powered by Netlify" badge (QA item 39). Checked 3 Dec: the new security policy does not block it, it still shows on the live sign-in page.
+6. Closed 11 Dec (decision 88): the "Powered by Netlify" badge stays; hiding it needs a paid Netlify plan. Was: Ali: turn off the "Powered by Netlify" badge (QA item 39). Checked 3 Dec: the new security policy does not block it, it still shows on the live sign-in page.
 7. ~~Change 6D-1: Follow-up mode~~ **Built 3 Dec** (below); goes out in the same upload.
 
 ## Change 6D-1: Follow-up mode (Ali, 2 Dec, decision 67). Built 3 Dec (decision 68)

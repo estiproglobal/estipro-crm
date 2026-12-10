@@ -33,9 +33,9 @@ Claude then loads the CRM's tables and rules into the test project, runs the tes
 | 4 (done, decision 49) | Answers on the import preview: the 9 merges, and the 8 rows that need a person. | Before real data goes into the test project. |
 | 5 (done: crm-estipro.netlify.app, test database) | Netlify: sign up with the company GitHub account, connect the `estipro-crm` repo. | Hosting for the app. |
 | 6 (address done 1 Dec, decision 51) | Hostinger: create the `crm@estiproglobal.com` mailbox for sign-in emails. The `crm` DNS record is in. | Sign-in links. |
-| 7 | The backup key: keep the private key on a USB stick and on paper (see `docs/BACKUP-RESTORE.md`). | Only you can open a backup. |
-| 8 | Which BDE pilots it for the first week. | One person first, next to the sheet. |
-| 9 | Go-live approval: production project, real import, invites. | Nothing goes live without your OK (CLAUDE.md rule 9). |
+| 7 (done 10 Dec, decision 84) | The backup key: keep the private key on a USB stick and on paper (see `docs/BACKUP-RESTORE.md`). | Only you can open a backup. |
+| 8 (done 11 Dec: Zainab is the de facto pilot) | Which BDE pilots it for the first week. | One person first, next to the sheet. |
+| 9 (done 11 Dec, decision 90) | Go-live approval: production project, real import, invites. | Nothing goes live without your OK (CLAUDE.md rule 9). |
 
 ## Where we stopped (1 Dec 2026)
 
@@ -49,11 +49,11 @@ Claude then loads the CRM's tables and rules into the test project, runs the tes
 ### Open items, in order
 
 1. ~~Rotate two secrets~~ **Done 3 Dec, 2:40 AM PKT.** New secret key `crm-server-3-dec`, the old one deleted; new database password; both in `.env.local` and checked by Claude. The live site never used the secret key.
-2. **Hear back from the BDEs:** who signed in, anything slow or confusing. Claude can see sign-ins from its side. **4 Dec, 2:17 AM PKT: none of the four had ever signed in** (the 1 Dec links ran out). A fifth BDE, Jalen (Bakht Hussain, `jalen@`), was added (decision 69). Fresh links for all five are made with `scripts/sign-in-links.mjs` when they are ready to open them (decision 70).
+2. **Done 11 Dec (Ali takes it over):** Ali gathers the BDEs' feedback himself, including whether anyone has seen "Could not reach the CRM" (QA R2), and brings any problems back to be recorded and fixed. On 11 Dec the live database showed Zainab (52 logs in 7 days), Muqeet and Hassaan working in the CRM; Mouzam signed in with no logs; Mursaleen and Bakht not yet signed in (they can use Email link on the sign-in page). Was: **Hear back from the BDEs:** who signed in, anything slow or confusing. Claude can see sign-ins from its side. **4 Dec, 2:17 AM PKT: none of the four had ever signed in** (the 1 Dec links ran out). A fifth BDE, Jalen (Bakht Hussain, `jalen@`), was added (decision 69). Fresh links for all five are made with `scripts/sign-in-links.mjs` when they are ready to open them (decision 70).
 3. **`crm@estiproglobal.com` mailbox** (step 6). **Connected 10 Dec (decision 83):** mailbox made by Ali; SMTP login and a test send checked by Claude; Supabase custom SMTP on (`smtp.hostinger.com`, 465, sender "Estipro CRM"); the Magic link template sends `https://crm.estiproglobal.com/auth/confirm?token_hash=...&type=magiclink` (text in `docs/email-templates/magic-link.html`). First test link sent to `alizc@` at 11:01 PM PKT; Ali confirmed it arrived and led to "Choose your password". **Switched on 10 Dec, 11:08 PM PKT** with Ali's OK: on Netlify `MAIL_LINKS=on` added and `APP_URL` changed from the old `crm-estipro.netlify.app` to `https://crm.estiproglobal.com`, then redeployed (27 s). Checked on the live site, signed out: the Email link tab shows and a link request for `adrianm@` is accepted. **Item done.**
 4. **Backup key** (step 7) and the first backup run, then the restore test (`docs/BACKUP-RESTORE.md`). **Done 10 Dec (decision 84):** key pair made, lock committed (`5acde99`), `SUPABASE_DB_URL` secret added by Ali, first run #10 green (608 KB), backup unlocked on Ali's PC and all 59 tables matched the live row counts.
 5. ~~**Two hand fixes after the import:**~~ **Dropped 10 Dec (decision 82):** the preloaded companies are archived (decision 71), so there is nothing to fix. Was: My Roofing Crew (proposal sent: add the job at Price sent if still open) and Industrial Facilities Solutions (closed: add the won job and payment); four phone numbers that are not 10-digit US numbers; Seve or Steve at FCF Drywall.
-6. **Go-live approval** (step 9): production Supabase project or keep the current one, the real import, invites, retire the sheet. The address `crm.estiproglobal.com` is already done.
+6. **Done 11 Dec (decision 90):** the current project `estipro-crm-test` is the real CRM database; import and invites are settled; the Google sheet is retired (view only) on Mon 14 Dec, which Ali does himself. 6C and 6D are approved. Was: **Go-live approval** (step 9): production Supabase project or keep the current one, the real import, invites, retire the sheet. The address `crm.estiproglobal.com` is already done.
 
 ### Next step (2 Dec 2026): Stage 6D
 

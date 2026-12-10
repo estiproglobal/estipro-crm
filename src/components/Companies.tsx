@@ -371,6 +371,7 @@ export function Companies({
               <label>
                 <input
                   type="checkbox"
+                  aria-label={"Show " + v + " column"}
                   disabled={k === "name"}
                   checked={cols.includes(k)}
                   onChange={(e) =>

@@ -175,15 +175,14 @@ export function ShiftWork({
             !item.detail.deals.some((d) =>
               ["price_sent", "plans_received"].includes(d.stage),
             ) && <p>No open deals.</p>}
-          <h3>Call script</h3>
-          <p>
-            {item.script
-              ? mergeText(
-                  item.script,
-                  recordFields(c, item.detail.people[0], t, profile),
-                )
-              : "No call script for this stage."}
-          </p>
+          {/* No heading or empty line when the stage has no script; stage scripts come with the
+              Release 2 templates editor (decision 89, QA item 51). */}
+          {item.script && (
+            <>
+              <h3>Call script</h3>
+              <p>{mergeText(item.script, recordFields(c, item.detail.people[0], t, profile))}</p>
+            </>
+          )}
         </div>
       </div>
     </div>

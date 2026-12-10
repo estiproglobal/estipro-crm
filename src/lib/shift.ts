@@ -119,8 +119,10 @@ export function group(r: QueueRow, now: Date, cutoff: string) {
     cutoff,
   );
   if (state === "overdue") return groups[0];
-  if (state === "upcoming" || !callableNow(now, r.timezone, r.calling_window))
-    return groups[2];
+  if (state === "upcoming") return groups[2];
+  // A callback whose time has come is a call to make now, even outside their office hours:
+  // the client chose that time (R9). Untimed follow-ups still wait for their calling window.
+  if (!r.due_at && !callableNow(now, r.timezone, r.calling_window)) return groups[2];
   return groups[1];
 }
 /**
@@ -139,7 +141,8 @@ export function focusable(r: QueueRow, now: Date) {
     r.status === "open" &&
     !r.is_triage &&
     (!r.due_at || Date.parse(r.due_at) <= now.getTime()) &&
-    callableNow(now, r.timezone, r.calling_window)
+    // A callback whose time has come is ready even outside office hours (R9).
+    (!!r.due_at || callableNow(now, r.timezone, r.calling_window))
   );
 }
 export function ordered(rows: QueueRow[], f: Filters) {

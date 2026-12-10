@@ -166,6 +166,20 @@ it("keeps the PKT shift across midnight and honors each US zone's calling window
     "Overdue",
   );
 });
+it("puts a late callback under Callable now even when their office is closed (R9)", () => {
+  // 1:30 AM PKT; the callback was at 1:15 AM PKT, and the company has no calling days.
+  const now = new Date("2026-11-25T01:30:00+05:00");
+  const late = {
+    ...base,
+    due_date: null,
+    due_at: "2026-11-24T20:15:00Z",
+    calling_window: { ...standardWindow, days: [] },
+  } as QueueRow;
+  expect(group(late, now, "06:00")).toBe("Callable now");
+  expect(focusable(late, now)).toBe(true);
+  // Not yet due: still Later today.
+  expect(group({ ...late, due_at: "2026-11-24T21:00:00Z" }, now, "06:00")).toBe("Later today");
+});
 it("moves Mountain's strip for DST, keeps Arizona fixed and ranks timed callbacks first", () => {
   const winter = zoneBand("2026-12-01", "America/Denver", standardWindow),
     summer = zoneBand("2026-07-01", "America/Denver", standardWindow);

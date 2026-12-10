@@ -144,15 +144,19 @@ export const words = (s: string | null | undefined) =>
 /** House date style, "Tue 8 Dec", with the year only when it is not this year. */
 export const dateLabel = (s: string | null | undefined) =>
   s ? dayLabelYear(s.slice(0, 10), shiftDay(new Date())) : "";
-/** "Tue 8 Dec", or "Tue 8 Dec, 11:30 PM PKT" for a timed next step (QA item 30). */
+/** "Tue 8 Dec", or "Tue 8 Dec, 11:30 PM PKT" for a timed next step (QA item 30). A date with a
+ *  clock time is the calendar date in PKT, never the shift day: 4:22 AM Thursday reads "Thu",
+ *  not the Wednesday shift it belongs to (decision 86). */
 export function dueLabel(day: string, at?: string | null) {
   if (!at) return dateLabel(day);
+  const moment = new Date(at);
   const time = new Intl.DateTimeFormat("en-US", {
     hour: "numeric",
     minute: "2-digit",
     timeZone: "Asia/Karachi",
-  }).format(new Date(at));
-  return dateLabel(day) + ", " + time + " PKT";
+  }).format(moment);
+  const calendar = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(moment);
+  return dateLabel(calendar) + ", " + time + " PKT";
 }
 export const localTime = (zone: string) =>
   new Intl.DateTimeFormat("en-US", {

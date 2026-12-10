@@ -242,6 +242,8 @@ export function CompanyRecord({
       tab?.focus();
       return;
     }
+    // A new dialog clears the last "saved" line, so it never sits beside a new error (R4).
+    setNotice("");
     setStageMove({ move, job: j });
   }
   // D records a new set of plans from anywhere on the record.
@@ -252,6 +254,7 @@ export function CompanyRecord({
       if (e.key.toLowerCase() !== "d" || e.ctrlKey || e.metaKey || e.altKey) return;
       if (t.closest("input,textarea,select,[contenteditable],dialog")) return;
       e.preventDefault();
+      setNotice("");
       setStageMove({ move: "plans", job: null });
     }
     window.addEventListener("keydown", key);
@@ -308,6 +311,12 @@ export function CompanyRecord({
     nextText = pending?.next ?? c.next_step,
     closed = c.lifecycle === "not_a_fit" || c.lifecycle === "do_not_contact",
     wonJobs = info?.jobs.filter((j) => j.stage === "won").length ?? 0;
+  // The company's next step is its earliest open follow-up. When that one is a payment chase
+  // waiting for a manager's check, the box says the chase is paused (R5).
+  const earliest = [...(detail?.tasks ?? [])].sort(
+    (a, b) => a.due.localeCompare(b.due) || (a.due_at ?? "￿").localeCompare(b.due_at ?? "￿"),
+  )[0];
+  const chasePaused = !pending && !!earliest?.pending_payment;
   return (
     <div className="coRecord">
       <a className="backLink" href="#companies">
@@ -723,10 +732,13 @@ export function CompanyRecord({
                   )}
                 </div>
                 <p>
-                  {nextText ||
-                    (canEdit ? "None scheduled" : "Visible to the owner")}
+                  {chasePaused
+                    ? "Payment chase paused. A manager is checking the payment."
+                    : nextText ||
+                      (canEdit ? "None scheduled" : "Visible to the owner")}
                 </p>
-                {due && <small>{dueLabel(due, pending ? null : c.due_at)}</small>}
+                {due && !chasePaused && <small>{dueLabel(due, pending ? null : c.due_at)}</small>}
+                {chasePaused && <small>You can still log calls.</small>}
               </section>
               <Cadence task={task} />
               <section>
