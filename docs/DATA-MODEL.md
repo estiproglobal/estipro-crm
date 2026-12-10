@@ -291,6 +291,8 @@ Derived from won amount and payments: `awaiting` (none paid), `partly_paid`, `pa
 
 **Admin home (migration 31, decision 98).** `admin_home(p)` takes `campaign`, `rep` and `period` (`month`, `last_month`, `quarter`) and returns the number strip, this shift by BDE, pipeline by BDE, the eight Needs attention lists, closest to close and the funnel by BDE. Managers and admins only.
 
+**Redlines (migration 32, decision 99).** `redline_action(p)`: `post` (admins only; `company`, optional `deal`, `body`) adds a row to `comments` and a notice to the owner; `resolve` (`id`; the record's owner or an admin) sets `resolved_at` and `resolved_by`. `mentions` stays unused.
+
 ## 5. The follow-up rule (the reason this CRM exists)
 
 These invariants must hold. Enforce them in the database (constraints, triggers) and in the server actions, and check them with a nightly repair job.

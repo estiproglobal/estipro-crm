@@ -12,7 +12,7 @@ import {
 import { Cadence, Timeline, WorkLog } from "./WorkLog";
 import type { Pending } from "../lib/logging";
 import { StageDialog, StageLadder } from "./StageLadder";
-import { AdminDialog, JobPayments, type AdminMove } from "./AdminActions";
+import { AdminDialog, JobPayments, RedlineBox, type AdminMove } from "./AdminActions";
 import {
   activeJob,
   dayLabel,
@@ -166,6 +166,7 @@ export function CompanyRecord({
     [rev, setRev] = useState(0),
     [stageMove, setStageMove] = useState<{ move: Move; job: Job | null } | null>(null);
   const [adminMove, setAdminMove] = useState<AdminMove | null>(null);
+  const [redline, setRedline] = useState(false);
   const [workingDeal, setWorkingDeal] = useState<string | null | undefined>(
     undefined,
   );
@@ -262,6 +263,21 @@ export function CompanyRecord({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [canEdit, info]);
+  // R opens the redline box for an admin.
+  const adminRole = profile.role !== "bde";
+  useEffect(() => {
+    if (!adminRole) return;
+    function key(e: KeyboardEvent) {
+      const t = e.target as HTMLElement;
+      if (e.key.toLowerCase() !== "r" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t.closest("input,textarea,select,[contenteditable],dialog")) return;
+      e.preventDefault();
+      setNotice("");
+      setRedline(true);
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [adminRole]);
   function start(action: string, p: Person | null = null) {
     setPerson(p);
     setFormError("");
@@ -343,6 +359,11 @@ export function CompanyRecord({
         </div>
         {canEdit ? (
           <div className="workButtons">
+            {isAdmin && (
+              <button className="redlineBtn" onClick={() => setRedline(true)}>
+                Add redline <kbd>R</kbd>
+              </button>
+            )}
             <button onClick={() => start("facts")}>Edit company</button>
             {isAdmin && closed && (
               <button onClick={() => setAdminMove({ kind: "reopen_company", company: c.id, name: c.name })}>
@@ -680,8 +701,33 @@ export function CompanyRecord({
                   {notice}
                 </p>
               )}
+              {redline && isAdmin && (
+                <RedlineBox
+                  company={c.id}
+                  owner={c.owner_id === profile.id ? null : (c.owner ?? null)}
+                  jobs={info?.jobs.filter((j) => j.stage !== "lost") ?? []}
+                  call={call}
+                  close={() => setRedline(false)}
+                  done={(n) => {
+                    setRedline(false);
+                    adminDone(n);
+                  }}
+                />
+              )}
               <Timeline
                 entries={pending?.entry ? [pending.entry, ...detail.history] : detail.history}
+                resolve={
+                  canEdit
+                    ? async (id) => {
+                        try {
+                          await call("redline", { kind: "resolve", id });
+                          adminDone("Redline resolved.");
+                        } catch (err) {
+                          setNotice(message(err));
+                        }
+                      }
+                    : undefined
+                }
               />
             </div>
             <div>

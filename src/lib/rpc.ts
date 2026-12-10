@@ -87,6 +87,9 @@ export function rpcRoute(action: string, p: Payload): Route {
     // Admin only (Stage 7B): check or remove a payment, move a job back, reopen a job or company.
     case "admin":
       return write("admin_action", { p });
+    // Redlines (Stage 7B): an admin posts one, the owner or an admin resolves it.
+    case "redline":
+      return write("redline_action", { p });
     case "admin-home":
       return read("admin_home", { p });
     case "payments-waiting":

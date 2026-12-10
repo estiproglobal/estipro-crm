@@ -56,6 +56,9 @@ export type Entry = {
   job: string | null;
   day: string;
   pinned: boolean;
+  /** Set on a redline once its owner or an admin has resolved it. */
+  resolved_at?: string | null;
+  resolved_by?: string | null;
 };
 /** A log shown at once on the record while the database confirms it (QA item 2, spec 15). */
 export type Pending = { entry: Entry | null; next: string; due: string } | null;

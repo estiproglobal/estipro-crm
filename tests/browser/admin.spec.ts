@@ -107,3 +107,32 @@ test("admin reopens a company closed as not a fit, with its next step", async ({
   await expect(page.locator(".timeline").getByText("Company reopened")).toBeVisible();
   await expect(page.locator(".nextFollow")).toContainText("Ask what they are bidding next");
 });
+
+test("admin posts a redline, the owner sees it pinned and resolves it", async ({ page }) => {
+  await page.goto(record(5));
+  // A BDE has no redline button.
+  await expect(page.getByRole("button", { name: /Add redline/ })).toHaveCount(0);
+  await asAdmin(page);
+  await page.goto(record(5));
+  await expect(page.locator(".coHeading h2")).toBeVisible();
+  await page.keyboard.press("r");
+  const box = page.getByRole("form", { name: "New redline" });
+  await box.getByRole("button", { name: /Post redline/ }).click();
+  await expect(box.getByRole("alert")).toHaveText("Write the redline first.");
+  await box.getByLabel("Redline", { exact: true }).fill("Ask for the very next job this week, not sometime.");
+  await page.screenshot({ path: folder + "/redline-new-1440.png" });
+  await page.keyboard.press("Control+Enter");
+  await expect(page.getByText("Redline posted. Demo has been told.")).toBeVisible();
+  const entry = page.locator(".entry.redline", { hasText: "Ask for the very next job this week" });
+  await expect(entry).toBeVisible();
+  await expect(entry.getByRole("button", { name: "Mark resolved" })).toBeVisible();
+  // The owner sees it pinned and resolves it.
+  await page.getByLabel("Preview view").selectOption("bde");
+  await page.goto(record(5));
+  await expect(entry).toBeVisible();
+  await page.screenshot({ path: folder + "/redline-pinned-1440.png", fullPage: true });
+  await entry.getByRole("button", { name: "Mark resolved" }).click();
+  await expect(page.getByText("Redline resolved.")).toBeVisible();
+  await expect(entry).toContainText("Resolved by Demo");
+  await expect(entry.getByRole("button", { name: "Mark resolved" })).toHaveCount(0);
+});

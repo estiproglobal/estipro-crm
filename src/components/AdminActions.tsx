@@ -4,7 +4,7 @@
 // next step, so the follow-up rule holds.
 import { useState } from "react";
 import { Modal } from "./Command";
-import { DayField } from "./Controls";
+import { DayField, Select } from "./Controls";
 import { Choice } from "./StageLadder";
 import { message, type CompanyCall } from "../lib/companies";
 import { shiftDay } from "../lib/time";
@@ -267,5 +267,103 @@ export function JobPayments({
       ))}
       {error && <p role="alert">{error}</p>}
     </div>
+  );
+}
+
+/** An admin writes a redline on the company or on one of its jobs. Ctrl Enter posts it. */
+export function RedlineBox({
+  company,
+  owner,
+  jobs,
+  call,
+  close,
+  done,
+}: {
+  company: string;
+  owner: string | null;
+  jobs: Job[];
+  call: CompanyCall;
+  close: () => void;
+  done: (notice: string) => void;
+}) {
+  const [body, setBody] = useState("");
+  const [deal, setDeal] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function post() {
+    if (busy) return;
+    if (!body.trim()) return setError("Write the redline first.");
+    setBusy(true);
+    try {
+      await call("redline", { kind: "post", company, deal, body });
+      done(
+        "Redline posted." +
+          (owner ? " " + owner.split(" ")[0] + " has been told." : ""),
+      );
+    } catch (err) {
+      setError(message(err));
+      setBusy(false);
+    }
+  }
+  return (
+    <form
+      className="redlineNew"
+      aria-label="New redline"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void post();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          void post();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          close();
+        }
+      }}
+    >
+      <div className="redlineHead">
+        <b>New redline</b>
+        <span>
+          {owner ? owner.split(" ")[0] + " gets a notice. " : ""}It stays pinned
+          on this page until it is marked resolved.
+        </span>
+      </div>
+      <textarea
+        autoFocus
+        aria-label="Redline"
+        maxLength={1000}
+        rows={3}
+        value={body}
+        onChange={(e) => {
+          setError("");
+          setBody(e.target.value);
+        }}
+      />
+      {error && <p role="alert">{error}</p>}
+      <div className="redlineFoot">
+        <button className="primaryBtn" disabled={busy}>
+          Post redline <kbd>Ctrl Enter</kbd>
+        </button>
+        <button type="button" onClick={close}>
+          Cancel
+        </button>
+        {jobs.length > 0 && (
+          <span className="redlineOn">
+            On
+            <Select
+              label="Redline on"
+              value={deal}
+              onChange={setDeal}
+              options={[
+                ["", "The company"],
+                ...jobs.map((j) => [j.id, j.name] as const),
+              ]}
+            />
+          </span>
+        )}
+      </div>
+    </form>
   );
 }

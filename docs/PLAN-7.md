@@ -47,7 +47,9 @@ On the live CRM (read only, 11 Dec): one payment waits for a check, $400 on EP-0
 
 **Built 11 Dec on Ali's PC (decision 97), not uploaded:** migration 30 (`admin_action`, `payments_waiting`, payments on each job in `company_stage_detail`). Screens: a "Payments to check" list on the Command center, payments with Check and Remove on the job card, "Move back to Plans received" and "Reopen job" on the job card, "Reopen company" on a closed company. 18 database tests (`tests/unit/admin-paths.test.ts`) and 3 browser tests (`tests/browser/admin.spec.ts`); screenshots in `design/qa/stage-7b/`. 
 
-**Admin home built 11 Dec on Ali's PC (decision 98), not uploaded:** migration 31 (`admin_home`), `src/components/AdminHome.tsx`, 6 database tests (`tests/unit/admin-home.test.ts`), screenshot `design/qa/stage-7b/admin-home-1440.png`. Not done: numbers do not yet open the list behind them (only Needs attention and Closest to close lines open the record), the custom period, and clicking a BDE name to open their queue. Still to do in 7B: redlines.
+**Admin home built 11 Dec on Ali's PC (decision 98), not uploaded:** migration 31 (`admin_home`), `src/components/AdminHome.tsx`, 6 database tests (`tests/unit/admin-home.test.ts`), screenshot `design/qa/stage-7b/admin-home-1440.png`. Not done: numbers do not yet open the list behind them (only Needs attention and Closest to close lines open the record), the custom period, and clicking a BDE name to open their queue. 
+
+**Redlines built 11 Dec on Ali's PC (decision 99), not uploaded:** migration 32 (`redline_action`, and `record_work` now says who resolved a redline), the redline box and "Mark resolved" on the record, 5 database tests (`tests/unit/redlines.test.ts`) and 1 browser test. **7B is built except:** numbers on the admin home that open the list behind them, the custom period, and a BDE name that opens their queue.
 
 ### 7B. Admin home and redlines
 

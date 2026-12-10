@@ -64,7 +64,14 @@ function pktLabel(at: Date) {
   }).format(at);
   return dayLabel(day) + ", " + time + " PKT";
 }
-export function Timeline({ entries }: { entries: Entry[] }) {
+export function Timeline({
+  entries,
+  resolve,
+}: {
+  entries: Entry[];
+  /** Given when this person may resolve a redline: the record's owner or an admin. */
+  resolve?: (id: string) => void;
+}) {
   const [filter, setFilter] = useState("All");
   const filtered = entries
     .filter(
@@ -105,7 +112,9 @@ export function Timeline({ entries }: { entries: Entry[] }) {
           <div
             data-kind={e.kind}
             className={
-              "entry " + (e.pinned ? "redline" : "") + (e.id === "pending" ? " savingEntry" : "")
+              "entry " +
+              (e.pinned ? "redline" : e.kind === "redline" ? "redline resolved" : "") +
+              (e.id === "pending" ? " savingEntry" : "")
             }
           >
             <div>
@@ -142,6 +151,16 @@ export function Timeline({ entries }: { entries: Entry[] }) {
                 .join(" / ")}
             </small>
             {e.body && <p>{e.body}</p>}
+            {e.kind === "redline" && e.pinned && resolve && (
+              <button className="smallBtn redlineDone" onClick={() => resolve(e.id)}>
+                Mark resolved
+              </button>
+            )}
+            {e.kind === "redline" && e.resolved_at && (
+              <small className="redlineResolved">
+                Resolved by {(e.resolved_by ?? "someone").split(" ")[0]}, {dateLabel(shiftDay(new Date(e.resolved_at)))}
+              </small>
+            )}
           </div>
         </div>
       ))}

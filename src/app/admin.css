@@ -299,3 +299,71 @@
     overflow-x: auto;
   }
 }
+
+/* ---------- Redlines (Stage 7B), to design/reference-v3/record-redline.html ---------- */
+.redlineBtn {
+  border-color: var(--redline);
+  background: var(--redline-tint);
+  color: var(--redline-ink);
+}
+.redlineNew {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--redline);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+.redlineHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.redlineHead b {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+  color: var(--redline-ink);
+}
+.redlineNew textarea {
+  width: 100%;
+  padding: 8px 10px;
+  resize: vertical;
+}
+.redlineFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.redlineOn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.entry.redline .redlineDone {
+  margin-top: 6px;
+  color: var(--blue);
+  font-weight: 600;
+}
+.entry.redline.resolved {
+  border-left-color: var(--rule-strong);
+  background: var(--paper-2);
+}
+.entry.redline.resolved strong,
+.entry.redline.resolved p {
+  color: var(--ink-3);
+}
+.redlineResolved {
+  display: block;
+  margin-top: 4px;
+  color: var(--ledger);
+  font-weight: 600;
+}
