@@ -51,7 +51,7 @@ On the live CRM (read only, 11 Dec): one payment waits for a check, $400 on EP-0
 
 **Redlines built 11 Dec on Ali's PC (decision 99), not uploaded:** migration 32 (`redline_action`, and `record_work` now says who resolved a redline), the redline box and "Mark resolved" on the record, 5 database tests (`tests/unit/redlines.test.ts`) and 1 browser test. 
 
-**7B finished 11 Dec on Ali's PC (decision 100), not uploaded:** migration 33 (`admin_list`, the "Payment to check" notice), clickable numbers and BDE names, custom dates. 7B waits for Ali's approval and its upload (migrations 30 to 33).
+**7B finished 11 Dec on Ali's PC (decision 100), not uploaded:** migration 33 (`admin_list`, the "Payment to check" notice), clickable numbers and BDE names, custom dates. **Approved by Ali 11 Dec (decision 101).** It waits for its upload (migrations 30 to 33).
 
 ### 7B. Admin home and redlines
 
