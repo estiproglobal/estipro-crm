@@ -1,6 +1,6 @@
 # Stage 6D plan: Dialer mode and the QA fixes
 
-**Status: done. Approved by Ali 11 Dec 2026 at the go-live sign-off (decision 90).** The 11 Dec fixes (R6, R3 to R5, R7, R9, decisions 86 and 87; the hidden empty call script line, decision 89) are built on Ali's PC and go out with the next upload; R8 (decision 85) goes live 11 Dec at 2:55 AM PKT. History: planned 2 Dec 2026, approved in outline by Ali (decisions 52 to 56). **Built and tested on Ali's PC on 2 Dec (decisions 57 to 66); not uploaded yet.** See "Where 6D stands" below.
+**Status: done. Approved by Ali 11 Dec 2026 at the go-live sign-off (decision 90).** Everything is live: R8 (decision 85, migration 29) on 11 Dec at 12:58 AM PKT, and the 11 Dec fixes (R6, R3 to R5, R7, R9, decisions 86 and 87; the hidden empty call script line, decision 89) at 12:59 AM PKT (commits `4f3caf5`, `b6825da`), with Ali's OK and a backup first. History: planned 2 Dec 2026, approved in outline by Ali (decisions 52 to 56). **Built and tested on Ali's PC on 2 Dec (decisions 57 to 66); not uploaded yet.** See "Where 6D stands" below.
 
 ## Where 6D stands (2 Dec 2026)
 
