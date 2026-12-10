@@ -6,9 +6,9 @@ The CRM looks like a clean, modern sales tool in the HubSpot style: white pages,
 
 ## 1. The ideas
 
-1. **White and calm.** White pages, light grey lanes and headers, thin borders. No cream, no texture.
+1. **White and calm, cream where you work.** White pages, light grey lanes and headers, thin borders. On each page the one working surface sits on brand cream so it stands out: the call log, the Dialer capture card, the reason banner in Follow-up mode, the next follow-up on a company, the row you are on in Today (decision 77). Boxes to type in stay white. No texture.
 2. **Cards hold things.** Related information sits in a rounded card with a 1 px border and a soft lift.
-3. **Color has a job.** Amber: needs you now. Blue: what you selected, links, focus. Green: won and paid. Red: overdue and lost. Everything else is navy and grey.
+3. **Color has a job, and one code everywhere (decision 78).** Blue: a lead being worked (new lead to awaiting project), plus selection, links and focus. Orange: a job with money on the table (plans received, price sent), and "needs you now". Green: won, delivered, paid. Red: late and overdue. Stage dots, stage pills, Pipeline lanes, Today's group bands, the stage line and job cards on a company, and timeline edges all follow it (`src/app/option-b.css`). Everything else is navy and grey.
 4. **Stages are always visible.** Every company and job shows its stage, and the next stage is one click or one key away.
 5. **Fast first.** Keyboard everything. Nothing decorative gets in the way of logging a call.
 
@@ -22,6 +22,9 @@ One light theme. Colors live only in `src/app/tokens.css` as CSS variables, so a
 | `--paper-2` | `#F6F8FB` | table headers, board lanes, recessed areas |
 | `--sheet` | `#FFFFFF` | cards, inputs, popovers |
 | `--wash` | `#F3F6FA` | hover |
+| `--cream` | `#F4EDE2` | brand cream: header strip of a working surface |
+| `--cream-soft` | `#FAF6EF` | body of a working surface |
+| `--cream-rule` | `#E5D9C5` | borders on cream |
 | `--rule` | `#E6EAF0` | borders and hairlines |
 | `--rule-strong` | `#D5DCE5` | input and button borders |
 | `--ink` | `#13253A` | primary text |

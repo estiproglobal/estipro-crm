@@ -114,7 +114,7 @@ export function StageLadder({
           const leadTarget =
             canEdit && !job && i <= 3 && i !== here && (key === "project_asked" || key === "awaiting_project" || (key === "samples_sent" && here > 1));
           return (
-            <li key={key} className={state}>
+            <li key={key} className={state} data-stage={key}>
               <i aria-hidden="true" />
               {gap !== null && i < 8 && <em>{gap === 0 ? "same day" : gap + (gap === 1 ? " day" : " days")}</em>}
               {state === "next" && canEdit ? (

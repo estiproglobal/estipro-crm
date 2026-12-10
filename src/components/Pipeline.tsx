@@ -376,7 +376,7 @@ export function Pipeline({
           const total = rows.reduce((s, r) => s + Number((k === "owed" ? Math.max(0, (r.won_amount ?? 0) - (r.amount_paid ?? 0)) : k === "paid" ? r.amount_paid : r.value) ?? 0), 0);
           const weighted = rows.reduce((s, r) => s + Number(r.weighted ?? 0), 0);
           return (
-            <section className="lane" key={k} aria-label={label}>
+            <section className="lane" data-lane={k} key={k} aria-label={label}>
               <header>
                 <h3>
                   {label} <small>{rows.length}</small>

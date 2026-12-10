@@ -507,6 +507,10 @@ export function Companies({
                     >
                       {k === "name" ? (
                         <a href={"#companies/" + c.id}>{c.name}</a>
+                      ) : k === "display_stage" || k === "temperature" ? (
+                        <span className="cellTag" data-tag={c[k]}>
+                          {value(c, k)}
+                        </span>
                       ) : k === "next_step" ? (
                         <>
                           <span>

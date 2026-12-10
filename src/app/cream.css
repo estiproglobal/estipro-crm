@@ -1,0 +1,87 @@
+/* Brand cream on white (decision 77). On every page the one place the BDE works, or must read
+   first, sits on cream; everything around it stays white. Boxes to type in stay white, so they
+   read as boxes. */
+
+/* The call log: company page, Today and Follow-up mode. */
+.workComposer {
+  background: var(--cream-soft);
+  border-color: var(--cream-rule);
+}
+.workComposer .workContext,
+.workComposer .workTabs {
+  background: var(--cream);
+  border-color: var(--cream-rule);
+}
+.workComposer .workContext {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.workComposer .nextStep,
+.workComposer .stageRow {
+  border-color: var(--cream-rule);
+}
+.workComposer .stageRow {
+  background: var(--cream);
+}
+.workComposer input,
+.workComposer textarea,
+.workComposer select,
+.workComposer .pickBtn,
+.workComposer .outcomes button:not([aria-pressed="true"]),
+.workComposer .workTabs button,
+.workComposer .workButtons button:not(.primaryBtn),
+.workComposer .suggested:not([aria-pressed="true"]),
+.workComposer .dayPicks button:not([aria-pressed="true"]),
+.workComposer .toggles button:not([aria-pressed="true"]) {
+  background-color: var(--sheet);
+}
+.workComposer .workTabs button {
+  background-color: transparent;
+}
+/* The small labels were the hardest part to read: darker and a touch larger. */
+.workComposer .label,
+.workComposer .nextStep label,
+.workComposer .nextLine label,
+.workComposer .nextLine small,
+.workComposer .workContext label,
+.workComposer .stepHint,
+.workComposer details > summary {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+/* Stage dialogs: the next step box. */
+.nextStepBox {
+  background: var(--cream-soft);
+  border-color: var(--cream-rule);
+}
+
+/* Today: the clock, and the row you are on. */
+.shiftTotals .pktClock {
+  background: var(--cream-soft);
+}
+.queueRow.active:focus-within,
+.queueRow:hover:not(.priceRow) {
+  background: var(--cream-soft);
+}
+
+/* Dialer mode: the capture card. */
+.capCard {
+  background: var(--cream-soft);
+  border-color: var(--cream-rule);
+}
+
+/* Follow-up mode: why you are calling. */
+.focusReason {
+  background: var(--cream);
+  border-color: var(--cream-rule);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+}
+
+/* Company page: the next follow-up, the one fact to read before calling. */
+.nextFollow {
+  background: var(--cream-soft);
+  border: 1px solid var(--cream-rule);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}

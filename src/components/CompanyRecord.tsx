@@ -376,7 +376,7 @@ export function CompanyRecord({
           </button>
         </div>
       )}
-      <div className="coLedger">
+      <div className="coLedger" data-stage={c.display_stage}>
         {[
           ["Owner", c.owner],
           ["Stage", words(c.display_stage).replace(/^\w/, (x) => x.toUpperCase())],
@@ -672,7 +672,7 @@ export function CompanyRecord({
                   const open = openJobs([d]).length > 0;
                   const m = open ? nextMove(info, d) : null;
                   return (
-                    <div className="dealSlab" key={d.id}>
+                    <div className="dealSlab" data-stage={d.stage} key={d.id}>
                       <small>{d.ref}</small>
                       <strong>{d.name}</strong>
                       <Facts
@@ -715,7 +715,7 @@ export function CompanyRecord({
                 })}
                 {!info?.jobs.length && <p>No job yet. When drawings arrive, record the plans.</p>}
               </section>
-              <section>
+              <section className="nextFollow">
                 <div className="sectionHead">
                   <h3>Next follow-up</h3>
                   {info?.jobs.some((j) => j.stage === "plans_received") && (

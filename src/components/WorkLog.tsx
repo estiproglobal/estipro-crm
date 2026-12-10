@@ -99,6 +99,7 @@ export function Timeline({ entries }: { entries: Entry[] }) {
         <div key={e.id}>
           {filtered[i - 1]?.day !== e.day && <h4>{dateLabel(e.day)}</h4>}
           <div
+            data-kind={e.kind}
             className={
               "entry " + (e.pinned ? "redline" : "") + (e.id === "pending" ? " savingEntry" : "")
             }

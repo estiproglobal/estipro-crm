@@ -1,0 +1,244 @@
+/* The colour code (decision 78, "option B"): colour carries meaning on every page, on top of
+   the cream working surfaces. One code everywhere: blue is a lead being worked, orange is a job
+   with money on the table, green is won, red is late. On when <html> has the class optB, which
+   the app layout always sets; the local demo can switch it off to show option A. */
+.optB {
+  /* Stage dots keep their shapes and take the family colour. */
+  .sNew {
+    box-shadow: inset 0 0 0 1px var(--blue);
+    outline-color: var(--blue);
+  }
+  .sSamples {
+    box-shadow: inset 0 0 0 1.5px var(--blue);
+  }
+  .sAsked {
+    box-shadow: inset 0 0 0 1.5px var(--blue), inset 0 -4px 0 var(--blue);
+  }
+  .sAwaiting {
+    background: var(--blue);
+    box-shadow: inset 0 0 0 2px var(--sheet), 0 0 0 1px var(--blue);
+  }
+  .sPlans {
+    background: var(--redline);
+    box-shadow: inset 0 0 0 2px var(--sheet), 0 0 0 1px var(--redline);
+  }
+  .sPrice {
+    background: var(--redline);
+  }
+
+  /* A stage name next to its dot becomes a soft pill in the family colour. */
+  b:has(> .stageDot) {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 9px 1px 8px;
+    border-radius: 999px;
+    background: var(--paper-2);
+    font-weight: 600;
+  }
+  b:has(> .sNew),
+  b:has(> .sSamples),
+  b:has(> .sAsked),
+  b:has(> .sAwaiting) {
+    background: var(--blue-tint);
+  }
+  b:has(> .sPlans),
+  b:has(> .sPrice) {
+    background: var(--redline-tint);
+    color: var(--redline-ink);
+  }
+  b:has(> .sWon),
+  b:has(> .sDelivered),
+  b:has(> .sPaid) {
+    background: var(--ledger-tint);
+    color: var(--ledger);
+  }
+
+  /* Today: each group is a coloured band, and its rows carry the colour down the left edge. */
+  .queueGroup h3 {
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--paper-2);
+  }
+  .queueGroup h3.queuePrice {
+    background: var(--redline-tint);
+  }
+  .queueGroup h3.queueLate {
+    background: var(--overdue-tint);
+  }
+  .queueGroup[data-group="Callable now"] h3 {
+    background: var(--ledger-tint);
+    color: var(--ledger);
+  }
+  .queueGroup[data-group="Overdue"] .queueRow:not(.priceRow) {
+    border-left: 3px solid var(--overdue);
+  }
+  .queueGroup[data-group="Callable now"] .queueRow:not(.priceRow) {
+    border-left: 3px solid var(--ledger);
+  }
+  .queueGroup[data-group="Later today"] .queueRow:not(.priceRow) {
+    border-left: 3px solid var(--rule-strong);
+  }
+  .shiftTotals .lateMetric {
+    background: var(--overdue-tint);
+  }
+
+  /* Pipeline: orange lanes are open jobs, green lanes are won. Late cards show red. */
+  .lane[data-lane="plans"],
+  .lane[data-lane="price"] {
+    background: var(--redline-tint);
+    box-shadow: inset 0 3px 0 var(--redline);
+  }
+  .lane[data-lane="owed"],
+  .lane[data-lane="paid"] {
+    background: var(--ledger-tint);
+    box-shadow: inset 0 3px 0 var(--ledger);
+  }
+  .jobCard.late {
+    border-left: 3px solid var(--overdue);
+  }
+  .leadStages button {
+    box-shadow: inset 0 3px 0 var(--blue);
+  }
+  .leadStages button[aria-selected="true"] {
+    box-shadow: inset 0 3px 0 var(--blue), inset 0 -3px 0 var(--blue);
+  }
+
+  /* Lists: cream header, striped rows, a red edge on anything late. */
+  .records th {
+    background: var(--cream);
+  }
+  .records tbody tr:nth-child(even) td {
+    background: var(--paper-2);
+  }
+  .records tbody tr:has(.lateText) td:first-child {
+    box-shadow: inset 3px 0 0 var(--overdue);
+  }
+
+  /* Company page: the stage line, the stage cell and the job cards follow the same code. */
+  .ladder li[data-stage]:not(.future):not(.next) > i {
+    background: var(--blue);
+  }
+  .ladder li[data-stage].current > i {
+    background: var(--sheet);
+    box-shadow: inset 0 0 0 3px var(--blue);
+  }
+  .ladder li[data-stage]:not(.current):not(.next):not(.future)::before {
+    border-top-color: var(--blue);
+  }
+  .ladder li[data-stage="plans_received"]:not(.future):not(.next) > i,
+  .ladder li[data-stage="price_sent"]:not(.future):not(.next) > i {
+    background: var(--redline);
+  }
+  .ladder li[data-stage="plans_received"].current > i,
+  .ladder li[data-stage="price_sent"].current > i {
+    background: var(--sheet);
+    box-shadow: inset 0 0 0 3px var(--redline);
+  }
+  .ladder li[data-stage="plans_received"]:not(.current):not(.next):not(.future)::before,
+  .ladder li[data-stage="price_sent"]:not(.current):not(.next):not(.future)::before {
+    border-top-color: var(--redline);
+  }
+  .ladder li[data-stage="won"]:not(.future):not(.next) > i,
+  .ladder li[data-stage="delivered"]:not(.future):not(.next) > i,
+  .ladder li[data-stage="paid"]:not(.future):not(.next) > i {
+    background: var(--ledger);
+  }
+  .ladder li[data-stage="won"].current > i,
+  .ladder li[data-stage="delivered"].current > i,
+  .ladder li[data-stage="paid"].current > i {
+    background: var(--sheet);
+    box-shadow: inset 0 0 0 3px var(--ledger);
+  }
+  .ladder li[data-stage="won"]:not(.current):not(.next):not(.future)::before,
+  .ladder li[data-stage="delivered"]:not(.current):not(.next):not(.future)::before {
+    border-top-color: var(--ledger);
+  }
+  .coLedger[data-stage] > div:nth-child(2) {
+    background: var(--blue-tint);
+    border-top-color: var(--blue);
+  }
+  .coLedger[data-stage="plans_received"] > div:nth-child(2),
+  .coLedger[data-stage="price_sent"] > div:nth-child(2) {
+    background: var(--redline-tint);
+    border-top-color: var(--redline);
+  }
+  .coLedger[data-stage="won"] > div:nth-child(2) {
+    background: var(--ledger-tint);
+    border-top-color: var(--ledger);
+  }
+  .coLedger[data-stage="nurture"] > div:nth-child(2),
+  .coLedger[data-stage="not_a_fit"] > div:nth-child(2),
+  .coLedger[data-stage="do_not_contact"] > div:nth-child(2) {
+    background: var(--paper-2);
+    border-top-color: var(--ink-4);
+  }
+  .dealSlab[data-stage] {
+    border-left: 4px solid var(--redline);
+  }
+  .dealSlab[data-stage="won"] {
+    border-left-color: var(--ledger);
+  }
+  .dealSlab[data-stage="lost"] {
+    border-left-color: var(--ink-4);
+  }
+
+  /* Timeline: what kind of touch it was, at a glance. */
+  .entry[data-kind] {
+    padding-left: 10px;
+    border-left: 3px solid var(--rule-strong);
+  }
+  .entry[data-kind="call"] {
+    border-left-color: var(--blue);
+  }
+  .entry[data-kind="email"],
+  .entry[data-kind="text"] {
+    border-left-color: var(--navy);
+  }
+  .entry[data-kind="samples_sent"] {
+    border-left-color: var(--ledger);
+  }
+  .entry[data-kind="stage_change"],
+  .entry.redline {
+    border-left-color: var(--redline);
+  }
+
+  /* Dialer mode: leads left too long. */
+  .dlRow:has(.dlAge.old) {
+    box-shadow: inset 3px 0 0 var(--overdue);
+    background: var(--overdue-tint);
+  }
+
+  /* Companies list: stage and temperature as pills, same code as everywhere else. */
+  .companyTable th {
+    background: var(--cream);
+  }
+  .companyTable tbody tr:nth-child(even) td {
+    background: var(--paper-2);
+  }
+  .cellTag {
+    display: inline-block;
+    padding: 1px 9px;
+    border-radius: 999px;
+    background: var(--blue-tint);
+    font-weight: 600;
+  }
+  .cellTag[data-tag="plans_received"],
+  .cellTag[data-tag="price_sent"],
+  .cellTag[data-tag="hot"] {
+    background: var(--redline-tint);
+    color: var(--redline-ink);
+  }
+  .cellTag[data-tag="won"] {
+    background: var(--ledger-tint);
+    color: var(--ledger);
+  }
+  .cellTag[data-tag="warm"] {
+    background: var(--cream);
+  }
+  .cellTag[data-tag="nurture"],
+  .cellTag[data-tag="not_a_fit"],
+  .cellTag[data-tag="do_not_contact"] {
+    background: var(--paper-2);
+    color: var(--ink-2);
+  }
+}

@@ -323,7 +323,7 @@ export function Today({
             // Price due shows only when there is one (decision 75).
             if (g === "Price due" && !items.length) return null;
             return (
-              <div className="queueGroup" key={g}>
+              <div className="queueGroup" data-group={g} key={g}>
                 <h3
                   className={
                     g === "Price due" ? "queuePrice" : g === "Overdue" && items.length ? "queueLate" : ""

@@ -4,6 +4,10 @@
   --paper-2: #f6f8fb;
   --sheet: #ffffff;
   --wash: #f3f6fa;
+  /* Brand cream (decision 77): the working surface of each page. */
+  --cream: #f4ede2;
+  --cream-soft: #faf6ef;
+  --cream-rule: #e5d9c5;
   --rule: #e6eaf0;
   --rule-strong: #d5dce5;
   --ink: #13253a;

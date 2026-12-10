@@ -36,6 +36,10 @@ const tokenValues = new Set([
   "#e7f6ee",
   "#edf1f6",
   "#c9d6e6",
+  // Brand cream and its two tints (decision 77).
+  "#f4ede2",
+  "#faf6ef",
+  "#e5d9c5",
 ]);
 export function issues(line, tokenFile = false) {
   const hits = rules
