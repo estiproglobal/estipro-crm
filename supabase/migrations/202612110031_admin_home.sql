@@ -178,8 +178,10 @@ begin
       'paid', (select coalesce(sum(amount), 0) from paid),
       'paid_estimating', (select coalesce(sum(amount), 0) from paid where campaign = 'estimating'),
       'paid_design', (select coalesce(sum(amount), 0) from paid where campaign = 'design'),
-      -- No monthly target exists until Settings is built (decision 93).
-      'target', case when period in ('month', 'last_month') and rep is null and camp is null then (cfg->>'monthly_target')::numeric end,
+      -- The month's money target from Settings: the team's, or the campaign's when one is picked.
+      -- Empty until an admin sets one (decision 93). A quarter or custom period has no target.
+      'target', case when period in ('month', 'last_month') and rep is null then
+        (select t.revenue_usd from targets t where t.month = d1 and t.user_id is null and t.campaign is not distinct from camp) end,
       'unpaid', (select coalesce(sum(owed), 0) from unpaid),
       'unpaid_jobs', (select count(*) from unpaid),
       'unpaid_late', (select count(*) from unpaid where moment - won_at >= interval '7 days'),

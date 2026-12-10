@@ -31,6 +31,7 @@ import { Pipeline } from "./Pipeline";
 import { Brand } from "./Brand";
 import { Command, Modal } from "./Command";
 import { AdminHome } from "./AdminHome";
+import { AdminSettings } from "./AdminSettings";
 import {
   pagesFor,
   slug,
@@ -62,16 +63,26 @@ const stageFor: Record<string, number> = {
 };
 type KeyList = [string, string][];
 /** The shortcut overlay: the keys for the screen you are on first, then the ones that work everywhere. */
-function keyGroups(page: string, route: string, pages: string[]): [string, KeyList][] {
+function keyGroups(
+  page: string,
+  route: string,
+  pages: string[],
+): [string, KeyList][] {
   const everywhere: KeyList = [
     ["Search or jump to", "Ctrl K"],
     ["Search", "/"],
     ["New prospect", "N"],
     ...pages
-      .filter((p) => ["Today", "Pipeline", "Companies", "Deals", "Inbox"].includes(p))
+      .filter((p) =>
+        ["Today", "Pipeline", "Companies", "Deals", "Inbox"].includes(p),
+      )
       .map((p): [string, string] => [p, "G " + p[0]]),
-    ...(pages.includes("Dialer mode") ? [["Dialer mode", "F"] as [string, string]] : []),
-    ...(pages.includes("Follow-up mode") ? [["Follow-up mode", "U"] as [string, string]] : []),
+    ...(pages.includes("Dialer mode")
+      ? [["Dialer mode", "F"] as [string, string]]
+      : []),
+    ...(pages.includes("Follow-up mode")
+      ? [["Follow-up mode", "U"] as [string, string]]
+      : []),
     ["Close a dialog or menu", "Esc"],
     ["This list", "?"],
   ];
@@ -106,24 +117,42 @@ function keyGroups(page: string, route: string, pages: string[]): [string, KeyLi
     ["Drop", "Shift D"],
     ["Back to the capture bar", "/"],
   ];
-  const onRecord = (page === "Companies" && route && route !== "new") || (page === "Today" && !!route);
+  const onRecord =
+    (page === "Companies" && route && route !== "new") ||
+    (page === "Today" && !!route);
   const session: KeyList = [
     ["Call outcome", "1 to 7"],
     ["Save and load the next one", "Ctrl Enter"],
     ["Snooze", "Shift S"],
     ["Back to Today", "Esc"],
   ];
-  const here: [string, KeyList][] = page === "Follow-up mode"
-    ? [["In Follow-up mode", session]]
-    : onRecord
-    ? [["On this record", record], ["In the call log", composer]]
-    : page === "Today"
-      ? [["In your queue", list], ["In the call log", composer]]
-      : page === "Dialer mode"
-        ? [["In Dialer mode", dialer]]
-        : page === "Pipeline"
-          ? [["On the board", [["Next or previous card", "J / K"], ["Open", "Enter"], ["Move the stage", "M"]]]]
-          : [];
+  const here: [string, KeyList][] =
+    page === "Follow-up mode"
+      ? [["In Follow-up mode", session]]
+      : onRecord
+        ? [
+            ["On this record", record],
+            ["In the call log", composer],
+          ]
+        : page === "Today"
+          ? [
+              ["In your queue", list],
+              ["In the call log", composer],
+            ]
+          : page === "Dialer mode"
+            ? [["In Dialer mode", dialer]]
+            : page === "Pipeline"
+              ? [
+                  [
+                    "On the board",
+                    [
+                      ["Next or previous card", "J / K"],
+                      ["Open", "Enter"],
+                      ["Move the stage", "M"],
+                    ],
+                  ],
+                ]
+              : [];
   return [...here, ["Everywhere", everywhere]];
 }
 export function Shell({
@@ -143,6 +172,20 @@ export function Shell({
     [status, setStatus] = useState(""),
     [busy, setBusy] = useState(false);
   const [companyRoute, setCompanyRoute] = useState("");
+  // The admin screens stop on a refused action: a failed call raises its message.
+  const adminCall = useCallback(
+    async (
+      action: string,
+      p: Record<string, unknown>,
+      signal?: AbortSignal,
+    ) => {
+      const r = await companyAction(action, p, signal);
+      if (r && typeof r === "object" && "failure" in r)
+        throw Error(String(r.failure));
+      return r;
+    },
+    [companyAction],
+  );
   const countDue = useCallback(
     (n: number) => setTotals((t) => (t.due === n ? t : { ...t, due: n })),
     [],
@@ -164,7 +207,10 @@ export function Shell({
         })
         .catch(() => {});
     };
-    if (["Today", "Dialer mode", "Command center", "Inbox"].includes(page) || modal === "bell")
+    if (
+      ["Today", "Dialer mode", "Command center", "Inbox"].includes(page) ||
+      modal === "bell"
+    )
       refresh();
     window.addEventListener("crm-live", refresh);
     return () => {
@@ -270,7 +316,10 @@ export function Shell({
       } else if (k === "f" && validPages.split("|").includes("Dialer mode")) {
         e.preventDefault();
         navigate("Dialer mode");
-      } else if (k === "u" && validPages.split("|").includes("Follow-up mode")) {
+      } else if (
+        k === "u" &&
+        validPages.split("|").includes("Follow-up mode")
+      ) {
         e.preventDefault();
         navigate("Follow-up mode");
       }
@@ -302,7 +351,12 @@ export function Shell({
         <Icon size={16} weight="light" />
         <span>{label}</span>
         {count > 0 && (
-          <small className={hot ? "hot" : undefined} title={hot ? data.dialer?.old + " waiting 2 days or more" : undefined}>
+          <small
+            className={hot ? "hot" : undefined}
+            title={
+              hot ? data.dialer?.old + " waiting 2 days or more" : undefined
+            }
+          >
             {count}
           </small>
         )}
@@ -370,7 +424,9 @@ export function Shell({
             </small>
           )}
           {page === "Dialer mode" && (
-            <small className="shiftHeaderDate">Quick notes from dialer calls. Turn them into prospects later.</small>
+            <small className="shiftHeaderDate">
+              Quick notes from dialer calls. Turn them into prospects later.
+            </small>
           )}
           <button className="jump" onClick={() => setModal("search")}>
             <MagnifyingGlass weight="light" /> Search or jump to{" "}
@@ -400,9 +456,13 @@ export function Shell({
               count={countDue}
             />
           ) : page === "Dialer mode" ? (
-            <DialerMode profile={profile} call={companyAction} route={companyRoute} />
+            <DialerMode
+              profile={profile}
+              call={companyAction}
+              route={companyRoute}
+            />
           ) : page === "Command center" ? (
-            <AdminHome call={companyAction} />
+            <AdminHome call={adminCall} />
           ) : home && data.dataError ? (
             <div className="inlineState">
               Workspace could not load.{" "}
@@ -500,7 +560,10 @@ export function Shell({
             />
           ) : page === "Settings" ? (
             <>
-              <h2>Personal settings</h2>
+              {profile.role !== "bde" && <AdminSettings call={adminCall} />}
+              <h2>
+                {profile.role !== "bde" ? "My account" : "Personal settings"}
+              </h2>
               <form
                 className="personalForm"
                 onSubmit={(e) => {
@@ -518,7 +581,9 @@ export function Shell({
                       <dt>Calling name</dt>
                       <dd>
                         {profile.calling_name || profile.full_name}
-                        <small>The name clients see. Your admin can change it.</small>
+                        <small>
+                          The name clients see. Your admin can change it.
+                        </small>
                       </dd>
                     </div>
                   )}
@@ -606,7 +671,11 @@ export function Shell({
       </nav>
       {modal === "search" && (
         <Command
-          pages={[...pages, "New prospect", ...(pages.includes("Dialer mode") ? ["New capture"] : [])]}
+          pages={[
+            ...pages,
+            "New prospect",
+            ...(pages.includes("Dialer mode") ? ["New capture"] : []),
+          ]}
           search={search}
           openPage={navigate}
           openRecord={(r) => {

@@ -83,6 +83,10 @@ Speed: the home loads with one database call, in the same way as Today (decision
 
 Not built: the "required fields per stage" editor (decision 95), MightyCall mapping, integrations and mailbox settings (Release 3), AI settings (Release 4), wallboard token and pool rules (deferred).
 
+**Status 11 Dec:** the first part is built on Ali's PC (decision 102, migration 34): users and hand-over, targets, commission, stage percentages, lists, sample sets, audit log. Still to build: invite a person, templates and call scripts, cadence timings, export, backup line, a target for one BDE, leftover dropdowns.
+
+**Stopped here on 11 Dec (decision 103):** the first part is committed. The next session starts 7D and first asks Ali about the items still to build above. Nothing from Stage 7 is uploaded until all of it is built; the work is on the GitHub branch `stage-7`, not `main`.
+
 ### 7D. Reports v1
 
 Funnel by BDE, time in stage, loss reasons, follow-up discipline. Built last because time in stage and loss reasons need finished jobs, and the team has one week of data (decision 95). Review the list with Ali when 7C is approved: by then the data will show which reports are worth having.

@@ -80,3 +80,15 @@ Since 6D the browser talks to the Supabase project directly (decision 64), so th
 - New sign-in link for someone: `node scripts/sign-in-links.mjs` (the five BDEs) or `node scripts/sign-in-links.mjs <email> ...`. It writes `https://crm.estiproglobal.com/auth/confirm?token_hash=...&type=magiclink` links with a short message into `import/invite-links.txt` (the confirm page keeps previews from using them up). Each lasts one hour, so make them when the people are ready to open them. They lead to "Choose your password" (checked end to end on 4 Dec with the test account).
 - New team member: create the sign-in account with the secret key (`auth.admin.createUser`, email confirmed, no password), then add the CRM profile row in `public.users` with SQL through the database address (role, campaigns, calling name, manager).
 - The service key cannot read or write `public.users` (by design). Add a CRM profile with SQL through the database address instead.
+
+## Stage 7 upload, on hold (11 Dec 2026, decision 103)
+
+Stage 7 (7A, 7B and the first part of 7C) is built on Ali's PC and saved on the GitHub branch `stage-7`. It is not live. The live site and database are as they were on 11 Dec (migrations up to 29).
+
+When Ali approves the upload, outside the shift and in this order:
+
+1. Take a fresh manual backup. The file `estipro-crm-test-2026-12-11-before-7b.dump` in `D:\Business\CRM backups` is empty (0 bytes, from a stopped upload) and is not a backup.
+2. Apply migrations 30 onward to the live database.
+3. Run the security check.
+4. Put `stage-7` onto `main` and push. This rebuilds the live site.
+5. Check the live Command center and Settings as an admin, and Today as a BDE.

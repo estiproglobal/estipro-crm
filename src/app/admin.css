@@ -400,3 +400,212 @@
 .ahDrill {
   padding: 4px 14px 14px;
 }
+
+/* ---------- Settings for admins (Stage 7C), to design/reference-v3/settings.html ---------- */
+.adminSettings {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  margin-bottom: 36px;
+}
+.adminSettings > nav {
+  display: grid;
+  gap: 14px;
+}
+.adminSettings > nav > div {
+  display: grid;
+  gap: 2px;
+}
+.adminSettings > nav small {
+  margin: 0 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.adminSettings > nav button {
+  all: unset;
+  cursor: pointer;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.adminSettings > nav button:hover {
+  background: var(--wash);
+}
+.adminSettings > nav button[aria-current] {
+  background: var(--blue-tint);
+  color: var(--ink);
+  font-weight: 600;
+}
+.adminSettings > nav button:focus-visible {
+  outline: 2px solid var(--blue);
+}
+.setBody {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.setBody h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.setBody h2 small,
+.setCard small,
+.setCard h3 small {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+.setBody tr.off td {
+  color: var(--ink-3);
+}
+.setBody tr[aria-current] td {
+  background: var(--blue-tint);
+}
+.setPortal {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.setPortal.admin {
+  background: var(--navy);
+  color: var(--btn-ink);
+}
+.setCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 16px;
+  align-items: start;
+}
+.setCard {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+}
+.setCard.flag {
+  box-shadow: inset 0 3px 0 var(--redline), var(--lift);
+}
+.setCard h3 {
+  margin: 0;
+}
+.setCard p {
+  margin: 0;
+}
+.setCard label {
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.setCard label small {
+  font-weight: 400;
+}
+.setRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+.setCard .coActions {
+  justify-content: flex-start;
+}
+.setCard .dangerBtn {
+  margin-left: auto;
+  color: var(--overdue);
+}
+.setCounts {
+  margin: 0;
+}
+.setCounts > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.setCounts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.setSplit {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.setSplit .note {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.setList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.setList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.setList li.off > span:first-child {
+  color: var(--ink-3);
+}
+.setList li form,
+.setAdd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+.setList li form input,
+.setAdd input {
+  flex: 1;
+  min-width: 160px;
+}
+@media (max-width: 1000px) {
+  .adminSettings,
+  .setCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.setCard h3 {
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.setRow {
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+}
+.setBody tr.off td,
+.setBody tr.off td small,
+.setList li.off > span:first-child,
+.setList li.off small {
+  color: var(--ink-2);
+}

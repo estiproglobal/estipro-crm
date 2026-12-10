@@ -90,6 +90,11 @@ export function rpcRoute(action: string, p: Payload): Route {
     // Redlines (Stage 7B): an admin posts one, the owner or an admin resolves it.
     case "redline":
       return write("redline_action", { p });
+    // Settings for admins (Stage 7C).
+    case "settings-page":
+      return read("settings_page");
+    case "settings-admin":
+      return write("settings_action", { p });
     case "admin-list":
       return read("admin_list", { p });
     case "admin-home":

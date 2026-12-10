@@ -295,6 +295,8 @@ Derived from won amount and payments: `awaiting` (none paid), `partly_paid`, `pa
 
 **Lists behind the admin home (migration 33, decision 100).** `admin_list(p)` takes the same filters as `admin_home` plus `kind` (and `stage` for leads) and returns up to 500 records. `admin_home` also takes `period: custom` with `from` and `to`. A trigger on `payments` sends every admin a `payment_reported` notice.
 
+**Settings for admins (migration 34, decision 102).** `settings_page()` returns everything the Settings page shows: users with what each owns, daily targets, this month's money targets, the current commission rule, stage percentages, default job values, lists, sample sets and the last 100 audit rows. `settings_action(p)` makes every change, by `kind`: `user`, `deactivate` (hands companies, jobs, open follow-ups and open dialer leads to the people in `to`, dealt out in turn, then switches the person off), `reactivate`, `daily_targets`, `month_targets` (rows in `targets` with no user: no campaign is the team total), `commission` (a new `effective_from` adds a rule), `numbers` (stage percentages and default job values), `list_item` and `sample_set` (add, rename, switch off; no delete). Both are for managers and admins only. The last active admin cannot be made a BDE or deactivated, and nobody can deactivate themselves. `admin_home` reads the month's money target from `targets`.
+
 ## 5. The follow-up rule (the reason this CRM exists)
 
 These invariants must hold. Enforce them in the database (constraints, triggers) and in the server actions, and check them with a nightly repair job.
