@@ -930,6 +930,12 @@ function Audit({ page }: { page: Page }) {
     jobs: "Jobs",
     payments: "Payments",
     followups: "Open follow-ups",
+    report_funnel: "Funnel report",
+    report_activity: "Activity report",
+    report_discipline: "Follow-up discipline report",
+    report_money: "Money report",
+    report_time_in_stage: "Time in stage report",
+    report_loss: "Loss reasons report",
   };
   const did: Record<string, string> = {
     insert: "added",

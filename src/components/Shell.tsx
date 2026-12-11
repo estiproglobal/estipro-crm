@@ -32,6 +32,7 @@ import { Brand } from "./Brand";
 import { Command, Modal } from "./Command";
 import { AdminHome } from "./AdminHome";
 import { AdminSettings } from "./AdminSettings";
+import { AdminReports } from "./AdminReports";
 import {
   pagesFor,
   slug,
@@ -465,6 +466,8 @@ export function Shell({
             />
           ) : page === "Command center" ? (
             <AdminHome call={adminCall} />
+          ) : page === "Reports" && profile.role !== "bde" ? (
+            <AdminReports call={adminCall} />
           ) : home && data.dataError ? (
             <div className="inlineState">
               Workspace could not load.{" "}

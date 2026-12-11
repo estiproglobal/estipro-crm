@@ -91,6 +91,8 @@ Not built: the "required fields per stage" editor (decision 95), MightyCall mapp
 
 Funnel by BDE, time in stage, loss reasons, follow-up discipline. Built last because time in stage and loss reasons need finished jobs, and the team has one week of data (decision 95). Review the list with Ali when 7C is approved: by then the data will show which reports are worth having.
 
+**Status 12 Dec:** built on Ali's PC (decision 106, migration 36): funnel, activity, follow-up discipline, money, time in stage and loss reasons, each with export. Approved by Ali on 12 Dec (decision 107). Left for later, when there is more data: cohort view, splits by source, trade, state and sample set, calling hours by US zone, repeat client share, lifetime value list, print layout.
+
 ## 3. How each part is proved
 
 - Built and tested on Ali's PC with the fictional demo data first.

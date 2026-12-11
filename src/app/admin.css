@@ -665,3 +665,68 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* ---------- Reports v1 (Stage 7D) ---------- */
+.arTabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.arTabs [role="tab"] {
+  all: unset;
+  cursor: pointer;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.arTabs [role="tab"]:hover {
+  background: var(--wash);
+}
+.arTabs [role="tab"][aria-selected="true"] {
+  background: var(--blue-tint);
+  color: var(--ink);
+  font-weight: 600;
+}
+.arTabs [role="tab"]:focus-visible {
+  outline: 2px solid var(--blue);
+}
+.arExport {
+  margin-left: auto;
+}
+.adminReports h2 small,
+.adminReports td small {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+.adminReports td.late {
+  color: var(--overdue);
+  font-weight: 600;
+}
+.arTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .arTwo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.arTabList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.arExport {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
