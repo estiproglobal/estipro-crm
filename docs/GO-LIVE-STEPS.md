@@ -81,16 +81,18 @@ Since 6D the browser talks to the Supabase project directly (decision 64), so th
 - New team member: create the sign-in account with the secret key (`auth.admin.createUser`, email confirmed, no password), then add the CRM profile row in `public.users` with SQL through the database address (role, campaigns, calling name, manager).
 - The service key cannot read or write `public.users` (by design). Add a CRM profile with SQL through the database address instead.
 
-## Stage 7 upload, on hold (11 Dec 2026, decision 103)
+## Stage 7 upload, on hold until 30 Dec 2026 (decisions 103 and 108)
 
-Stage 7 (7A, 7B and the first part of 7C) is built on Ali's PC and saved on the GitHub branch `stage-7`. It is not live. The live site and database are as they were on 11 Dec (migrations up to 29).
+All of Stage 7 (7A to 7D) is built and approved on Ali's PC and saved on the GitHub branch `stage-7`. It is not live. The live site and database are as they were on 11 Dec (commit `b6825da`, migrations up to 29).
+
+Netlify's free credits ran out on 11 Dec (decision 108): production builds are paused until the cycle resets on 30 Dec. Nothing can go live before then, not even a one-line fix. Check the Netlify "Usage & billing" page shows credits again before starting.
 
 When Ali approves the upload, outside the shift and in this order:
 
 1. Take a fresh manual backup. The file `estipro-crm-test-2026-12-11-before-7b.dump` in `D:\Business\CRM backups` is empty (0 bytes, from a stopped upload) and is not a backup.
 2. Apply migrations 30 onward to the live database (30 to 36 as of 12 Dec).
 3. Run the security check.
-4. Put `stage-7` onto `main` and push. This rebuilds the live site.
+4. Put `stage-7` onto `main` and push. This rebuilds the live site and costs about 15 Netlify credits; do it once, not fix by fix.
 5. Check the live Command center and Settings as an admin, and Today as a BDE.
 
 For inviting people from Settings (decision 104): the hosting site needs the server key `SUPABASE_SECRET_KEY`. Check it is set on Netlify before the upload; Ali pastes it there himself if it is missing. The backup job starts writing the "Last backup" time the night after migration 35 is applied and `main` has the new job file.
