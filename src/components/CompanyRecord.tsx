@@ -343,8 +343,8 @@ export function CompanyRecord({
   if (missing)
     return (
       <div className="inlineState">
-        This company record is not available. It may have been removed.{" "}
-        <a href="#companies">Back to companies</a>
+        This company record is not available. It may have been removed, or it
+        belongs to another BDE. <a href="#companies">Back to companies</a>
       </div>
     );
   if (!c)

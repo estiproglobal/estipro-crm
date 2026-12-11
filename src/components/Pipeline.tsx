@@ -3,7 +3,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { StageDialog } from "./StageLadder";
 import { message, type CompanyCall, type Detail } from "../lib/companies";
 import { shiftCall } from "../lib/shift";
-import { dayLabel, moveLabels, nextMove, type Job, type Move, type StageInfo } from "../lib/stages";
+import {
+  dayLabel,
+  moveLabels,
+  nextMove,
+  type Job,
+  type Move,
+  type StageInfo,
+} from "../lib/stages";
 import type { Profile } from "../lib/workspace";
 
 type Lead = {
@@ -63,8 +70,16 @@ const leadStages = [
 const lanes = [
   ["plans", "Plans received", (r: Row) => r.stage === "plans_received"],
   ["price", "Price sent", (r: Row) => r.stage === "price_sent"],
-  ["owed", "Won, not paid", (r: Row) => r.stage === "won" && r.payment_status !== "paid"],
-  ["paid", "Paid this month", (r: Row) => r.stage === "won" && r.payment_status === "paid"],
+  [
+    "owed",
+    "Won, not paid",
+    (r: Row) => r.stage === "won" && r.payment_status !== "paid",
+  ],
+  [
+    "paid",
+    "Paid this month",
+    (r: Row) => r.stage === "won" && r.payment_status === "paid",
+  ],
   ["lost", "Lost this month", (r: Row) => r.stage === "lost"],
 ] as const;
 const usd = (n: number | null | undefined, cents = true) =>
@@ -101,12 +116,18 @@ const stageWord = (r: Row) =>
         ? "Price sent"
         : "Plans received";
 /** The next step, or its date alone on another BDE's company (decision 59). */
-const nextText = (r: { next_purpose: string | null; due: string | null; late: boolean; payment_pending?: boolean }) =>
+const nextText = (r: {
+  next_purpose: string | null;
+  due: string | null;
+  late: boolean;
+  payment_pending?: boolean;
+}) =>
   r.payment_pending
     ? "Payment check pending"
     : !r.due
       ? "No next step"
-      : (r.late ? "Overdue" : dayLabel(r.due)) + (r.next_purpose ? ": " + r.next_purpose : ", owner only");
+      : (r.late ? "Overdue" : dayLabel(r.due)) +
+        (r.next_purpose ? ": " + r.next_purpose : ", owner only");
 const paymentWord = (r: Row) =>
   r.stage !== "won"
     ? ""
@@ -115,7 +136,9 @@ const paymentWord = (r: Row) =>
       : r.payment_status === "paid"
         ? "Paid"
         : r.payment_status === "partly_paid"
-          ? "Part paid, " + usd(Math.max(0, (r.won_amount ?? 0) - (r.amount_paid ?? 0))) + " owed"
+          ? "Part paid, " +
+            usd(Math.max(0, (r.won_amount ?? 0) - (r.amount_paid ?? 0))) +
+            " owed"
           : "Not paid";
 const dot: Record<string, string> = {
   new_lead: "sNew",
@@ -146,7 +169,12 @@ export function Pipeline({
   const [filter, setFilter] = useState("open");
   const [rev, setRev] = useState(0);
   const [notice, setNotice] = useState("");
-  const [moving, setMoving] = useState<{ move: Move; job: Job; info: StageInfo; company: string } | null>(null);
+  const [moving, setMoving] = useState<{
+    move: Move;
+    job: Job;
+    info: StageInfo;
+    company: string;
+  } | null>(null);
   useEffect(() => {
     let live = true;
     shiftCall<Board>(call, "pipeline", { rep: mine ? profile.id : null })
@@ -160,7 +188,9 @@ export function Pipeline({
   const move = useCallback(
     async (r: Row) => {
       try {
-        const d = await shiftCall<Detail>(call, "detail", { company: r.company_id });
+        const d = await shiftCall<Detail>(call, "detail", {
+          company: r.company_id,
+        });
         const job = d.stage.jobs.find((j) => j.id === r.id);
         const m = job && nextMove(d.stage, job);
         if (job && m && m !== "samples") {
@@ -178,13 +208,23 @@ export function Pipeline({
     if (view !== "board") return;
     function key(e: KeyboardEvent) {
       const t = e.target as HTMLElement;
-      if (t.closest("input,textarea,select,dialog") || e.ctrlKey || e.metaKey || e.altKey) return;
-      const list = [...document.querySelectorAll<HTMLAnchorElement>(".jobCard > a")];
+      if (
+        t.closest("input,textarea,select,dialog") ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey
+      )
+        return;
+      const list = [
+        ...document.querySelectorAll<HTMLAnchorElement>(".jobCard > a"),
+      ];
       const at = list.indexOf(document.activeElement as HTMLAnchorElement);
       const k = e.key.toLowerCase();
       if (k === "j" || k === "k") {
         e.preventDefault();
-        list[Math.min(list.length - 1, Math.max(0, at + (k === "j" ? 1 : -1)))]?.focus();
+        list[
+          Math.min(list.length - 1, Math.max(0, at + (k === "j" ? 1 : -1)))
+        ]?.focus();
       } else if (k === "m" && at >= 0) {
         e.preventDefault();
         const row = board?.jobs.find((r) => r.id === list[at].dataset.job);
@@ -194,30 +234,42 @@ export function Pipeline({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [view, board, move]);
-  const leadsIn = useMemo(() => board?.leads.filter((l) => l.stage === stage) ?? [], [board, stage]);
+  const leadsIn = useMemo(
+    () => board?.leads.filter((l) => l.stage === stage) ?? [],
+    [board, stage],
+  );
   const tableRows = useMemo(() => {
     const jobs = board?.jobs ?? [];
-    const soon = (r: Row) => r.days_left !== null && r.days_left >= 0 && r.days_left <= 7;
+    const soon = (r: Row) =>
+      r.days_left !== null && r.days_left >= 0 && r.days_left <= 7;
     return filter === "open"
-      ? jobs.filter((r) => r.stage === "plans_received" || r.stage === "price_sent")
+      ? jobs.filter(
+          (r) => r.stage === "plans_received" || r.stage === "price_sent",
+        )
       : filter === "bids"
-        ? jobs.filter((r) => (r.stage === "plans_received" || r.stage === "price_sent") && soon(r))
+        ? jobs.filter(
+            (r) =>
+              (r.stage === "plans_received" || r.stage === "price_sent") &&
+              soon(r),
+          )
         : filter === "owed"
           ? jobs.filter((r) => r.stage === "won" && r.payment_status !== "paid")
           : filter === "lost"
             ? jobs.filter((r) => r.stage === "lost")
             : jobs;
   }, [board, filter]);
-  const owner = (
-    <div className="pipeOwner" role="group" aria-label="Owner">
-      <button aria-pressed={mine} onClick={() => setMine(true)}>
-        Mine
-      </button>
-      <button aria-pressed={!mine} onClick={() => setMine(false)}>
-        Everyone
-      </button>
-    </div>
-  );
+  // A BDE's pipeline is their own (decision 109); only managers choose whose to see.
+  const owner =
+    profile.role === "bde" ? null : (
+      <div className="pipeOwner" role="group" aria-label="Owner">
+        <button aria-pressed={mine} onClick={() => setMine(true)}>
+          Mine
+        </button>
+        <button aria-pressed={!mine} onClick={() => setMine(false)}>
+          Everyone
+        </button>
+      </div>
+    );
   if (error)
     return (
       <p role="alert">
@@ -237,7 +289,11 @@ export function Pipeline({
               ["lost", "Lost this month"],
               ["all", "All"],
             ].map(([k, l]) => (
-              <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>
+              <button
+                key={k}
+                aria-pressed={filter === k}
+                onClick={() => setFilter(k)}
+              >
                 {l}
               </button>
             ))}
@@ -274,17 +330,32 @@ export function Pipeline({
                   <td>
                     <span className={"stageDot " + dot[stageWord(r)]} />
                     {stageWord(r)}
-                    {r.stage === "lost" && r.lost_reason && <small> {r.lost_reason}</small>}
+                    {r.stage === "lost" && r.lost_reason && (
+                      <small> {r.lost_reason}</small>
+                    )}
                   </td>
                   <td className="num">
                     {r.priced_estimate && r.value ? <small>est </small> : null}
                     {usd(r.value)}
                   </td>
-                  <td className={r.days_left !== null && r.days_left <= 2 && r.stage === "plans_received" ? "lateText" : ""}>
-                    {dayLabel(r.bid_due_date) || (r.decision_due_date ? "Decision " + dayLabel(r.decision_due_date) : "")}
+                  <td
+                    className={
+                      r.days_left !== null &&
+                      r.days_left <= 2 &&
+                      r.stage === "plans_received"
+                        ? "lateText"
+                        : ""
+                    }
+                  >
+                    {dayLabel(r.bid_due_date) ||
+                      (r.decision_due_date
+                        ? "Decision " + dayLabel(r.decision_due_date)
+                        : "")}
                   </td>
                   <td>{dayLabel(r.delivery_date)}</td>
-                  <td className={r.late && !r.payment_pending ? "lateText" : ""}>
+                  <td
+                    className={r.late && !r.payment_pending ? "lateText" : ""}
+                  >
                     {nextText(r)}
                   </td>
                   <td>{paymentWord(r)}</td>
@@ -314,17 +385,35 @@ export function Pipeline({
         {leadStages.map(([k, l]) => {
           const list = board.leads.filter((x) => x.stage === k);
           const late = list.filter((x) => x.late).length;
-          const oldest = list.reduce((m, x) => Math.max(m, x.last_touch_at ? Date.now() - Date.parse(x.last_touch_at) : 0), 0);
+          const oldest = list.reduce(
+            (m, x) =>
+              Math.max(
+                m,
+                x.last_touch_at ? Date.now() - Date.parse(x.last_touch_at) : 0,
+              ),
+            0,
+          );
           return (
-            <button key={k} role="tab" aria-selected={stage === k} onClick={() => setStage(k)}>
+            <button
+              key={k}
+              role="tab"
+              aria-selected={stage === k}
+              onClick={() => setStage(k)}
+            >
               <span className="nm">
                 <span className={"stageDot " + dot[k]} />
                 {l}
               </span>
               <strong>{list.length}</strong>
               <small>
-                {late ? <span className="lateText">{late} overdue</span> : "None overdue"}
-                {list.length ? ", oldest touch " + Math.floor(oldest / 86400000) + " d" : ""}
+                {late ? (
+                  <span className="lateText">{late} overdue</span>
+                ) : (
+                  "None overdue"
+                )}
+                {list.length
+                  ? ", oldest touch " + Math.floor(oldest / 86400000) + " d"
+                  : ""}
               </small>
             </button>
           );
@@ -349,11 +438,11 @@ export function Pipeline({
                   <a href={"#companies/" + l.id}>{l.name}</a>
                 </td>
                 <td>{l.contact}</td>
-                {stage === "awaiting_project" && <td>{dayLabel(l.expected)}</td>}
+                {stage === "awaiting_project" && (
+                  <td>{dayLabel(l.expected)}</td>
+                )}
                 <td className="num">{ago(l.last_touch_at)}</td>
-                <td className={l.late ? "lateText" : ""}>
-                  {nextText(l)}
-                </td>
+                <td className={l.late ? "lateText" : ""}>{nextText(l)}</td>
                 {!mine && <td>{l.owner}</td>}
               </tr>
             ))}
@@ -367,17 +456,40 @@ export function Pipeline({
       </div>
       <div className="pipeBar">
         <h2>
-          Jobs <small>{board.jobs.filter((r) => r.stage === "plans_received" || r.stage === "price_sent").length} open</small>
+          Jobs{" "}
+          <small>
+            {
+              board.jobs.filter(
+                (r) => r.stage === "plans_received" || r.stage === "price_sent",
+              ).length
+            }{" "}
+            open
+          </small>
         </h2>
         <span className="pipeHint">
-          <kbd>J</kbd> <kbd>K</kbd> move between cards, <kbd>Enter</kbd> opens, <kbd>M</kbd> moves the stage
+          <kbd>J</kbd> <kbd>K</kbd> move between cards, <kbd>Enter</kbd> opens,{" "}
+          <kbd>M</kbd> moves the stage
         </span>
       </div>
       <div className="board">
         {lanes.map(([k, label, keep]) => {
           const rows = board.jobs.filter(keep);
-          const total = rows.reduce((s, r) => s + Number((k === "owed" ? Math.max(0, (r.won_amount ?? 0) - (r.amount_paid ?? 0)) : k === "paid" ? r.amount_paid : r.value) ?? 0), 0);
-          const weighted = rows.reduce((s, r) => s + Number(r.weighted ?? 0), 0);
+          const total = rows.reduce(
+            (s, r) =>
+              s +
+              Number(
+                (k === "owed"
+                  ? Math.max(0, (r.won_amount ?? 0) - (r.amount_paid ?? 0))
+                  : k === "paid"
+                    ? r.amount_paid
+                    : r.value) ?? 0,
+              ),
+            0,
+          );
+          const weighted = rows.reduce(
+            (s, r) => s + Number(r.weighted ?? 0),
+            0,
+          );
           return (
             <section className="lane" data-lane={k} key={k} aria-label={label}>
               <header>
@@ -385,7 +497,9 @@ export function Pipeline({
                   {label} <small>{rows.length}</small>
                 </h3>
                 <dl>
-                  <dt>{k === "owed" ? "Owed" : k === "paid" ? "Paid" : "Value"}</dt>
+                  <dt>
+                    {k === "owed" ? "Owed" : k === "paid" ? "Paid" : "Value"}
+                  </dt>
                   <dd>{usd(total)}</dd>
                   {(k === "plans" || k === "price") && (
                     <>
@@ -397,13 +511,21 @@ export function Pipeline({
               </header>
               {rows.map((r) => {
                 const m: Move | null =
-                  r.stage === "plans_received" ? "price" : r.stage === "price_sent" ? "won" : r.stage === "won" && r.payment_status !== "paid" ? (r.terms === "pay_after_preview" && !r.delivered_at ? "delivered" : "payment") : null;
+                  r.stage === "plans_received"
+                    ? "price"
+                    : r.stage === "price_sent"
+                      ? "won"
+                      : r.stage === "won" && r.payment_status !== "paid"
+                        ? r.terms === "pay_after_preview" && !r.delivered_at
+                          ? "delivered"
+                          : "payment"
+                        : null;
                 return (
-                  <div className={"jobCard" + (r.late ? " late" : "")} key={r.id}>
-                    <a
-                      href={"#companies/" + r.company_id}
-                      data-job={r.id}
-                    >
+                  <div
+                    className={"jobCard" + (r.late ? " late" : "")}
+                    key={r.id}
+                  >
+                    <a href={"#companies/" + r.company_id} data-job={r.id}>
                       <span className="top">
                         <code>{r.ref}</code>
                         <b>
@@ -413,37 +535,70 @@ export function Pipeline({
                       </span>
                       <strong>{r.company}</strong>
                       <span className="job">{r.name}</span>
-                      <span className={"when" + (r.stage === "plans_received" && r.days_left !== null && r.days_left <= 2 ? " lateText" : "")}>
+                      <span
+                        className={
+                          "when" +
+                          (r.stage === "plans_received" &&
+                          r.days_left !== null &&
+                          r.days_left <= 2
+                            ? " lateText"
+                            : "")
+                        }
+                      >
                         {r.stage === "lost"
                           ? r.lost_reason
                           : r.stage === "won"
                             ? r.delivered_at
-                              ? "Delivered " + dayLabel(r.delivered_at.slice(0, 10))
+                              ? "Delivered " +
+                                dayLabel(r.delivered_at.slice(0, 10))
                               : r.delivery_date
                                 ? "Preview due " + dayLabel(r.delivery_date)
                                 : "Won"
                             : r.bid_due_date
-                              ? "Bid " + dayLabel(r.bid_due_date) + (r.days_left !== null && r.days_left >= 0 ? ", " + r.days_left + " d" : "")
+                              ? "Bid " +
+                                dayLabel(r.bid_due_date) +
+                                (r.days_left !== null && r.days_left >= 0
+                                  ? ", " + r.days_left + " d"
+                                  : "")
                               : r.decision_due_date
                                 ? "Decision " + dayLabel(r.decision_due_date)
                                 : "No bid date"}
                       </span>
                       <span className="meta">
                         <span className="initials">{initials(r.owner)}</span>
-                        <span className={r.late && !r.payment_pending ? "lateText" : ""}>
-                          {r.payment_pending ? "Payment check pending" : r.due ? (r.late ? "Overdue" : dayLabel(r.due)) : ""}
+                        <span
+                          className={
+                            r.late && !r.payment_pending ? "lateText" : ""
+                          }
+                        >
+                          {r.payment_pending
+                            ? "Payment check pending"
+                            : r.due
+                              ? r.late
+                                ? "Overdue"
+                                : dayLabel(r.due)
+                              : ""}
                         </span>
                         {r.score !== null && (
-                          <span className="bars" aria-label={"Close score " + r.score}>
+                          <span
+                            className="bars"
+                            aria-label={"Close score " + r.score}
+                          >
                             {[20, 40, 60, 80, 100].map((t) => (
-                              <i key={t} className={r.score! >= t - 10 ? "on" : ""} />
+                              <i
+                                key={t}
+                                className={r.score! >= t - 10 ? "on" : ""}
+                              />
                             ))}
                           </span>
                         )}
                       </span>
                     </a>
                     {m && (
-                      <button className="smallBtn cardMove" onClick={() => void move(r)}>
+                      <button
+                        className="smallBtn cardMove"
+                        onClick={() => void move(r)}
+                      >
                         {moveLabels[m]}
                       </button>
                     )}

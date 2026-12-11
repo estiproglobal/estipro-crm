@@ -291,7 +291,10 @@ export function Companies({
             label="Company view"
             value={view || f.base}
             options={[
-              ...views.map((v) => [v, v] as const),
+              // A BDE sees only their own companies and the pool (decision 109), so "All" is not offered.
+              ...views
+                .filter((v) => profile.role !== "bde" || v !== "All companies")
+                .map((v) => [v, v] as const),
               ...dir.views.map((v) => [v.id, v.name] as const),
             ]}
             onChange={(id) => {

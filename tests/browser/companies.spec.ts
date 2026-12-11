@@ -30,10 +30,6 @@ for (const width of [1440, 1280])
               "design/qa/stage-3/" + name + "-" + theme + "-" + width + ".png",
           });
         };
-        await page.getByRole("button", { name: /^Company view, / }).click();
-        await page
-          .getByRole("option", { name: "All companies", exact: true })
-          .click();
         await shot("companies");
         await page.keyboard.press("n");
         await page
@@ -106,21 +102,33 @@ test("capture, contact editing, saved views, read-only ownership and pool claim"
     .getByRole("dialog")
     .getByRole("button", { name: "Save view" })
     .click();
-  await expect(page.getByRole("button", { name: "Company view, Review prospects" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Company view, Review prospects" }),
+  ).toBeVisible();
+  // Another BDE's company is not in any list (decision 109). The duplicate guard is the one
+  // place it shows, by name and owner only, with "Ask for it".
+  await expect(
+    page.getByRole("link", { name: "Northgate Glazing" }),
+  ).toHaveCount(0);
   await page.getByRole("button", { name: /^Company view, / }).click();
+  await expect(
+    page.getByRole("option", { name: "All companies", exact: true }),
+  ).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("n");
   await page
-    .getByRole("option", { name: "All companies", exact: true })
-    .click();
-  await page.getByRole("link", { name: "Northgate Glazing" }).click();
-  await expect(page.getByText("Read-only", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Edit company" })).toHaveCount(
+    .getByLabel("Company name", { exact: true })
+    .fill("Northgate Glazing LLC");
+  await expect(page.getByText("Existing company found")).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Open record" })).toHaveCount(
     0,
   );
-  await page.getByRole("button", { name: "Ask for it" }).click();
+  await dialog.getByRole("button", { name: "Ask for it" }).click();
   await expect(
     page.getByText("Ownership request sent to management."),
   ).toBeVisible();
-  await page.locator(".backLink").click();
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /^Company view, / }).click();
   await page.getByRole("option", { name: "Pool", exact: true }).click();
   await page.getByRole("link", { name: "Fieldstone Concrete" }).click();

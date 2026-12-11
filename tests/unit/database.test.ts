@@ -52,10 +52,11 @@ describe("Sales database", () => {
       ),
     ).rejects.toThrow(/unique/);
   });
-  it("lets a rep see other companies without editing their records or seeing their queue", async () =>
+  it("lets a rep see only their own companies, never another rep's records or queue", async () =>
     isolated(async () => {
       await as(1);
-      expect(await scalar("select count(*)::int from companies")).toBe(3);
+      expect(await scalar("select count(*)::int from companies")).toBe(2);
+      expect(await scalar("select count(*)::int from contacts where company_id=" + uid(6))).toBe(0);
       expect(
         (
           await db.query(

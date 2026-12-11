@@ -426,22 +426,16 @@ describe("Batch C: data checks", () => {
         /This email belongs to Jules West at Northgate Glazing, owned by Second Rep\./,
       );
     }));
-  it("shows another BDE's next step date but not its purpose (decision 59)", () =>
+  it("hides another BDE's company and its next step altogether (decision 109 replaces 59)", () =>
     isolated(async () => {
-      const page = await v<{ row: { next_step: string | null; due: string | null } }>(
-        "select company_page($1) v",
-        [northgate],
-      );
-      expect(page.row.next_step).toBeNull();
-      expect(page.row.due).toBe(await day(0));
+      const page = await v<{ row: unknown } | null>("select company_page($1) v", [northgate]);
+      expect(page?.row ?? null).toBeNull();
       const own = await v<{ row: { next_step: string | null } }>("select company_page($1) v", [cobalt]);
       expect(own.row.next_step).toMatch(/Ask about the next set of plans/);
       const board = await v<{ leads: { id: string; due: string | null; next_purpose: string | null }[] }>(
         "select pipeline_board() v",
       );
-      const ng = board.leads.find((l) => l.id === northgate)!;
-      expect(ng.due).toBe(await day(0));
-      expect(ng.next_purpose).toBeNull();
+      expect(board.leads.find((l) => l.id === northgate)).toBeUndefined();
     }));
 });
 

@@ -113,14 +113,19 @@ it("blocks a duplicate through a direct company write", () =>
       ),
     ).rejects.toThrow(/already in the CRM/i);
   }));
-it("rejects edits to a different rep's contact", () =>
+it("rejects edits to a different rep's contact, which it cannot even see", () =>
   tx(async () => {
+    await db.exec("reset role");
     const pid = (
       await db.query<{ id: string }>(
         "select id from contacts where company_id=$1",
         [key(6)],
       )
     ).rows[0].id;
+    await as(1);
+    expect(
+      (await db.query("select id from contacts where id=$1", [pid])).rows,
+    ).toHaveLength(0);
     await expect(
       change("contact", {
         company: key(6),
@@ -142,10 +147,8 @@ it("delivers one ownership request per manager and keeps private tasks and money
         };
       }>("select company_directory()")
     ).rows[0].company_directory;
-    expect(dir.rows.find((c) => c.id === key(6))).toMatchObject({
-      next_step: null,
-      paid: null,
-    });
+    // Another BDE's company is not in the list at all (decision 109).
+    expect(dir.rows.find((c) => c.id === key(6))).toBeUndefined();
     await as(3);
     expect(
       (

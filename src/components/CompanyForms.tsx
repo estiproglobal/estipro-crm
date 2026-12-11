@@ -258,12 +258,16 @@ export function Prospect({
                     {words(m.reason)} match / {m.owner} / Last touch{" "}
                     {dateLabel(m.last_touch_at)}
                   </small>
-                  <button
-                    type="button"
-                    onClick={() => (location.hash = "companies/" + m.id)}
-                  >
-                    Open record
-                  </button>
+                  {(profile.role !== "bde" ||
+                    !m.owner_id ||
+                    m.owner_id === profile.id) && (
+                    <button
+                      type="button"
+                      onClick={() => (location.hash = "companies/" + m.id)}
+                    >
+                      Open record
+                    </button>
+                  )}
                   {m.owner_id && m.owner_id !== profile.id && (
                     <button
                       type="button"

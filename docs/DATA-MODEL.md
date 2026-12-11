@@ -332,7 +332,7 @@ Run on every keystroke in New prospect (debounced) and on import. Blocking match
 
 Warning (not blocking): normalized name trigram similarity of 0.55 or more.
 
-On a match, show the existing company, its owner and last touch, and offer: open it, or "Ask for it" (notifies the owner's manager). If the existing company is in the pool, offer "Claim".
+On a match, show the existing company, its owner and last touch, and offer: open it (only if the user can see it), or "Ask for it" (notifies the owner's manager). If the existing company is in the pool, offer "Claim". This is the one place a BDE learns about another BDE's company, and it shows nothing more than the name, the owner and the last touch date (decision 109).
 
 ## 8. Derived values
 
@@ -395,9 +395,9 @@ Helper functions: `auth_user()` returns the `users` row for `auth.uid()` and req
 
 | Table | BDE | Manager | Admin |
 |---|---|---|---|
-| companies, contacts | read all; insert (owner = self); update own; claim from pool | read and write all; reassign | all |
-| deals | read all; insert and update on own companies | all | all |
-| activities | read all; insert on own records; edit own body within 24 h | read all; insert anywhere; edit any | all, including delete |
+| companies, contacts | read own and pool; insert (owner = self); update own; claim from pool | read and write all; reassign | all |
+| deals | read on own companies; insert and update on own companies | all | all |
+| activities | read on own companies; insert on own records; edit own body within 24 h | read all; insert anywhere; edit any | all, including delete |
 | followups | read own (and all for the floor view via a manager-only view); write own | all | all |
 | payments | read own deals; insert on own deals; cannot verify | all, verify | all |
 | comments | read on records they can read; insert | all | all |
@@ -407,6 +407,6 @@ Helper functions: `auth_user()` returns the `users` row for `auth.uid()` and req
 | settings, commission_rules, mail_accounts (others), audit_log, imports | none | read settings, targets | all |
 | exports | none | none | yes, logged |
 
-Others' records are read-only to a BDE: they can see the record and the timeline (to avoid double-calling) but every edit control is replaced by "Owned by Mouzam. Ask for it."
+Other BDEs' records are hidden from a BDE (decision 109, migration 37, `crm_private.can_see_company`): not in lists, search, the pipeline or the record page, and neither are their contacts, jobs, timeline, comments or job events. Double-calling is prevented by the duplicate guard instead (section 7). Comments are readable only on a company the reader can see, so a mention on another BDE's company reaches only its owner and managers.
 
 Service role keys are used only in server-only job and webhook routes, never in the browser.

@@ -101,10 +101,10 @@ Acceptance:
 ## 5. Companies
 
 ### 5.1 List
-- Table with saved views: My companies (default for BDE), All companies, Pool, Clients, Nurture, Not a fit, Recently added, No next step.
+- Table with saved views: My companies (default for BDE), All companies (managers only), Pool, Clients, Nurture, Not a fit, Recently added, No next step. A BDE's lists hold only their own companies and the pool (decision 109).
 - Columns (choosable, resizable): ref, name, owner, display stage, temperature, trades, state, their time, next step, last touch, samples sent date, open deals, paid to date, source.
 - Filters: owner, stage, lifecycle, temperature, campaign, trade, state, source, has open deal, overdue, last touch older than N days.
-- Other BDEs' rows show a lock icon and are read-only.
+- Other BDEs' companies do not appear at all for a BDE (decision 109). Managers see every row.
 - Bulk actions: BDE (own rows): change temperature, snooze next step, move to nurture. Manager: plus reassign, return to pool, start cadence, export (admin only).
 
 ### 5.2 New prospect (`N`)
@@ -129,7 +129,7 @@ Reference: `design/reference/company.html`.
   - **Timeline:** grouped by shift day; newest first. Calls (outcome, duration, source), emails (subject, first lines, "logged by BCC" or "sent from CRM"), texts, notes, meetings, samples sent, stage changes (system, quiet style), payments, reassignments, and manager **redlines** pinned at the top of their day with an orange left rule.
   - Filter chips over the timeline: All, Calls, Emails, Notes, System.
 - **Right column:** Deals (each a ruled block with stage, price, bid due, terms, delivery, drawings link, close score; won deals collapse to one line with a Paid tag), the active cadence and its steps (done, current, upcoming), samples sent.
-- Other BDEs see the record read-only with "Owned by [name]. Ask for it."
+- Other BDEs cannot open the record (decision 109). The duplicate guard is where they learn a company is taken: name, owner and last touch, with "Ask for it".
 
 ## 6. Deals
 
