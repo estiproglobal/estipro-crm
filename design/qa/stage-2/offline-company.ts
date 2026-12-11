@@ -10,9 +10,18 @@ async function init() {
     new Response(
       blob(name).stream().pipeThrough(new DecompressionStream("gzip")),
     );
-  // A new name whenever the database rules change, so a demo opened before loads the new rules
-  // (last: migration 29, decision 85).
-  const key = "estipro-m29-v1";
+  // The demo database is saved in the browser. Its name comes from the newest migration, so a
+  // demo built with new database rules starts fresh instead of reusing an old copy.
+  const key = "estipro-" + files.version;
+  for (const old of Object.keys(localStorage))
+    if (
+      old.startsWith("estipro-") &&
+      old !== key &&
+      localStorage.getItem(old) === "ready"
+    ) {
+      localStorage.removeItem(old);
+      indexedDB.deleteDatabase("/pglite/" + old);
+    }
   const db = new PGlite("idb://" + key, {
     loadDataDir: localStorage.getItem(key) ? undefined : blob("seed"),
     pgliteWasmModule: await WebAssembly.compile(
@@ -49,15 +58,27 @@ export async function offlineCompany(user: string, action: string, p: Payload) {
   try {
     return await db.transaction(async (t) => {
       await t.exec("set local role authenticated");
-      await t.query("select set_config('request.jwt.claim.sub',$1,true)", [user]);
+      await t.query("select set_config('request.jwt.claim.sub',$1,true)", [
+        user,
+      ]);
       if (route.rows)
-        return (await t.query("select * from " + route.name + "(" + list + ")", args)).rows;
+        return (
+          await t.query("select * from " + route.name + "(" + list + ")", args)
+        ).rows;
       return (
-        await t.query<{ value: unknown }>("select " + route.name + "(" + list + ") value", args)
+        await t.query<{ value: unknown }>(
+          "select " + route.name + "(" + list + ") value",
+          args,
+        )
       ).rows[0].value;
     });
   } catch (e) {
     const err = e as { code?: string; message?: string };
-    return { failure: failureText({ code: err.code, message: err.message }, route.read) };
+    return {
+      failure: failureText(
+        { code: err.code, message: err.message },
+        route.read,
+      ),
+    };
   }
 }

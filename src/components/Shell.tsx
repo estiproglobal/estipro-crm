@@ -652,11 +652,29 @@ export function Shell({
           ) : (
             <>
               <h2>{page} workspace</h2>
-              <p>
-                This screen is scheduled for Stage {stageFor[page]}. You can
-                find existing records with search.
-              </p>
-              <button onClick={() => setModal("search")}>Find a record</button>
+              {page === "Live floor" ? (
+                <>
+                  <p>
+                    The real-time Live floor is planned for a later release
+                    (decisions 37 and 95). For now, the Command center shows
+                    each BDE&apos;s shift: follow-ups done, calls, samples and
+                    overdue.
+                  </p>
+                  <a className="linkButton" href="#command-center">
+                    Open the Command center
+                  </a>
+                </>
+              ) : (
+                <>
+                  <p>
+                    This screen is scheduled for Stage {stageFor[page]}. You can
+                    find existing records with search.
+                  </p>
+                  <button onClick={() => setModal("search")}>
+                    Find a record
+                  </button>
+                </>
+              )}
             </>
           )}
           <div role="status" className="shellStatus">

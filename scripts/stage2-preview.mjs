@@ -65,6 +65,8 @@ await db.exec(fs.readFileSync("design/qa/stage-6d/dialer-demo.sql","utf8"));
 const archive = await db.dumpDataDir("gzip");
 const dbFiles = {
   seed: Buffer.from(await archive.arrayBuffer()).toString("base64"),
+  // The newest migration names the saved demo database, so a new build never reuses old rules.
+  version: fs.readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort().at(-1).replace(/\.sql$/, ""),
 };
 for (const file of ["pglite.wasm", "pglite.data", "pg_trgm.tar.gz"])
   dbFiles[file] = file.endsWith(".gz")
