@@ -609,3 +609,59 @@
 .setList li.off small {
   color: var(--ink-2);
 }
+
+/* ---------- Settings part 2 (Stage 7C): templates, timings, export ---------- */
+.setInvite {
+  margin-left: auto;
+}
+.setGroup h3 {
+  margin-bottom: 4px;
+}
+.setCard textarea {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.5;
+}
+.setCard > button,
+.setCard .coActions > button {
+  justify-self: start;
+}
+.setSteps td {
+  vertical-align: middle;
+}
+.setDay {
+  width: 64px;
+}
+.setReps li form {
+  flex: 0 1 240px;
+}
+.setReps li form input {
+  min-width: 90px;
+}
+.setExports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- House dropdown inside a plain form (decision 42, finished in Stage 7C) ---------- */
+.pickField {
+  position: relative;
+  display: block;
+}
+.pickField .pickBtn {
+  width: 100%;
+}
+.pickField .pickProxy {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

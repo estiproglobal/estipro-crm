@@ -93,6 +93,12 @@ export function rpcRoute(action: string, p: Payload): Route {
     // Settings for admins (Stage 7C).
     case "settings-page":
       return read("settings_page");
+    case "settings-more":
+      return read("settings_more");
+    case "settings-more-admin":
+      return write("settings_more_action", { p });
+    case "export":
+      return write("export_rows", { what: p.what });
     case "settings-admin":
       return write("settings_action", { p });
     case "admin-list":

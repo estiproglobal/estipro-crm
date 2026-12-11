@@ -5,6 +5,17 @@ import { useCallback, useEffect, useState } from "react";
 import { Select, Toggles } from "./Controls";
 import { Choice } from "./StageLadder";
 import { message, words, type CompanyCall } from "../lib/companies";
+import type { WorkspaceAPI } from "../lib/workspace";
+import {
+  Backups,
+  Export,
+  Invite,
+  RepTargets,
+  TemplateEditor,
+  Timings,
+  type More,
+  type Save,
+} from "./AdminSettingsMore";
 
 type Person = {
   id: string;
@@ -63,6 +74,8 @@ const sections = [
   [
     "Sales playbook",
     [
+      ["templates", "Templates and call scripts"],
+      ["timings", "Follow-up timings"],
       ["samples", "Sample sets"],
       ["lists", "Lists"],
     ],
@@ -75,7 +88,14 @@ const sections = [
       ["stages", "Stage percentages"],
     ],
   ],
-  ["Data", [["audit", "Audit log"]]],
+  [
+    "Data",
+    [
+      ["export", "Export"],
+      ["audit", "Audit log"],
+      ["backups", "Backups"],
+    ],
+  ],
 ] as const;
 const months = [
   "January",
@@ -99,10 +119,21 @@ const portal = (r: string) => (r === "bde" ? "BDE" : "Admin");
 const text = (v: number | null | undefined) =>
   v == null ? "" : String(Number(v));
 
-type Save = (p: Record<string, unknown>, done: string) => Promise<boolean>;
-
-function Users({ page, save }: { page: Page; save: Save }) {
+type Admin = Pick<WorkspaceAPI, "invite" | "sendLink"> & {
+  say: (text: string, bad?: boolean) => void;
+  reload: () => Promise<unknown>;
+};
+function Users({
+  page,
+  save,
+  admin,
+}: {
+  page: Page;
+  save: Save;
+  admin: Admin;
+}) {
   const [id, setId] = useState("");
+  const [inviting, setInviting] = useState(false);
   const [f, setF] = useState({
     full_name: "",
     calling_name: "",
@@ -138,7 +169,27 @@ function Users({ page, save }: { page: Page; save: Save }) {
           {page.users.filter((x) => x.is_active).length} active. Only company
           email addresses can sign in.
         </small>
+        <button
+          className="primaryBtn setInvite"
+          onClick={() => {
+            setInviting(!inviting);
+            setId("");
+          }}
+        >
+          Invite a person
+        </button>
       </h2>
+      {inviting && (
+        <div className="setCards">
+          <Invite
+            invite={admin.invite}
+            done={async (text) => {
+              await admin.reload();
+              admin.say(text);
+            }}
+          />
+        </div>
+      )}
       <table className="records ahTable">
         <thead>
           <tr>
@@ -253,6 +304,21 @@ function Users({ page, save }: { page: Page; save: Save }) {
             />
             <div className="coActions">
               <button className="primaryBtn">Save</button>
+              {admin.sendLink && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const r = await admin.sendLink!(u.email);
+                      admin.say(r.message, !r.ok);
+                    } catch {
+                      admin.say("Could not reach the CRM. Try again.", true);
+                    }
+                  }}
+                >
+                  Send a sign-in link
+                </button>
+              )}
               {u.id !== page.me && (
                 <button
                   type="button"
@@ -376,7 +442,15 @@ function Field({
   );
 }
 
-function Targets({ page, save }: { page: Page; save: Save }) {
+function Targets({
+  page,
+  save,
+  more,
+}: {
+  page: Page;
+  save: Save;
+  more: More | null;
+}) {
   const [d, setD] = useState({
     followups: text(page.daily.followups),
     calls: text(page.daily.calls),
@@ -470,6 +544,14 @@ function Targets({ page, save }: { page: Page; save: Save }) {
             <button className="primaryBtn">Save</button>
           </div>
         </form>
+        {more && (
+          <RepTargets
+            more={more}
+            save={save}
+            month={months[day.getUTCMonth()] + " " + day.getUTCFullYear()}
+            people={page.users.filter((x) => x.is_active && x.role === "bde")}
+          />
+        )}
       </div>
     </section>
   );
@@ -832,6 +914,8 @@ function Samples({ page, save }: { page: Page; save: Save }) {
 
 function Audit({ page }: { page: Page }) {
   const what: Record<string, string> = {
+    templates: "Template",
+    cadences: "Follow-up timing",
     users: "Person",
     settings: "Settings",
     commission_rules: "Commission rule",
@@ -840,8 +924,16 @@ function Audit({ page }: { page: Page }) {
     companies: "Company",
     deals: "Job",
   };
+  const lists: Record<string, string> = {
+    companies: "Companies",
+    contacts: "Contacts",
+    jobs: "Jobs",
+    payments: "Payments",
+    followups: "Open follow-ups",
+  };
   const did: Record<string, string> = {
     insert: "added",
+    invite: "invited",
     update: "changed",
     delete: "removed",
   };
@@ -875,9 +967,12 @@ function Audit({ page }: { page: Page }) {
                 </td>
                 <td>{a.actor}</td>
                 <td>
-                  {what[a.entity] ?? words(a.entity)}{" "}
-                  {did[a.action] ?? a.action}
-                  {a.label ? ": " + a.label : ""}
+                  {a.action === "export"
+                    ? (lists[a.entity] ?? words(a.entity)) + " exported"
+                    : (what[a.entity] ?? words(a.entity)) +
+                      " " +
+                      (did[a.action] ?? a.action) +
+                      (a.label ? ": " + a.label : "")}
                 </td>
               </tr>
             ))}
@@ -890,17 +985,23 @@ function Audit({ page }: { page: Page }) {
   );
 }
 
-export function AdminSettings({ call }: { call: CompanyCall }) {
+export function AdminSettings({
+  call,
+  invite,
+  sendLink,
+}: { call: CompanyCall } & Pick<WorkspaceAPI, "invite" | "sendLink">) {
   const [page, setPage] = useState<Page | null>(null);
+  const [more, setMore] = useState<More | null>(null);
   const [tab, setTab] = useState("users");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [rev, setRev] = useState(0);
   const load = useCallback(
     () =>
-      call("settings-page", {})
-        .then((r) => {
+      Promise.all([call("settings-page", {}), call("settings-more", {})])
+        .then(([r, m]) => {
           setPage(r as Page);
+          setMore(m as More);
         })
         .catch((e) => setError(message(e))),
     [call],
@@ -908,11 +1009,11 @@ export function AdminSettings({ call }: { call: CompanyCall }) {
   useEffect(() => {
     void load();
   }, [load]);
-  const save: Save = async (p, done) => {
+  const save: Save = async (p, done, route = "settings-admin") => {
     setError("");
     setNotice("");
     try {
-      await call("settings-admin", p);
+      await call(route, p);
       await load();
       setRev((n) => n + 1);
       setNotice(done);
@@ -961,8 +1062,29 @@ export function AdminSettings({ call }: { call: CompanyCall }) {
             {notice}
           </p>
         )}
-        {tab === "users" && <Users page={page} save={save} />}
-        {tab === "targets" && <Targets page={page} save={save} />}
+        {tab === "users" && (
+          <Users
+            page={page}
+            save={save}
+            admin={{
+              invite,
+              sendLink,
+              reload: load,
+              say: (text, bad) => {
+                setRev((n) => n + 1);
+                setNotice(bad ? "" : text);
+                setError(bad ? text : "");
+              },
+            }}
+          />
+        )}
+        {tab === "targets" && <Targets page={page} save={save} more={more} />}
+        {tab === "templates" && more && (
+          <TemplateEditor more={more} save={save} />
+        )}
+        {tab === "timings" && more && <Timings more={more} save={save} />}
+        {tab === "export" && <Export call={call} reload={() => void load()} />}
+        {tab === "backups" && more && <Backups more={more} />}
         {tab === "commission" && <Commission page={page} save={save} />}
         {tab === "stages" && <Stages page={page} save={save} />}
         {tab === "lists" && <Lists page={page} save={save} />}

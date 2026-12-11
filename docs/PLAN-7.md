@@ -85,7 +85,7 @@ Not built: the "required fields per stage" editor (decision 95), MightyCall mapp
 
 **Status 11 Dec:** the first part is built on Ali's PC (decision 102, migration 34): users and hand-over, targets, commission, stage percentages, lists, sample sets, audit log. Still to build: invite a person, templates and call scripts, cadence timings, export, backup line, a target for one BDE, leftover dropdowns.
 
-**Stopped here on 11 Dec (decision 103):** the first part is committed. The next session starts 7D and first asks Ali about the items still to build above. Nothing from Stage 7 is uploaded until all of it is built; the work is on the GitHub branch `stage-7`, not `main`.
+**Status 12 Dec:** the second part is built on Ali's PC (decision 104, migration 35): templates and call scripts, follow-up timings, a target for one BDE, invite a person, export, last backup line, the last old dropdowns. 7C is complete and approved by Ali on 12 Dec (decision 105). Nothing from Stage 7 is uploaded until all of it is built; the work is on the GitHub branch `stage-7`, not `main`.
 
 ### 7D. Reports v1
 

@@ -1,9 +1,29 @@
 "use client";
 // House controls (PLAN-V2 D1): typed dates and times, a keyboard dropdown and toggle chips,
 // in place of the browser's own select, date and time boxes.
-import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { CalendarBlank, CaretDown, CaretLeft, CaretRight } from "@phosphor-icons/react";
-import { addDays, clockLabel, dayLabelYear, parseClock, readDay, readWhen, weekday } from "../lib/stages";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
+import {
+  CalendarBlank,
+  CaretDown,
+  CaretLeft,
+  CaretRight,
+} from "@phosphor-icons/react";
+import {
+  addDays,
+  clockLabel,
+  dayLabelYear,
+  parseClock,
+  readDay,
+  readWhen,
+  weekday,
+} from "../lib/stages";
 
 /**
  * A date box that reads typed dates ("thu", "+3", "9 jan") and offers quick picks.
@@ -65,7 +85,13 @@ export function DayField({
     const r = readDay(t, today);
     // A box for something that already happened reads "1 nov" as this year's 1 Nov.
     if (r?.rolled && max)
-      return { ...r, day: Number(r.day.slice(0, 4)) - 1 + r.day.slice(4), rolled: false, far: false, time: "" };
+      return {
+        ...r,
+        day: Number(r.day.slice(0, 4)) - 1 + r.day.slice(4),
+        rolled: false,
+        far: false,
+        time: "",
+      };
     return r && { ...r, time: "" };
   };
   // A quick pick or the parent changed the day: show it, unless the typed text already says it.
@@ -87,12 +113,12 @@ export function DayField({
         ? "Pick today or an earlier day."
         : "Choose " + show(max!) + " or earlier."
       : far
-      ? "Choose a date within a year."
-      : asking
-        ? "Is " + show(parsed!.day) + " right? Confirm the year."
-        : bad
-          ? "Type a day like thu, +3 or 9 dec."
-          : "";
+        ? "Choose a date within a year."
+        : asking
+          ? "Is " + show(parsed!.day) + " right? Confirm the year."
+          : bad
+            ? "Type a day like thu, +3 or 9 dec."
+            : "";
   useEffect(() => {
     box.current?.setCustomValidity(why);
   }, [why]);
@@ -157,9 +183,11 @@ export function DayField({
             <CalendarBlank size={15} aria-hidden />
           </button>
         )}
-        {parsed && !bad && text.trim().toLowerCase() !== show(parsed.day).toLowerCase() && (
-          <small className="echo">{show(parsed.day)}</small>
-        )}
+        {parsed &&
+          !bad &&
+          text.trim().toLowerCase() !== show(parsed.day).toLowerCase() && (
+            <small className="echo">{show(parsed.day)}</small>
+          )}
       </div>
       {bad && text.trim() && (
         <small className="dayWhy" id={id + "-why"} role="status">
@@ -202,7 +230,11 @@ export function DayField({
             </button>
           ))}
           {calendar && (
-            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+            >
               Pick a date
             </button>
           )}
@@ -229,7 +261,11 @@ export function DayField({
 }
 
 const monthName = (day: string) =>
-  new Date(day + "T00:00:00Z").toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  new Date(day + "T00:00:00Z").toLocaleString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
 /** A month of days to click, Sunday first like a US wall calendar. Arrow keys move, Escape closes. */
 function MonthCalendar({
@@ -266,7 +302,10 @@ function MonthCalendar({
   useEffect(() => {
     const wait = opening.current && !takeFocus;
     opening.current = false;
-    if (!wait) grid.current?.querySelector<HTMLButtonElement>('[data-day="' + focus + '"]')?.focus();
+    if (!wait)
+      grid.current
+        ?.querySelector<HTMLButtonElement>('[data-day="' + focus + '"]')
+        ?.focus();
   }, [focus, month, takeFocus]);
   return (
     <div
@@ -274,7 +313,12 @@ function MonthCalendar({
       role="dialog"
       aria-label="Pick a date"
       onKeyDown={(e) => {
-        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        const step = {
+          ArrowLeft: -1,
+          ArrowRight: 1,
+          ArrowUp: -7,
+          ArrowDown: 7,
+        }[e.key];
         if (e.key === "Escape") {
           e.preventDefault();
           e.stopPropagation();
@@ -282,13 +326,18 @@ function MonthCalendar({
         } else if (step) {
           e.preventDefault();
           const next = addDays(focus, step);
-          if (next.slice(0, 7) !== month.slice(0, 7)) setMonth(next.slice(0, 8) + "01");
+          if (next.slice(0, 7) !== month.slice(0, 7))
+            setMonth(next.slice(0, 8) + "01");
           setFocus(next);
         }
       }}
     >
       <div className="monthHead">
-        <button type="button" aria-label="Previous month" onClick={() => shift(-1)}>
+        <button
+          type="button"
+          aria-label="Previous month"
+          onClick={() => shift(-1)}
+        >
           <CaretLeft />
         </button>
         <b>{monthName(month)}</b>
@@ -309,7 +358,10 @@ function MonthCalendar({
             disabled={!allowed(d)}
             aria-pressed={d === value}
             aria-label={dayLabelYear(d, today)}
-            className={(d.slice(0, 7) !== month.slice(0, 7) ? "outside " : "") + (d === today ? "isToday" : "")}
+            className={
+              (d.slice(0, 7) !== month.slice(0, 7) ? "outside " : "") +
+              (d === today ? "isToday" : "")
+            }
             onClick={() => pick(d)}
           >
             {Number(d.slice(8))}
@@ -399,12 +451,20 @@ export function Select<T extends string>({
   const list = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const [place, setPlace] = useState<{ top: number; left: number; minWidth: number } | null>(null);
+  const [place, setPlace] = useState<{
+    top: number;
+    left: number;
+    minWidth: number;
+  } | null>(null);
   const current = options.find((o) => o[0] === value);
   useLayoutEffect(() => {
     if (!open) return;
     list.current?.focus({ preventScroll: true });
-    const shut = () => setOpen(false);
+    // Scrolling the page closes the list; scrolling inside a long list (states) does not.
+    const shut = (e: Event) => {
+      if (e.target instanceof Node && list.current?.contains(e.target)) return;
+      setOpen(false);
+    };
     addEventListener("resize", shut);
     addEventListener("scroll", shut, true);
     return () => {
@@ -413,15 +473,27 @@ export function Select<T extends string>({
     };
   }, [open]);
   useEffect(() => {
-    if (open) list.current?.querySelector(".active")?.scrollIntoView({ block: "nearest" });
+    if (open)
+      list.current
+        ?.querySelector(".active")
+        ?.scrollIntoView({ block: "nearest" });
   }, [open, active]);
   function show() {
     // The list floats above the page so a card's rounded edge cannot clip it.
     const r = btn.current!.getBoundingClientRect();
     const tall = Math.min(260, options.length * 30 + 10);
     const below = r.bottom + 4 + tall < innerHeight;
-    setPlace({ top: below ? r.bottom + 4 : Math.max(8, r.top - 4 - tall), left: r.left, minWidth: r.width });
-    setActive(Math.max(0, options.findIndex((o) => o[0] === value)));
+    setPlace({
+      top: below ? r.bottom + 4 : Math.max(8, r.top - 4 - tall),
+      left: r.left,
+      minWidth: r.width,
+    });
+    setActive(
+      Math.max(
+        0,
+        options.findIndex((o) => o[0] === value),
+      ),
+    );
     setOpen(true);
   }
   function close() {
@@ -463,9 +535,15 @@ export function Select<T extends string>({
           aria-label={label}
           aria-activedescendant={id + "-" + active}
           className="pickList"
-          style={place ? { position: "fixed", ...place } : { visibility: "hidden" }}
+          style={
+            place ? { position: "fixed", ...place } : { visibility: "hidden" }
+          }
           onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget) && e.relatedTarget !== btn.current) setOpen(false);
+            if (
+              !e.currentTarget.contains(e.relatedTarget) &&
+              e.relatedTarget !== btn.current
+            )
+              setOpen(false);
           }}
           onKeyDown={(e) => {
             // Keys typed in an open list belong to it, not to the page shortcuts (D, M, J, K).
@@ -486,11 +564,20 @@ export function Select<T extends string>({
               e.preventDefault();
               close();
             } else if (e.key === "Tab") setOpen(false);
-            else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            else if (
+              e.key.length === 1 &&
+              !e.ctrlKey &&
+              !e.metaKey &&
+              !e.altKey
+            ) {
               e.preventDefault();
               const k = e.key.toLowerCase();
-              const order = [...options.keys()].map((n) => (active + 1 + n) % options.length);
-              const hit = order.find((n) => options[n][1].toLowerCase().startsWith(k));
+              const order = [...options.keys()].map(
+                (n) => (active + 1 + n) % options.length,
+              );
+              const hit = order.find((n) =>
+                options[n][1].toLowerCase().startsWith(k),
+              );
               if (hit !== undefined) setActive(hit);
             }
           }}
@@ -504,7 +591,11 @@ export function Select<T extends string>({
               className={i === active ? "active" : undefined}
               onPointerDown={(e) => e.preventDefault()}
               onPointerMove={() => setActive(i)}
-              onClick={() => pick(i)}
+              onClick={(e) => {
+                // Inside a label, a click would also press the button again and reopen the list.
+                e.preventDefault();
+                pick(i);
+              }}
             >
               {l}
             </li>
@@ -535,11 +626,95 @@ export function Toggles({
           type="button"
           key={k}
           aria-pressed={value.includes(k)}
-          onClick={() => onChange(value.includes(k) ? value.filter((x) => x !== k) : [...value, k])}
+          onClick={() =>
+            onChange(
+              value.includes(k) ? value.filter((x) => x !== k) : [...value, k],
+            )
+          }
         >
           {l}
         </button>
       ))}
     </fieldset>
+  );
+}
+
+/**
+ * The house dropdown for a plain form (decision 42): it carries a name like a select did, and
+ * "required" still stops the form, through a one-pixel box the browser can point at.
+ */
+export function PickField({
+  label,
+  name,
+  options,
+  initial = "",
+  value,
+  onChange,
+  required = false,
+  placeholder = "Select",
+}: {
+  label: string;
+  name?: string;
+  options: readonly (readonly [string, string])[];
+  initial?: string | null;
+  value?: string;
+  onChange?: (v: string) => void;
+  required?: boolean;
+  placeholder?: string;
+}) {
+  const [own, setOwn] = useState(initial ?? "");
+  const v = value ?? own;
+  return (
+    <span className="pickField">
+      <Select
+        label={label}
+        value={v}
+        options={options}
+        placeholder={placeholder}
+        onChange={(x) => {
+          setOwn(x);
+          onChange?.(x);
+        }}
+      />
+      {name && (
+        <input
+          className="pickProxy"
+          name={name}
+          value={v}
+          required={required}
+          onChange={() => {}}
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      )}
+    </span>
+  );
+}
+
+/** Chips for picking several things in a plain form: each chosen one is sent under the name. */
+export function ToggleField({
+  label,
+  name,
+  options,
+  initial = [],
+}: {
+  label: string;
+  name: string;
+  options: readonly (readonly [string, string])[];
+  initial?: string[] | null;
+}) {
+  const [value, setValue] = useState<string[]>(initial ?? []);
+  return (
+    <>
+      <Toggles
+        label={label}
+        options={options}
+        value={value}
+        onChange={setValue}
+      />
+      {value.map((v) => (
+        <input key={v} type="hidden" name={name} value={v} />
+      ))}
+    </>
   );
 }

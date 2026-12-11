@@ -1,4 +1,5 @@
 "use client";
+import { PickField, ToggleField } from "./Controls";
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "./Command";
 import {
@@ -38,19 +39,16 @@ export function Field({
     <label>
       {label}
       {items ? (
-        <select
-          aria-label={label}
+        <PickField
+          label={label}
           name={name}
           required={required}
-          defaultValue={initial ?? ""}
-        >
-          <option value="">Select</option>
-          {items.map((i) => (
-            <option key={i} value={i}>
-              {words(i)}
-            </option>
-          ))}
-        </select>
+          initial={initial}
+          options={[
+            ...(required ? [] : [["", "Select"] as const]),
+            ...items.map((i) => [i, words(i)] as const),
+          ]}
+        />
       ) : (
         <input
           aria-label={label}
@@ -195,7 +193,9 @@ export function Prospect({
           }
           // QA item 23: samples sent needs the sets that went out.
           if (sent && !new FormData(e.currentTarget).getAll("samples").length) {
-            setFault("Pick the sample sets you sent, or untick Samples sent now?");
+            setFault(
+              "Pick the sample sets you sent, or untick Samples sent now?",
+            );
             return;
           }
           setBusy(true);
@@ -224,7 +224,8 @@ export function Prospect({
         {start?.captured && (
           <p className="fromDialer">
             From Dialer mode, captured {start.captured}.
-            {start.note ? " Note: " + start.note : ""} The note goes on the new company&apos;s timeline.
+            {start.note ? " Note: " + start.note : ""} The note goes on the new
+            company&apos;s timeline.
           </p>
         )}
         <div className="formSection">
@@ -294,8 +295,18 @@ export function Prospect({
             </p>
           )}
           <div className="formGrid">
-            <Field name="first" label="First name" required initial={start?.first} />
-            <Field name="last" label="Last name" required initial={start?.last} />
+            <Field
+              name="first"
+              label="First name"
+              required
+              initial={start?.first}
+            />
+            <Field
+              name="last"
+              label="Last name"
+              required
+              initial={start?.last}
+            />
             <Field name="title" label="Title" />
             <label>
               Email
@@ -330,17 +341,16 @@ export function Prospect({
             <Field name="city" label="City" />
             <label>
               State
-              <select
-                aria-label="State"
+              <PickField
+                label="State"
                 name="state"
                 value={state}
-                onChange={(e) => setState(e.target.value)}
-              >
-                <option value="">Select</option>
-                {stateList.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
+                onChange={setState}
+                options={[
+                  ["", "Select"] as const,
+                  ...stateList.map((s) => [s, s] as const),
+                ]}
+              />
             </label>
             <Field name="type" label="Company type" items={types} />
             <Field
@@ -363,16 +373,11 @@ export function Prospect({
             Samples sent now?
           </label>
           {sent && (
-            <label>
-              Sample sets
-              <select aria-label="Sample sets" name="samples" multiple size={3}>
-                {dir.samples.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <ToggleField
+              label="Sample sets"
+              name="samples"
+              options={dir.samples.map((s) => [s.id, s.name] as const)}
+            />
           )}
         </div>
         <div className="formSection nextForm">
@@ -408,18 +413,15 @@ export function Prospect({
           </div>
           <label>
             Company time zone
-            <select
-              aria-label="Company time zone"
+            <PickField
+              label="Company time zone"
               name="zone"
               required
               value={targetZone}
-              onChange={(e) => setZone(e.target.value)}
-            >
-              <option value="">Choose the client time zone</option>
-              {zonelist.map((z) => (
-                <option key={z}>{z}</option>
-              ))}
-            </select>
+              onChange={setZone}
+              placeholder="Choose the client time zone"
+              options={zonelist.map((z) => [z, z] as const)}
+            />
           </label>
           <Field
             key={String(sent)}

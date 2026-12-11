@@ -88,7 +88,9 @@ Stage 7 (7A, 7B and the first part of 7C) is built on Ali's PC and saved on the 
 When Ali approves the upload, outside the shift and in this order:
 
 1. Take a fresh manual backup. The file `estipro-crm-test-2026-12-11-before-7b.dump` in `D:\Business\CRM backups` is empty (0 bytes, from a stopped upload) and is not a backup.
-2. Apply migrations 30 onward to the live database.
+2. Apply migrations 30 onward to the live database (30 to 35 as of 12 Dec).
 3. Run the security check.
 4. Put `stage-7` onto `main` and push. This rebuilds the live site.
 5. Check the live Command center and Settings as an admin, and Today as a BDE.
+
+For inviting people from Settings (decision 104): the hosting site needs the server key `SUPABASE_SECRET_KEY`. Check it is set on Netlify before the upload; Ali pastes it there himself if it is missing. The backup job starts writing the "Last backup" time the night after migration 35 is applied and `main` has the new job file.

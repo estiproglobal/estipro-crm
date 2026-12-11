@@ -22,7 +22,12 @@ declare global {
 document.documentElement.classList.add("optB");
 function Preview() {
   const data = window.stageTwo;
-  const [role, setRole] = useState("bde"),
+  // Opening the demo with ?view=manager starts in the admin portal.
+  const [role, setRole] = useState(() =>
+      new URLSearchParams(location.search).get("view") === "manager"
+        ? "manager"
+        : "bde",
+    ),
     [loginTheme, setLoginTheme] = useState<Theme>("paper");
   function choose(next: string) {
     history.replaceState(null, "", location.href.split("#")[0]);

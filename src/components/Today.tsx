@@ -1,6 +1,12 @@
 "use client";
+import { Select } from "./Controls";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Phone, EnvelopeSimple, ChatText, Crosshair } from "@phosphor-icons/react";
+import {
+  Phone,
+  EnvelopeSimple,
+  ChatText,
+  Crosshair,
+} from "@phosphor-icons/react";
 import { ShiftRail, ShiftSummary } from "./ShiftSummary";
 import { FocusSession, ShiftWork } from "./ShiftWork";
 import {
@@ -71,7 +77,10 @@ export function Today({
     // comes from the live channel (LiveShift), a 5-minute safety check, and a return to the tab
     // (at most once a minute). QA items 3 and 52.
     const wake = () => {
-      if (document.visibilityState !== "hidden" && Date.now() - fetched.current > 60000)
+      if (
+        document.visibilityState !== "hidden" &&
+        Date.now() - fetched.current > 60000
+      )
         void refresh();
     };
     const initial = setTimeout(refresh, 0);
@@ -102,7 +111,9 @@ export function Today({
       ),
     );
   const late = (r: QueueRow) =>
-    r.status === "open" && !!r.due_at && dueState(now, null, new Date(r.due_at)) === "late";
+    r.status === "open" &&
+    !!r.due_at &&
+    dueState(now, null, new Date(r.due_at)) === "late";
   const active = editing || (!focus ? route : "");
   const exit = useCallback(() => {
     setEditing("");
@@ -137,7 +148,11 @@ export function Today({
         exit();
         return;
       }
-      if (active || focus || el.closest("input,textarea,select,[contenteditable=true]"))
+      if (
+        active ||
+        focus ||
+        el.closest("input,textarea,select,[contenteditable=true]")
+      )
         return;
       const k = e.key.toLowerCase();
       if (!["j", "k", "x", "enter", "s", "l"].includes(k) || !sorted.length)
@@ -190,7 +205,9 @@ export function Today({
       <>
         {flag}
         <FocusSession
-          rows={queueGroups.flatMap((g) => rows.filter((r) => queueGroup(r, now, data.cutoff) === g))}
+          rows={queueGroups.flatMap((g) =>
+            rows.filter((r) => queueGroup(r, now, data.cutoff) === g),
+          )}
           profile={profile}
           call={call}
           refresh={refresh}
@@ -255,36 +272,34 @@ export function Today({
                 {(["campaign", "channel", "stage"] as const).map((key) => (
                   <label key={key}>
                     {words(key)}
-                    <select
-                      aria-label={"Queue " + key}
+                    <Select
+                      label={"Queue " + key}
                       value={f[key]}
-                      onChange={(e) => setFilter(key, e.target.value)}
-                    >
-                      <option value="">All</option>
-                      {(key === "campaign"
-                        ? ["estimating", "design"]
-                        : Array.from(
-                            new Set(data.rows.map((r) => r[key])),
-                          ).sort()
-                      ).map((x) => (
-                        <option key={x} value={x}>
-                          {words(x)}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(v) => setFilter(key, v)}
+                      options={[
+                        ["", "All"] as const,
+                        ...(key === "campaign"
+                          ? ["estimating", "design"]
+                          : Array.from(
+                              new Set(data.rows.map((r) => r[key])),
+                            ).sort()
+                        ).map((x) => [x, words(x)] as const),
+                      ]}
+                    />
                   </label>
                 ))}
               </div>
             </details>
-            <select
-              aria-label="Queue sort"
+            <Select
+              label="Queue sort"
               value={f.sort}
-              onChange={(e) => setFilter("sort", e.target.value)}
-            >
-              <option value="callable">Callable first</option>
-              <option value="due">Due first</option>
-              <option value="temperature">Temperature</option>
-            </select>
+              onChange={(v) => setFilter("sort", v)}
+              options={[
+                ["callable", "Callable first"],
+                ["due", "Due first"],
+                ["temperature", "Temperature"],
+              ]}
+            />
             <button
               className="primaryBtn"
               onClick={() => (location.hash = "follow-up-mode")}
@@ -319,14 +334,20 @@ export function Today({
             </p>
           )}
           {queueGroups.map((g) => {
-            const items = rows.filter((r) => queueGroup(r, now, data.cutoff) === g);
+            const items = rows.filter(
+              (r) => queueGroup(r, now, data.cutoff) === g,
+            );
             // Price due shows only when there is one (decision 75).
             if (g === "Price due" && !items.length) return null;
             return (
               <div className="queueGroup" data-group={g} key={g}>
                 <h3
                   className={
-                    g === "Price due" ? "queuePrice" : g === "Overdue" && items.length ? "queueLate" : ""
+                    g === "Price due"
+                      ? "queuePrice"
+                      : g === "Overdue" && items.length
+                        ? "queueLate"
+                        : ""
                   }
                 >
                   {g === "Done today" ? (
@@ -392,12 +413,19 @@ export function Today({
                         <div>
                           <b>
                             <i
-                              className={"stageDot " + (stageDotClass[r.stage] ?? "sSamples")}
+                              className={
+                                "stageDot " +
+                                (stageDotClass[r.stage] ?? "sSamples")
+                              }
                             />
-                            {words(r.stage).replace(/^w/, (x) => x.toUpperCase())}
+                            {words(r.stage).replace(/^w/, (x) =>
+                              x.toUpperCase(),
+                            )}
                           </b>
                           {callGoal(r.stage, r) && (
-                            <span className="callGoal">{callGoal(r.stage, r)}</span>
+                            <span className="callGoal">
+                              {callGoal(r.stage, r)}
+                            </span>
                           )}
                           <small>
                             {r.price_amount
@@ -433,7 +461,8 @@ export function Today({
                                 : late(r)
                                   ? lateAge(r, now, data.cutoff) + " late"
                                   : r.due_at
-                                    ? clockText(r.due_at, "Asia/Karachi") + " PKT"
+                                    ? clockText(r.due_at, "Asia/Karachi") +
+                                      " PKT"
                                     : "Today"}
                           </b>
                           <small>

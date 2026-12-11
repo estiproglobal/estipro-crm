@@ -160,6 +160,8 @@ export function Shell({
   save,
   search,
   logout,
+  invite,
+  sendLink,
   companyAction,
 }: { data: Workspace; companyAction: CompanyCall } & WorkspaceAPI) {
   const [totals, setTotals] = useState<Partial<Workspace>>({});
@@ -560,7 +562,13 @@ export function Shell({
             />
           ) : page === "Settings" ? (
             <>
-              {profile.role !== "bde" && <AdminSettings call={adminCall} />}
+              {profile.role !== "bde" && (
+                <AdminSettings
+                  call={adminCall}
+                  invite={invite}
+                  sendLink={sendLink}
+                />
+              )}
               <h2>
                 {profile.role !== "bde" ? "My account" : "Personal settings"}
               </h2>

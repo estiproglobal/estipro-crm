@@ -27,9 +27,7 @@ for (const width of [1440, 1280, 390]) {
     });
   }
 }
-test("keyboard navigation, editing and list states", async ({
-  page,
-}) => {
+test("keyboard navigation, editing and list states", async ({ page }) => {
   await page.goto("/dev/styleguide");
   await page.keyboard.press("Tab");
   await expect(page.getByText("Skip to style guide")).toBeFocused();

@@ -110,8 +110,12 @@ test("Rep clears triage, files a call and logs a follow-up with the keyboard", a
     page.locator(".railLine").filter({ hasText: "Cedar Sitework" }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "File", exact: true }).click();
-  await dialog.getByLabel("Company").selectOption({ label: "Cedar Sitework" });
-  await dialog.getByLabel("Call outcome").selectOption({ index: 1 });
+  await dialog.getByRole("button", { name: /^Company, / }).click();
+  await page
+    .getByRole("option", { name: "Cedar Sitework", exact: true })
+    .click();
+  await dialog.getByRole("button", { name: /^Call outcome, / }).click();
+  await page.getByRole("listbox").getByRole("option").first().click();
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(
@@ -143,8 +147,14 @@ test("Small screen fits and filters can show an empty queue", async ({
     ),
   ).toBe(true);
   await page.getByText("Filters", { exact: true }).click();
-  await page.getByLabel("Queue campaign").selectOption("design");
-  await page.getByLabel("Queue stage").selectOption("samples_sent");
+  await page.getByRole("button", { name: /^Queue campaign, / }).click();
+  await page.getByRole("option", { name: "Design", exact: true }).click();
+  // A moving page closes an open list, so bring the button into view and let the page rest first.
+  await page.getByRole("button", { name: /^Queue stage, / }).scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy(0, 200));
+  await page.waitForTimeout(500);
+  await page.getByRole("button", { name: /^Queue stage, / }).click();
+  await page.getByRole("option", { name: "Samples sent", exact: true }).click();
   await expect(page.locator(".queueRow")).toHaveCount(0);
 });
 test("Today logs a follow-up from the queue with the keyboard and returns to the queue", async ({
@@ -152,7 +162,9 @@ test("Today logs a follow-up from the queue with the keyboard and returns to the
 }) => {
   await go(page);
   // The queue's own one-at-a-time view: J, L, 1, notes, Ctrl Enter.
-  await expect(page.getByRole("button", { name: /Start focus mode/ })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /Start focus mode/ }),
+  ).toHaveCount(0);
   await page.keyboard.press("j");
   await page.keyboard.press("l");
   const title = page.locator(".focusRecord h2");
@@ -166,19 +178,32 @@ test("Today logs a follow-up from the queue with the keyboard and returns to the
   await expect(queue(page)).toBeVisible();
   const elapsed = Date.now() - start;
   expect(elapsed).toBeLessThan(10000);
-  console.log("Keyboard log from Today: " + (elapsed / 1000).toFixed(2) + " seconds.");
+  console.log(
+    "Keyboard log from Today: " + (elapsed / 1000).toFixed(2) + " seconds.",
+  );
   await expect(
-    page.locator(".queueRow").filter({ hasText: first }).filter({ hasText: "Log" }),
+    page
+      .locator(".queueRow")
+      .filter({ hasText: first })
+      .filter({ hasText: "Log" }),
   ).toHaveCount(0);
 });
 // Change 6D-1 (decision 67): Focus mode is back as Follow-up mode, third in the sidebar, key U.
-test("Follow-up mode saves the next step and advances from the keyboard", async ({ page }) => {
+test("Follow-up mode saves the next step and advances from the keyboard", async ({
+  page,
+}) => {
   await go(page);
-  const links = page.getByRole("navigation", { name: "Workspace navigation" }).getByRole("link");
+  const links = page
+    .getByRole("navigation", { name: "Workspace navigation" })
+    .getByRole("link");
   await expect(links.nth(2)).toHaveAccessibleName("Follow-up mode");
-  await expect(page.getByRole("button", { name: /Start follow-up mode/ })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Start follow-up mode/ }),
+  ).toBeVisible();
   await page.keyboard.press("u");
-  await expect(page.getByRole("heading", { name: "Follow-up mode", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Follow-up mode", exact: true }),
+  ).toBeVisible();
   const title = page.locator(".focusRecord h2");
   await expect(title).toBeVisible();
   const first = await title.innerText();
@@ -191,7 +216,11 @@ test("Follow-up mode saves the next step and advances from the keyboard", async 
   await expect(title.filter({ hasText: first })).toHaveCount(0);
   const elapsed = Date.now() - start;
   expect(elapsed).toBeLessThan(10000);
-  console.log("Follow-up mode log and advance: " + (elapsed / 1000).toFixed(2) + " seconds.");
+  console.log(
+    "Follow-up mode log and advance: " +
+      (elapsed / 1000).toFixed(2) +
+      " seconds.",
+  );
   await page.keyboard.press("Escape");
   await expect(queue(page)).toBeVisible();
   await expect(page.getByText(/focus mode/i)).toHaveCount(0);

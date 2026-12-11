@@ -40,6 +40,8 @@ begin
       from audit_log l left join users u on u.id = l.actor_id
       where l.entity in ('users', 'settings', 'commission_rules', 'picklist_items', 'payments')
         or (l.entity in ('companies', 'deals') and lower(l.action) = 'delete')
+        or lower(l.action) in ('export', 'invite')
+        or l.entity in ('templates', 'cadences')
       order by l.at desc limit 100) a), '[]'));
 end $$;
 revoke all on function settings_page() from public, anon;

@@ -1,4 +1,5 @@
 "use client";
+import { Select, PickField } from "./Controls";
 import { useCallback, useEffect, useState } from "react";
 import {
   Columns,
@@ -58,7 +59,9 @@ const defaults = [
   "next_step",
 ];
 const usd = (n: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
+    n,
+  );
 function value(c: Company, k: string) {
   switch (k) {
     case "trades":
@@ -220,8 +223,14 @@ export function Companies({
         Loading company record...
       </p>
     );
-  if (!dir) return <p role="status" className="loadingLine">Loading companies...</p>;
-  const newest = f.base === "Recently added" && !view && sort.key === "name" && sort.asc;
+  if (!dir)
+    return (
+      <p role="status" className="loadingLine">
+        Loading companies...
+      </p>
+    );
+  const newest =
+    f.base === "Recently added" && !view && sort.key === "name" && sort.asc;
   const rows = dir.rows
     .filter((c) => filterRows(c, f, profile))
     .sort((a, b) =>
@@ -253,7 +262,9 @@ export function Companies({
     overdue: ["Overdue", ["Yes", "No"]],
   };
   const chosen = rows.filter((c) => selected.includes(c.id));
-  const mineView = dir.views.find((v) => v.id === view && v.user_id === profile.id);
+  const mineView = dir.views.find(
+    (v) => v.id === view && v.user_id === profile.id,
+  );
   const visibleCols = cols.filter((k) => k in headers);
   function openPanel(k: string) {
     setFault("");
@@ -276,13 +287,17 @@ export function Companies({
       <div className="directoryToolbar">
         <label className="viewSelect">
           <span className="label">View</span>
-          <select
-            aria-label="Company view"
+          <Select
+            label="Company view"
             value={view || f.base}
-            onChange={(e) => {
-              const v = dir.views.find((x) => x.id === e.target.value);
+            options={[
+              ...views.map((v) => [v, v] as const),
+              ...dir.views.map((v) => [v.id, v.name] as const),
+            ]}
+            onChange={(id) => {
+              const v = dir.views.find((x) => x.id === id);
               setView(v?.id ?? "");
-              setF(v?.filters ?? { base: e.target.value });
+              setF(v?.filters ?? { base: id });
               if (v) {
                 setCols(v.columns);
                 setWidths(v.sort?.widths ?? {});
@@ -290,16 +305,7 @@ export function Companies({
               }
               setSelected([]);
             }}
-          >
-            {views.map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-            {dir.views.map((v) => (
-              <option value={v.id} key={v.id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
+          />
         </label>
         <label className="coSearch">
           <MagnifyingGlass size={15} />
@@ -321,8 +327,12 @@ export function Companies({
         <button onClick={() => openPanel("Save view")}>Save view</button>
         {mineView && (
           <>
-            <button onClick={() => openPanel("Rename view")}>Rename view</button>
-            <button onClick={() => openPanel("Delete view")}>Delete view</button>
+            <button onClick={() => openPanel("Rename view")}>
+              Rename view
+            </button>
+            <button onClick={() => openPanel("Delete view")}>
+              Delete view
+            </button>
           </>
         )}
       </div>
@@ -331,17 +341,15 @@ export function Companies({
           {Object.entries(filters).map(([k, [label, opts]]) => (
             <label key={k}>
               {label}
-              <select
+              <Select
+                label={label}
                 value={f[k] ?? ""}
-                onChange={(e) => setFilter(k, e.target.value)}
-              >
-                <option value="">Any</option>
-                {opts.map((x) => (
-                  <option key={x} value={x}>
-                    {words(x)}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => setFilter(k, v)}
+                options={[
+                  ["", "Any"] as const,
+                  ...opts.map((x) => [x, words(x)] as const),
+                ]}
+              />
             </label>
           ))}
           <label>
@@ -518,7 +526,11 @@ export function Companies({
                             {c.next_step ||
                               (c.due ? (
                                 <span className="quiet">
-                                  <LockSimple size={12} aria-label="Owner only" /> Owner only
+                                  <LockSimple
+                                    size={12}
+                                    aria-label="Owner only"
+                                  />{" "}
+                                  Owner only
                                 </span>
                               ) : (
                                 "None scheduled"
@@ -566,13 +578,21 @@ export function Companies({
             onSubmit={async (e) => {
               e.preventDefault();
               if (busy) return;
-              const name = String(new FormData(e.currentTarget).get("name") ?? "");
+              const name = String(
+                new FormData(e.currentTarget).get("name") ?? "",
+              );
               setBusy(true);
               try {
-                await call(open === "Rename view" ? "view-rename" : "view-delete", { id: mineView.id, name });
+                await call(
+                  open === "Rename view" ? "view-rename" : "view-delete",
+                  { id: mineView.id, name },
+                );
                 if (open === "Delete view") {
                   setView("");
-                  setF({ base: profile.role === "bde" ? "My companies" : "All companies" });
+                  setF({
+                    base:
+                      profile.role === "bde" ? "My companies" : "All companies",
+                  });
                 }
                 setOpen("");
                 refresh();
@@ -584,10 +604,16 @@ export function Companies({
             }}
           >
             {open === "Rename view" ? (
-              <Field label="View name" name="name" required initial={mineView.name} />
+              <Field
+                label="View name"
+                name="name"
+                required
+                initial={mineView.name}
+              />
             ) : (
               <p>
-                Delete the view <b>{mineView.name}</b>? The companies in it stay as they are.
+                Delete the view <b>{mineView.name}</b>? The companies in it stay
+                as they are.
               </p>
             )}
             {fault && <p role="alert">{fault}</p>}
@@ -637,45 +663,47 @@ export function Companies({
               <>
                 <label>
                   Action
-                  <select
+                  <Select
+                    label="Action"
                     value={action}
-                    onChange={(e) => setAction(e.target.value)}
-                  >
-                    <option value="temperature">Change temperature</option>
-                    {profile.role !== "bde" && (
-                      <option value="cadence">Start cadence</option>
-                    )}
-                    <option value="snooze">Snooze next step</option>
-                    <option value="nurture">Move to nurture</option>
-                    {profile.role !== "bde" && (
-                      <option value="reassign">
-                        Reassign or return to pool
-                      </option>
-                    )}
-                  </select>
+                    onChange={setAction}
+                    options={[
+                      ["temperature", "Change temperature"] as const,
+                      ...(profile.role !== "bde"
+                        ? [["cadence", "Start cadence"] as const]
+                        : []),
+                      ["snooze", "Snooze next step"] as const,
+                      ["nurture", "Move to nurture"] as const,
+                      ...(profile.role !== "bde"
+                        ? [["reassign", "Reassign or return to pool"] as const]
+                        : []),
+                    ]}
+                  />
                 </label>
                 {action === "cadence" ? (
                   <label>
                     Cadence
-                    <select name="value" required>
-                      {dir.cadences.map((c) => (
-                        <option key={c.key} value={c.key}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
+                    <PickField
+                      label="Cadence"
+                      name="value"
+                      required
+                      initial={dir.cadences[0]?.key}
+                      options={dir.cadences.map(
+                        (x) => [x.key, x.name] as const,
+                      )}
+                    />
                   </label>
                 ) : action === "reassign" ? (
                   <label>
                     New owner
-                    <select name="value">
-                      <option value="">Return to pool</option>
-                      {dir.staff.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
+                    <PickField
+                      label="New owner"
+                      name="value"
+                      options={[
+                        ["", "Return to pool"] as const,
+                        ...dir.staff.map((p) => [p.id, p.name] as const),
+                      ]}
+                    />
                   </label>
                 ) : action === "temperature" ? (
                   <Field

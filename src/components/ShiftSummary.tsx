@@ -1,4 +1,5 @@
 "use client";
+import { PickField } from "./Controls";
 import { useEffect, useState } from "react";
 import { Modal } from "./Command";
 import {
@@ -38,8 +39,11 @@ export function ShiftSummary({ data: d, now }: { data: Dashboard; now: Date }) {
       (a.due_at ?? a.due_shift).localeCompare(b.due_at ?? b.due_shift),
     );
   // Due today or overdue going into today, done or not (decision 58). The database counts it.
-  const done = d.followups?.done ?? d.rows.filter((r) => r.status === "done").length,
-    due = d.followups?.due ?? done + d.rows.filter((r) => r.status === "open").length;
+  const done =
+      d.followups?.done ?? d.rows.filter((r) => r.status === "done").length,
+    due =
+      d.followups?.due ??
+      done + d.rows.filter((r) => r.status === "open").length;
   const [chart, setChart] = useState(() => {
     try {
       return localStorage.getItem("today-chart") === "open";
@@ -72,8 +76,12 @@ export function ShiftSummary({ data: d, now }: { data: Dashboard; now: Date }) {
                 <b>{zone}</b> {clockText(now, id)}{" "}
                 <i
                   role="img"
-                  className={callableNow(now, id, d.window) ? "zoneOpen" : "zoneClosed"}
-                  aria-label={callableNow(now, id, d.window) ? "open" : "closed"}
+                  className={
+                    callableNow(now, id, d.window) ? "zoneOpen" : "zoneClosed"
+                  }
+                  aria-label={
+                    callableNow(now, id, d.window) ? "open" : "closed"
+                  }
                 />
               </span>
             ))}
@@ -89,69 +97,75 @@ export function ShiftSummary({ data: d, now }: { data: Dashboard; now: Date }) {
               ? "All four zones closed"
               : open + " of 4 zones open"}
         </span>
-        <button className="linkButton" onClick={toggleChart} aria-expanded={chart}>
-          {chart ? "Hide the calling hours chart" : "Show the calling hours chart"}
+        <button
+          className="linkButton"
+          onClick={toggleChart}
+          aria-expanded={chart}
+        >
+          {chart
+            ? "Hide the calling hours chart"
+            : "Show the calling hours chart"}
         </button>
       </div>
       {chart && (
-      <div className="marketClock">
-        <div className="pktClock">
-          <small>US calling hours</small>
-          <b>
-            {clockText(now, "Asia/Karachi")} <em>PKT</em>
-          </b>
-          <span>
-            {open === 4
-              ? "All four zones open"
-              : open === 0
-                ? "All four zones closed"
-                : open + " of 4 zones open"}
-          </span>
-        </div>
-        <div className="zones">
-          {regions.map(([zone, id]) => (
-            <div key={zone}>
-              <b>{zone}</b> {clockText(now, id)}
-            </div>
-          ))}
-        </div>
-        <div className="hoursPlot">
-          {regions.map(([zone, id]) => (
-            <div className="hourTrack" key={zone}>
-              {zoneBand(d.shift, id, d.window).map((b) => (
-                <i
-                  key={b.left}
-                  style={{ left: b.left + "%", width: b.width + "%" }}
-                />
-              ))}
-            </div>
-          ))}
-          <div className="ticks">
-            {[
-              "5 PM",
-              "6 PM",
-              "7 PM",
-              "8 PM",
-              "9 PM",
-              "10 PM",
-              "11 PM",
-              "12 AM",
-              "1 AM",
-              "2 AM",
-              "3 AM",
-            ].map((s, i) => (
-              <span key={s} style={{ left: 10 * i + "%" }}>
-                {s}
-              </span>
+        <div className="marketClock">
+          <div className="pktClock">
+            <small>US calling hours</small>
+            <b>
+              {clockText(now, "Asia/Karachi")} <em>PKT</em>
+            </b>
+            <span>
+              {open === 4
+                ? "All four zones open"
+                : open === 0
+                  ? "All four zones closed"
+                  : open + " of 4 zones open"}
+            </span>
+          </div>
+          <div className="zones">
+            {regions.map(([zone, id]) => (
+              <div key={zone}>
+                <b>{zone}</b> {clockText(now, id)}
+              </div>
             ))}
           </div>
-          {pos >= 0 && pos <= 100 && (
-            <div className="nowRule" style={{ left: pos + "%" }}>
-              <span>Now</span>
+          <div className="hoursPlot">
+            {regions.map(([zone, id]) => (
+              <div className="hourTrack" key={zone}>
+                {zoneBand(d.shift, id, d.window).map((b) => (
+                  <i
+                    key={b.left}
+                    style={{ left: b.left + "%", width: b.width + "%" }}
+                  />
+                ))}
+              </div>
+            ))}
+            <div className="ticks">
+              {[
+                "5 PM",
+                "6 PM",
+                "7 PM",
+                "8 PM",
+                "9 PM",
+                "10 PM",
+                "11 PM",
+                "12 AM",
+                "1 AM",
+                "2 AM",
+                "3 AM",
+              ].map((s, i) => (
+                <span key={s} style={{ left: 10 * i + "%" }}>
+                  {s}
+                </span>
+              ))}
             </div>
-          )}
+            {pos >= 0 && pos <= 100 && (
+              <div className="nowRule" style={{ left: pos + "%" }}>
+                <span>Now</span>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
       )}
     </>
   );
@@ -257,7 +271,10 @@ export function ShiftRail({
     setFault("");
   }
   const dialer = d.dialer && d.dialer.open > 0 && (
-    <section className={"dialerBlock" + (d.dialer.old ? " railAlert" : "")} aria-label="Dialer leads to sort">
+    <section
+      className={"dialerBlock" + (d.dialer.old ? " railAlert" : "")}
+      aria-label="Dialer leads to sort"
+    >
       <h3>
         Dialer leads to sort <small>{d.dialer.open}</small>
         <a href="#dialer-mode">Dialer mode</a>
@@ -266,10 +283,15 @@ export function ShiftRail({
         {d.dialer.old ? (
           <>
             {d.dialer.old === 1 ? "1 is " : d.dialer.old + " are "}
-            <b>{d.dialer.days} or more shift days old</b>. Turn them into prospects or drop them.
+            <b>{d.dialer.days} or more shift days old</b>. Turn them into
+            prospects or drop them.
           </>
         ) : (
-          "Oldest from " + (d.dialer.oldest ? ageLabel(shiftAge(d.dialer.oldest)).toLowerCase() : "today") + "."
+          "Oldest from " +
+          (d.dialer.oldest
+            ? ageLabel(shiftAge(d.dialer.oldest)).toLowerCase()
+            : "today") +
+          "."
         )}
       </p>
       {d.dialer.items.map((x) => {
@@ -281,7 +303,9 @@ export function ShiftRail({
               <small>{[x.company, x.note].filter(Boolean).join(" / ")}</small>
             </div>
             <div>
-              <b className={age >= d.dialer!.days ? "queueLate" : ""}>{ageLabel(age)}</b>
+              <b className={age >= d.dialer!.days ? "queueLate" : ""}>
+                {ageLabel(age)}
+              </b>
               <small>{dateLabel(x.captured_at)}</small>
             </div>
           </a>
@@ -437,8 +461,11 @@ export function ShiftRail({
               <>
                 <label>
                   Channel
-                  <select name="channel">
-                    {[
+                  <PickField
+                    label="Channel"
+                    name="channel"
+                    initial="call"
+                    options={[
                       "call",
                       "email",
                       "text",
@@ -446,12 +473,8 @@ export function ShiftRail({
                       "linkedin",
                       "facebook",
                       "other",
-                    ].map((x) => (
-                      <option key={x} value={x}>
-                        {words(x)}
-                      </option>
-                    ))}
-                  </select>
+                    ].map((x) => [x, words(x)] as const)}
+                  />
                 </label>
                 <label>
                   Due date
@@ -473,26 +496,24 @@ export function ShiftRail({
                 {tag?.unmatched && (
                   <label>
                     Company
-                    <select name="company" required defaultValue="">
-                      <option value="">Choose your company</option>
-                      {choices.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
+                    <PickField
+                      label="Company"
+                      name="company"
+                      required
+                      placeholder="Choose your company"
+                      options={choices.map((x) => [x.id, x.name] as const)}
+                    />
                   </label>
                 )}
                 <label>
                   Call outcome
-                  <select name="outcome" required defaultValue="">
-                    <option value="">Choose an outcome</option>
-                    {outcomes.map((o) => (
-                      <option key={o} value={o}>
-                        {words(o)}
-                      </option>
-                    ))}
-                  </select>
+                  <PickField
+                    label="Call outcome"
+                    name="outcome"
+                    required
+                    placeholder="Choose an outcome"
+                    options={outcomes.map((o) => [o, words(o)] as const)}
+                  />
                 </label>
               </>
             )}

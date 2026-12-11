@@ -126,10 +126,15 @@ test("snooze, sample selection and editable email drafts", async ({ page }) => {
 });
 // R1 (3 Dec re-check): the log box on a company page froze after a save that kept the
 // follow-up. Two logs in a row, without a reload, must both save.
-test("the log box takes a second log right after the first", async ({ page }) => {
+test("the log box takes a second log right after the first", async ({
+  page,
+}) => {
   await page.goto(record);
   const form = page.getByRole("form", { name: "Log activity and schedule" });
-  for (const note of ["First try, no answer.", "Second try, left a voicemail."]) {
+  for (const note of [
+    "First try, no answer.",
+    "Second try, left a voicemail.",
+  ]) {
     await form.getByRole("button", { name: "Call", exact: true }).click();
     await form.getByRole("button", { name: /Voicemail/ }).click();
     await form.getByLabel("Activity notes").fill(note);
@@ -154,8 +159,12 @@ test("phone layout keeps logging and scheduling reachable", async ({
     ),
   ).toBe(true);
   // The card offers Call, Email, Text and Samples only; Note and Meeting are gone (decision 81).
-  await expect(form.getByRole("button", { name: "Note", exact: true })).toHaveCount(0);
-  await expect(form.getByRole("button", { name: "Meeting", exact: true })).toHaveCount(0);
+  await expect(
+    form.getByRole("button", { name: "Note", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    form.getByRole("button", { name: "Meeting", exact: true }),
+  ).toHaveCount(0);
   // The When box opens a calendar on a click; the time stays "Any time" unless one is typed.
   await form.getByLabel("When").click();
   const cal = form.getByRole("dialog", { name: "Pick a date" });

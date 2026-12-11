@@ -133,3 +133,112 @@ test("admin changes commission, stage percentages, a list and a sample set", asy
   );
   await page.screenshot({ path: folder + "/settings-audit-1440.png" });
 });
+
+test("admin writes a call script, changes a timing and sets a target for one BDE", async ({
+  page,
+}) => {
+  await open(page);
+  await section(page, "Templates and call scripts");
+  const editor = page.getByRole("region", {
+    name: "Templates and call scripts",
+  });
+  await editor.getByRole("button", { name: "New script or template" }).click();
+  const form = page.getByRole("form", { name: "New script or template" });
+  await form.getByLabel("Name", { exact: true }).fill("Samples call");
+  await form.getByRole("button", { name: "Stage, Any stage" }).click();
+  await page.getByRole("option", { name: "Samples sent" }).click();
+  await form
+    .getByRole("textbox", { name: "Script" })
+    .fill("Hi {first_name}, this is {calling_name}. Did the samples arrive?");
+  await page.screenshot({ path: folder + "/settings-templates-1440.png" });
+  await form.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Samples call saved.")).toBeVisible();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Samples call" }),
+  ).toContainText("Samples sent");
+  // A long dash is refused with the reason.
+  await page.getByRole("button", { name: "Edit Samples call" }).click();
+  await page
+    .getByRole("form", { name: "Edit Samples call" })
+    .getByRole("textbox", { name: "Script" })
+    .fill("Hi \u2014 there");
+  await page
+    .getByRole("form", { name: "Edit Samples call" })
+    .getByRole("button", { name: "Save" })
+    .click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Take out the long dashes",
+  );
+
+  await section(page, "Follow-up timings");
+  const price = page.getByRole("group", { name: "Price chase" });
+  const day = price.getByLabel("Step 2, Follow up on the price: day");
+  await expect(day).toHaveValue("3");
+  await day.fill("9");
+  await price
+    .getByRole("button", { name: "Save Step 2, Follow up on the price" })
+    .click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "This step cannot come after the step below it",
+  );
+  await price.getByLabel("Step 2, Follow up on the price: day").fill("4");
+  await page.screenshot({ path: folder + "/settings-timings-1440.png" });
+  await price
+    .getByRole("button", { name: "Save Step 2, Follow up on the price" })
+    .click();
+  await expect(page.getByText("Timing saved.")).toBeVisible();
+  await expect(
+    page
+      .getByRole("group", { name: "Price chase" })
+      .getByLabel("Step 2, Follow up on the price: day"),
+  ).toHaveValue("4");
+
+  await section(page, "Targets");
+  const reps = page.getByRole("group", { name: "Money paid, per BDE" });
+  await reps.getByLabel("Target for Demo Rep, USD").fill("2500");
+  await reps
+    .getByRole("listitem")
+    .filter({ hasText: "Demo Rep" })
+    .getByRole("button", { name: "Save" })
+    .click();
+  await expect(page.getByText("Target for Demo Rep saved.")).toBeVisible();
+  await page.getByRole("link", { name: "Command center", exact: true }).click();
+  await page.getByRole("button", { name: /^BDE, / }).click();
+  await page.getByRole("option", { name: "Demo Rep" }).click();
+  await expect(
+    page.getByRole("region", { name: "Numbers for the period" }),
+  ).toContainText("of $2,500 target");
+});
+
+test("admin exports a list, sees it in the audit log, and sees the backup line", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(
+    page
+      .getByRole("region", { name: "Users" })
+      .getByRole("button", { name: "Invite a person" }),
+  ).toBeVisible();
+  await section(page, "Export");
+  const down = page.waitForEvent("download");
+  await page
+    .getByRole("region", { name: "Export" })
+    .getByRole("button", { name: "Companies", exact: true })
+    .click();
+  const file = await down;
+  expect(file.suggestedFilename()).toMatch(
+    /^estipro-crm-companies-\d{4}-\d{2}-\d{2}\.csv$/,
+  );
+  await expect(page.getByRole("region", { name: "Export" })).toContainText(
+    /Companies: \d+ rows exported\./,
+  );
+  await page.screenshot({ path: folder + "/settings-export-1440.png" });
+  await section(page, "Audit log");
+  await expect(page.getByRole("region", { name: "Audit log" })).toContainText(
+    "Companies exported",
+  );
+  await section(page, "Backups");
+  await expect(page.getByRole("region", { name: "Backups" })).toContainText(
+    "Last backup: none recorded yet",
+  );
+});

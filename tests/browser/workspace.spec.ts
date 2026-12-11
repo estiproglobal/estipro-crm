@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-const preview = (process.env.CRM_PREVIEW_URL??"http://127.0.0.1:3287/crm");
+const preview = process.env.CRM_PREVIEW_URL ?? "http://127.0.0.1:3287/crm";
 test("private entry redirects to sign in, and a missing link can be retried", async ({
   page,
 }) => {
@@ -16,7 +16,9 @@ test("private entry redirects to sign in, and a missing link can be retried", as
   ).toHaveCount(0);
   // The pages carry a content security policy (QA item 41).
   const res = await page.request.get("/sign-in");
-  expect(res.headers()["content-security-policy"]).toContain("default-src 'self'");
+  expect(res.headers()["content-security-policy"]).toContain(
+    "default-src 'self'",
+  );
 });
 test("record search, shortcut keys, notifications, settings and role navigation", async ({
   page,
@@ -50,7 +52,9 @@ test("record search, shortcut keys, notifications, settings and role navigation"
   // A BDE sees their calling name but only an admin changes it; Row spacing is gone (decision 60,
   // QA item 43).
   await page.getByRole("link", { name: "Settings", exact: true }).click();
-  await expect(page.getByText("The name clients see. Your admin can change it.")).toBeVisible();
+  await expect(
+    page.getByText("The name clients see. Your admin can change it."),
+  ).toBeVisible();
   await expect(page.getByLabel("Calling name")).toHaveCount(0);
   await expect(page.getByLabel("Row spacing")).toHaveCount(0);
   await page.getByLabel("Preview view").selectOption("manager");

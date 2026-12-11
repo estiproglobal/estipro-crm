@@ -1,4 +1,4 @@
-import { getWorkspace, logout } from "../actions";
+import { getWorkspace, logout, invitePerson, sendSignInLink } from "../actions";
 import { redirect } from "next/navigation";
 import { CrmApp } from "../../components/CrmApp";
 export const dynamic = "force-dynamic";
@@ -12,6 +12,8 @@ export default async function CRM() {
       url={process.env.NEXT_PUBLIC_SUPABASE_URL!}
       anon={process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!}
       logout={logout}
+      invite={invitePerson}
+      sendLink={sendSignInLink}
     />
   );
 }

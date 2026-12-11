@@ -99,6 +99,16 @@ export type WorkspaceAPI = {
   search: (term: string, signal?: AbortSignal) => Promise<Hit[]>;
   save: (value: Preferences) => Promise<void>;
   logout: () => Promise<void>;
+  /** Admin only (Stage 7C). Missing in the offline demo. */
+  invite?: (p: InvitePerson) => Promise<{ ok: boolean; message: string }>;
+  sendLink?: (email: string) => Promise<{ ok: boolean; message: string }>;
+};
+export type InvitePerson = {
+  email: string;
+  full_name: string;
+  calling_name: string;
+  role: string;
+  campaigns: string[];
 };
 export type LoginAPI = (
   email: string,

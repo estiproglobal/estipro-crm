@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const preview =
-  (process.env.CRM_PREVIEW_URL??"http://127.0.0.1:3287/crm") + "#companies";
+  (process.env.CRM_PREVIEW_URL ?? "http://127.0.0.1:3287/crm") + "#companies";
 for (const width of [1440, 1280])
   for (const theme of ["light"]) {
     test(
@@ -30,7 +30,10 @@ for (const width of [1440, 1280])
               "design/qa/stage-3/" + name + "-" + theme + "-" + width + ".png",
           });
         };
-        await page.getByLabel("Company view").selectOption("All companies");
+        await page.getByRole("button", { name: /^Company view, / }).click();
+        await page
+          .getByRole("option", { name: "All companies", exact: true })
+          .click();
         await shot("companies");
         await page.keyboard.press("n");
         await page
@@ -45,7 +48,9 @@ for (const width of [1440, 1280])
         await page
           .getByRole("link", { name: "Ridgeline Drywall & Acoustics" })
           .click();
-        await expect(page.locator(".personRow").getByText("Riley Stone")).toBeVisible();
+        await expect(
+          page.locator(".personRow").getByText("Riley Stone"),
+        ).toBeVisible();
         await shot("record");
         await page.getByRole("button", { name: "Edit Riley Stone" }).click();
         await shot("edit-contact");
@@ -71,8 +76,13 @@ test("capture, contact editing, saved views, read-only ownership and pool claim"
   await form.getByLabel("First name").fill("Sam");
   await form.getByLabel("Last name").fill("Snow");
   await form.getByLabel("Email", { exact: true }).fill("sam@review.example");
-  await form.getByLabel("State", { exact: true }).selectOption("NY");
-  await form.getByLabel("Sample sets").selectOption({ index: 0 });
+  await form.getByRole("button", { name: /^State, / }).click();
+  await page.getByRole("option", { name: "NY", exact: true }).click();
+  await form
+    .getByRole("group", { name: "Sample sets" })
+    .getByRole("button")
+    .first()
+    .click();
   await form.getByRole("button", { name: "Create prospect" }).click();
   await expect(
     page.getByRole("heading", { name: "Review Builders", exact: true }),
@@ -96,10 +106,11 @@ test("capture, contact editing, saved views, read-only ownership and pool claim"
     .getByRole("dialog")
     .getByRole("button", { name: "Save view" })
     .click();
-  await expect(
-    page.getByLabel("Company view").locator("option:checked"),
-  ).toHaveText("Review prospects");
-  await page.getByLabel("Company view").selectOption("All companies");
+  await expect(page.getByRole("button", { name: "Company view, Review prospects" })).toBeVisible();
+  await page.getByRole("button", { name: /^Company view, / }).click();
+  await page
+    .getByRole("option", { name: "All companies", exact: true })
+    .click();
   await page.getByRole("link", { name: "Northgate Glazing" }).click();
   await expect(page.getByText("Read-only", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Edit company" })).toHaveCount(
@@ -110,7 +121,8 @@ test("capture, contact editing, saved views, read-only ownership and pool claim"
     page.getByText("Ownership request sent to management."),
   ).toBeVisible();
   await page.locator(".backLink").click();
-  await page.getByLabel("Company view").selectOption("Pool");
+  await page.getByRole("button", { name: /^Company view, / }).click();
+  await page.getByRole("option", { name: "Pool", exact: true }).click();
   await page.getByRole("link", { name: "Fieldstone Concrete" }).click();
   await page.getByRole("button", { name: "Claim", exact: true }).click();
   await expect(
