@@ -90,7 +90,7 @@ Netlify's free credits ran out on 11 Dec (decision 108): production builds are p
 When Ali approves the upload, outside the shift and in this order:
 
 1. Take a fresh manual backup. The file `estipro-crm-test-2026-12-11-before-7b.dump` in `D:\Business\CRM backups` is empty (0 bytes, from a stopped upload) and is not a backup.
-2. Apply migrations 30 onward to the live database (30 to 37 as of 12 Dec; 37 hides other BDEs' companies from a BDE, decision 109).
+2. Apply migrations 30 onward to the live database (30 to 38 as of 11 Dec; 37 hides other BDEs' companies from a BDE, decision 109; 38 is the QA fixes, decision 110).
 3. Run the security check.
 4. Put `stage-7` onto `main` and push. This rebuilds the live site and costs about 15 Netlify credits; do it once, not fix by fix.
 5. Check the live Command center and Settings as an admin, and Today as a BDE.

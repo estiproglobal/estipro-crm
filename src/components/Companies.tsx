@@ -148,7 +148,10 @@ export function Companies({
       base: profile.role === "bde" ? "My companies" : "All companies",
     }),
     [view, setView] = useState(""),
-    [cols, setCols] = useState(defaults),
+    // A BDE's companies are all their own (decision 109), so Owner starts hidden; Columns adds it back.
+    [cols, setCols] = useState(
+      profile.role === "bde" ? defaults.filter((k) => k !== "owner") : defaults,
+    ),
     [widths, setWidths] = useState<Record<string, number>>({}),
     [open, setOpen] = useState(""),
     [sort, setSort] = useState({ key: "name", asc: true }),

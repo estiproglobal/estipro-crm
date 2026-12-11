@@ -730,3 +730,18 @@
   gap: 6px;
   white-space: nowrap;
 }
+
+/* QA 11 Dec: a wide table scrolls inside its section, the page never scrolls sideways. */
+.adminSettings > :not(nav) {
+  min-width: 0;
+}
+.adminSettings section {
+  min-width: 0;
+  overflow-x: auto;
+}
+.setMonth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}

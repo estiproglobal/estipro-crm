@@ -98,6 +98,8 @@ const usd = (v: N) =>
 const usd0 = (v: N) => "$" + Math.round(num(v)).toLocaleString("en-US");
 const pct = (a: number, b: number) =>
   b ? Math.round((a / b) * 100) + "%" : "None yet";
+// A step can outrun the one before it (one company sends two jobs). No percent then, as in Reports.
+const share = (a: number, b: number) => (a > b ? "" : pct(a, b));
 const sum = <T,>(rows: T[], f: (r: T) => N) =>
   rows.reduce((a, r) => a + num(f(r)), 0);
 const first = (name: string | null) => (name ?? "Nobody").split(" ")[0];
@@ -1003,7 +1005,7 @@ export function AdminHome({ call }: { call: CompanyCall }) {
                     rep: r.id,
                   })}
                 />
-                <td className="r">{pct(r.plans, r.samples)}</td>
+                <td className="r">{share(r.plans, r.samples)}</td>
                 <Num
                   v={r.price}
                   open={open(r.name + ": prices sent in the period", {
@@ -1018,7 +1020,7 @@ export function AdminHome({ call }: { call: CompanyCall }) {
                     rep: r.id,
                   })}
                 />
-                <td className="r">{pct(r.won, r.plans)}</td>
+                <td className="r">{share(r.won, r.plans)}</td>
                 <td className={"r " + (num(r.paid) ? "paid" : "zero")}>
                   {num(r.paid) ? (
                     <button

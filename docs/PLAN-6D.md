@@ -48,7 +48,7 @@ Read first: CLAUDE.md, then this file, then the QA report. The specs (PRODUCT-SP
 5. **Decisions to get from Ali at the start** (each has a recommended answer; record answers in DECISIONS.md):
    - **D1 (QA item 5):** Notes don't complete the follow-up and don't move the cadence; the Note tab saves without a next step. A no-answer, voicemail or gatekeeper retry on the same shift day keeps the cadence step where it is. *Recommended: yes to both.*
    - **D2 (QA item 6):** "Follow-ups today" = follow-ups due today (or overdue going into today) that were done, out of all that were due. Early completions count on their own due day. Closing a company never removes work already done. *Recommended: yes.*
-   - **D3 (QA item 12), replaced by decision 109 on 12 Dec (a BDE no longer sees other BDEs' companies at all):** What a BDE sees about another BDE's next step. *Recommended:* the date only (no purpose), shown through a read-only view, so lists stop saying "No next step" and the overdue counts are honest.
+   - **D3 (QA item 12), replaced by decision 109 on 11 Dec (a BDE no longer sees other BDEs' companies at all):** What a BDE sees about another BDE's next step. *Recommended:* the date only (no purpose), shown through a read-only view, so lists stop saying "No next step" and the overdue counts are honest.
    - **D4 (QA item 43):** Who can change a calling name. *Recommended:* admin only, because it's the name clients see.
    - **D5 (QA item 45):** After "Callback requested", suggest Tomorrow with a time box opened, not the cadence date. *Recommended: yes.*
    - **D6 (QA item 36):** The Won dialog gets a "Payment already received" option (amount, date, method). *Recommended: yes.*

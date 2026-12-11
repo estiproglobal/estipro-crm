@@ -442,26 +442,62 @@ function Field({
   );
 }
 
+type MonthTargets = {
+  month: string;
+  team: number | null;
+  estimating: number | null;
+  design: number | null;
+  reps: Record<string, number>;
+};
 function Targets({
   page,
   save,
-  more,
+  call,
+  picked,
+  pick,
 }: {
   page: Page;
   save: Save;
-  more: More | null;
+  call: CompanyCall;
+  picked: string;
+  pick: (month: string) => void;
 }) {
   const [d, setD] = useState({
     followups: text(page.daily.followups),
     calls: text(page.daily.calls),
     samples: text(page.daily.samples),
   });
-  const [m, setM] = useState({
-    estimating: text(page.month_targets.estimating),
-    design: text(page.month_targets.design),
-    team: text(page.month_targets.team),
-  });
-  const day = new Date(page.month + "T00:00:00Z");
+  // Money targets can be set for this month or next month (QA 11 Dec, item 7).
+  const start = new Date(page.month + "T00:00:00Z");
+  const next = new Date(
+    Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1),
+  );
+  const iso = (x: Date) => x.toISOString().slice(0, 10);
+  const label = (x: Date) => months[x.getUTCMonth()] + " " + x.getUTCFullYear();
+  // The chosen month lives on the page, so it stays put when the forms remount after a save.
+  const month = picked || page.month;
+  const setMonth = pick;
+  const [t, setT] = useState<MonthTargets | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [m, setM] = useState({ estimating: "", design: "", team: "" });
+  // Reloads when the month changes or after a save.
+  const [ver, setVer] = useState(0);
+  const loadMonth = () => setVer((n) => n + 1);
+  useEffect(() => {
+    call("month-targets", { month, ver })
+      .then((v) => {
+        const x = v as MonthTargets;
+        setT(x);
+        setM({
+          estimating: text(x.estimating),
+          design: text(x.design),
+          team: text(x.team),
+        });
+        setLoadError("");
+      })
+      .catch((e) => setLoadError(message(e)));
+  }, [call, month, ver]);
+  const day = new Date(month + "T00:00:00Z");
   return (
     <section aria-label="Targets">
       <h2>
@@ -471,6 +507,19 @@ function Targets({
           BDE&apos;s Today.
         </small>
       </h2>
+      <div className="setMonth">
+        <span className="label">Money targets for</span>
+        <Select
+          label="Target month"
+          value={month}
+          onChange={(v) => setMonth(v)}
+          options={[
+            [page.month, label(start)],
+            [iso(next), label(next)],
+          ]}
+        />
+      </div>
+      {loadError && <p role="alert">{loadError}</p>}
       <div className="setCards">
         <form
           className="setCard"
@@ -502,53 +551,60 @@ function Targets({
             <button className="primaryBtn">Save</button>
           </div>
         </form>
-        <form
-          className="setCard"
-          aria-label="Money paid this month"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void save(
-              { kind: "month_targets", month: page.month, ...m },
-              "Monthly target saved.",
-            );
-          }}
-        >
-          <h3>
-            {months[day.getUTCMonth()]} {day.getUTCFullYear()}, money paid
-          </h3>
-          <div className="setRow">
-            <Field
-              label="Estimating, USD"
-              value={m.estimating}
-              prefix="Not set"
-              onChange={(v) => setM({ ...m, estimating: v })}
-            />
-            <Field
-              label="Design, USD"
-              value={m.design}
-              prefix="Not set"
-              onChange={(v) => setM({ ...m, design: v })}
-            />
-            <Field
-              label="Team total, USD"
-              value={m.team}
-              prefix="No target set"
-              onChange={(v) => setM({ ...m, team: v })}
-            />
-          </div>
-          <small>
-            Leave a box empty for no target. The team total shows on the Command
-            center.
-          </small>
-          <div className="coActions">
-            <button className="primaryBtn">Save</button>
-          </div>
-        </form>
-        {more && (
+        {/* The money boxes wait for the chosen month's numbers, so a late load never wipes typing. */}
+        {t && t.month === month && (
+          <form
+            key={"money-" + month}
+            className="setCard"
+            aria-label="Money paid this month"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void save(
+                { kind: "month_targets", month, ...m },
+                "Target for " + label(day) + " saved.",
+              ).then((ok) => ok && void loadMonth());
+            }}
+          >
+            <h3>
+              {months[day.getUTCMonth()]} {day.getUTCFullYear()}, money paid
+            </h3>
+            <div className="setRow">
+              <Field
+                label="Estimating, USD"
+                value={m.estimating}
+                prefix="Not set"
+                onChange={(v) => setM({ ...m, estimating: v })}
+              />
+              <Field
+                label="Design, USD"
+                value={m.design}
+                prefix="Not set"
+                onChange={(v) => setM({ ...m, design: v })}
+              />
+              <Field
+                label="Team total, USD"
+                value={m.team}
+                prefix="Not set"
+                onChange={(v) => setM({ ...m, team: v })}
+              />
+            </div>
+            <small>
+              Leave a box empty for no target. The team total shows on the
+              Command center.
+            </small>
+            <div className="coActions">
+              <button className="primaryBtn">Save</button>
+            </div>
+          </form>
+        )}
+        {t && t.month === month && (
           <RepTargets
-            more={more}
+            key={"reps-" + month}
+            reps={t.reps}
             save={save}
-            month={months[day.getUTCMonth()] + " " + day.getUTCFullYear()}
+            month={month}
+            label={label(day)}
+            done={() => void loadMonth()}
             people={page.users.filter((x) => x.is_active && x.role === "bde")}
           />
         )}
@@ -961,15 +1017,17 @@ function Audit({ page }: { page: Page }) {
             {page.audit.map((a) => (
               <tr key={a.id}>
                 <td>
-                  {new Date(a.at).toLocaleString("en-GB", {
-                    timeZone: "Asia/Karachi",
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short",
-                    hour: "numeric",
-                    minute: "2-digit",
-                    hour12: true,
-                  })}
+                  {new Date(a.at)
+                    .toLocaleString("en-GB", {
+                      timeZone: "Asia/Karachi",
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                      hour: "numeric",
+                      minute: "2-digit",
+                      hour12: true,
+                    })
+                    .replace(/\b(am|pm)\b/, (m) => m.toUpperCase())}
                 </td>
                 <td>{a.actor}</td>
                 <td>
@@ -999,6 +1057,7 @@ export function AdminSettings({
   const [page, setPage] = useState<Page | null>(null);
   const [more, setMore] = useState<More | null>(null);
   const [tab, setTab] = useState("users");
+  const [targetMonth, setTargetMonth] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [rev, setRev] = useState(0);
@@ -1084,7 +1143,15 @@ export function AdminSettings({
             }}
           />
         )}
-        {tab === "targets" && <Targets page={page} save={save} more={more} />}
+        {tab === "targets" && (
+          <Targets
+            page={page}
+            save={save}
+            call={call}
+            picked={targetMonth}
+            pick={setTargetMonth}
+          />
+        )}
         {tab === "templates" && more && (
           <TemplateEditor more={more} save={save} />
         )}

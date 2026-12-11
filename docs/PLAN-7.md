@@ -85,13 +85,13 @@ Not built: the "required fields per stage" editor (decision 95), MightyCall mapp
 
 **Status 11 Dec:** the first part is built on Ali's PC (decision 102, migration 34): users and hand-over, targets, commission, stage percentages, lists, sample sets, audit log. Still to build: invite a person, templates and call scripts, cadence timings, export, backup line, a target for one BDE, leftover dropdowns.
 
-**Status 12 Dec:** the second part is built on Ali's PC (decision 104, migration 35): templates and call scripts, follow-up timings, a target for one BDE, invite a person, export, last backup line, the last old dropdowns. 7C is complete and approved by Ali on 12 Dec (decision 105). Nothing from Stage 7 is uploaded until all of it is built; the work is on the GitHub branch `stage-7`, not `main`.
+**Status 11 Dec:** the second part is built on Ali's PC (decision 104, migration 35): templates and call scripts, follow-up timings, a target for one BDE, invite a person, export, last backup line, the last old dropdowns. 7C is complete and approved by Ali on 11 Dec (decision 105). Nothing from Stage 7 is uploaded until all of it is built; the work is on the GitHub branch `stage-7`, not `main`.
 
 ### 7D. Reports v1
 
 Funnel by BDE, time in stage, loss reasons, follow-up discipline. Built last because time in stage and loss reasons need finished jobs, and the team has one week of data (decision 95). Review the list with Ali when 7C is approved: by then the data will show which reports are worth having.
 
-**Status 12 Dec:** built on Ali's PC (decision 106, migration 36): funnel, activity, follow-up discipline, money, time in stage and loss reasons, each with export. Approved by Ali on 12 Dec (decision 107). Left for later, when there is more data: cohort view, splits by source, trade, state and sample set, calling hours by US zone, repeat client share, lifetime value list, print layout.
+**Status 11 Dec:** built on Ali's PC (decision 106, migration 36): funnel, activity, follow-up discipline, money, time in stage and loss reasons, each with export. Approved by Ali on 11 Dec (decision 107). Left for later, when there is more data: cohort view, splits by source, trade, state and sample set, calling hours by US zone, repeat client share, lifetime value list, print layout.
 
 ## 3. How each part is proved
 

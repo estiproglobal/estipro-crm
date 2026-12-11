@@ -36,7 +36,25 @@ test("admin sets the monthly target and the Command center shows it", async ({
   await money.getByLabel("Team total, USD").fill("6000");
   await page.screenshot({ path: folder + "/settings-targets-1440.png" });
   await money.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Monthly target saved.")).toBeVisible();
+  await expect(page.getByText(/^Target for \w+ \d{4} saved\.$/)).toBeVisible();
+  // Next month can be set ahead (QA 11 Dec), and the choice stays after saving.
+  await page.getByRole("button", { name: /^Target month, / }).click();
+  await page.getByRole("listbox").getByRole("option").nth(1).click();
+  const nextName = (await page
+    .getByRole("button", { name: /^Target month, / })
+    .getAttribute("aria-label"))!.replace("Target month, ", "");
+  await expect(
+    money.getByRole("heading", { name: nextName + ", money paid" }),
+  ).toBeVisible();
+  await money.getByLabel("Team total, USD").fill("7000");
+  await money.getByRole("button", { name: "Save" }).click();
+  await expect(
+    page.getByText("Target for " + nextName + " saved."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Target month, " + nextName }),
+  ).toBeVisible();
+  await expect(money.getByLabel("Team total, USD")).toHaveValue("7000");
   const daily = page.getByRole("form", { name: "Each day, per BDE" });
   await daily.getByLabel("Calls").fill("many");
   await daily.getByRole("button", { name: "Save" }).click();

@@ -314,7 +314,7 @@ export function Pipeline({
                 <th>Next step</th>
                 <th>Payment</th>
                 <th className="num">Score</th>
-                <th>Owner</th>
+                {profile.role !== "bde" && <th>Owner</th>}
               </tr>
             </thead>
             <tbody>
@@ -360,12 +360,14 @@ export function Pipeline({
                   </td>
                   <td>{paymentWord(r)}</td>
                   <td className="num">{r.score ?? ""}</td>
-                  <td>{r.owner ?? "Pool"}</td>
+                  {profile.role !== "bde" && <td>{r.owner ?? "Pool"}</td>}
                 </tr>
               ))}
               {!tableRows.length && (
                 <tr className="emptyRow">
-                  <td colSpan={11}>No jobs here.</td>
+                  <td colSpan={profile.role !== "bde" ? 11 : 10}>
+                    No jobs here.
+                  </td>
                 </tr>
               )}
             </tbody>

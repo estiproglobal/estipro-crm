@@ -301,6 +301,8 @@ Derived from won amount and payments: `awaiting` (none paid), `partly_paid`, `pa
 
 **Reports (migration 36, decision 106).** `admin_reports(p)` takes the same filters as `admin_home` and returns `funnel`, `activity` (per BDE per shift day), `hours` (calls by PKT hour), `discipline`, `money` (`by_rep`, `by_month` for six months, `aging` of won jobs not paid), `time_in_stage` (median days for three steps) and `lost` and `closed` reasons. Money is checked payments by the day received, credited to the seller. `report_export_log(what, row_count)` writes an `export` row to `audit_log` before a report file is made.
 
+**Targets by month (migration 38, decision 110).** `month_targets(m)` returns the team, campaign and per-BDE money targets for this month or next month; `set_rep_target(p)` saves one BDE's target for either month (`settings_action` kind `month_targets` already takes a month). Managers and admins only.
+
 ## 5. The follow-up rule (the reason this CRM exists)
 
 These invariants must hold. Enforce them in the database (constraints, triggers) and in the server actions, and check them with a nightly repair job.

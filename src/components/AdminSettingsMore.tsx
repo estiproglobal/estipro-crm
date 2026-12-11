@@ -363,11 +363,15 @@ function RepRow({
   name,
   value,
   save,
+  month,
+  done,
 }: {
   id: string;
   name: string;
   value: number | undefined;
   save: Save;
+  month: string;
+  done: () => void;
 }) {
   const start = value == null ? "" : String(Number(value));
   const [v, setV] = useState(start);
@@ -378,10 +382,10 @@ function RepRow({
         onSubmit={(e) => {
           e.preventDefault();
           void save(
-            { kind: "rep_target", user: id, amount: v },
+            { user: id, amount: v, month },
             "Target for " + name + " saved.",
-            MORE,
-          );
+            "rep-target",
+          ).then((ok) => ok && done());
         }}
       >
         <input
@@ -400,27 +404,33 @@ function RepRow({
 }
 
 export function RepTargets({
-  more,
+  reps,
   people,
   save,
   month,
+  label,
+  done,
 }: {
-  more: More;
+  reps: Record<string, number>;
   people: { id: string; full_name: string }[];
   save: Save;
   month: string;
+  label: string;
+  done: () => void;
 }) {
   return (
     <div className="setCard" role="group" aria-label="Money paid, per BDE">
-      <h3>{month}, money paid, per BDE</h3>
+      <h3>{label}, money paid, per BDE</h3>
       <ul className="setList setReps">
         {people.map((p) => (
           <RepRow
             key={p.id}
             id={p.id}
             name={p.full_name}
-            value={more.rep_targets[p.id]}
+            value={reps[p.id]}
             save={save}
+            month={month}
+            done={done}
           />
         ))}
       </ul>

@@ -98,6 +98,11 @@ export function rpcRoute(action: string, p: Payload): Route {
       return read("admin_reports", { p });
     case "report-export":
       return write("report_export_log", { what: p.what, row_count: p.rows });
+    // Money targets for this month or next month (QA 11 Dec, item 7).
+    case "month-targets":
+      return read("month_targets", { m: p.month ?? null });
+    case "rep-target":
+      return write("set_rep_target", { p });
     case "settings-more":
       return read("settings_more");
     case "settings-more-admin":
